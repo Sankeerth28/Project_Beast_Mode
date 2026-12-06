@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Optional Health Connect read-only permissions (user-opt-in only; manual entry always works) -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+
+    <!-- Optional foreground-only location permissions for user-enabled Gym Arrival proximity check (disabled by default; NO background location tracking) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="fit.cure.android" />
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MyApplication">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MyApplication">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Health Connect permissions rationale (Android 13 and below) -->
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- Health Connect permissions rationale (Android 14+) -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Widget Action Receiver (+250ml, +500ml, Undo Hydration directly from Home Screen) -->
+        <receiver
+            android:name=".widgets.BeastWidgetActionReceiver"
+            android:exported="false" />
+
+        <!-- 8 Native Android Home-Screen Widgets -->
+        <receiver
+            android:name=".widgets.TransformationWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_transformation_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_transformation_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.TodaysWorkoutWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_workout_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_workout_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.NutritionWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_nutrition_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_nutrition_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.DisciplineWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_discipline_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_discipline_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.BodyProgressWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_body_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_body_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.RankXpWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_rank_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_rank_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.HydrationWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_hydration_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hydration_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.DailyMotivationWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_motivation_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_motivation_info" />
+        </receiver>
+
+        <!-- 4 Native Cult.fit Companion Home-Screen Widgets -->
+        <receiver
+            android:name=".widgets.CultAttendanceWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_cult_attendance_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cult_attendance_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.CultMembershipWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_cult_membership_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cult_membership_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.CultGymMissionWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_cult_mission_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cult_mission_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.CultMembershipValueWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_cult_value_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cult_value_info" />
+        </receiver>
+    </application>
+
+</manifest>

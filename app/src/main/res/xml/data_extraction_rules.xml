@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Exclude sensitive personal health database and private photos from unintended cloud Auto Backup -->
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="progress_photos" />
+        <exclude domain="file" path="vision_board" />
+        <exclude domain="file" path="inbody_photos" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- Allow direct encrypted cable/device-to-device transfer when user migrates phones -->
+        <include domain="database" path="." />
+        <include domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>

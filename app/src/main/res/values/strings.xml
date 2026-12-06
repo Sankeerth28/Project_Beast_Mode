@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">Beast Mode</string>
+    <string name="shortcut_start_workout_short">Workout</string>
+    <string name="shortcut_start_workout_long">Start or Resume Workout</string>
+    <string name="shortcut_log_food_short">Log Food</string>
+    <string name="shortcut_log_food_long">Quick Log Food</string>
+    <string name="shortcut_add_water_short">+500ml Water</string>
+    <string name="shortcut_add_water_long">Add 500ml Water Intake</string>
+    <string name="shortcut_briefing_short">Briefing</string>
+    <string name="shortcut_briefing_long">Open Morning / Evening Briefing</string>
+
+    <!-- 8 Native Home-Screen Widget Labels & Descriptions -->
+    <string name="widget_transformation_label">Beast Transformation</string>
+    <string name="widget_transformation_desc">Transformation day, current phase, rank, next milestone and motivation.</string>
+    <string name="widget_workout_label">Today\'s Workout</string>
+    <string name="widget_workout_desc">Today\'s Greek God session, target muscles, status and quick launch.</string>
+    <string name="widget_nutrition_label">Beast Nutrition</string>
+    <string name="widget_nutrition_desc">Calories and protein progress vs targets with quick-add food.</string>
+    <string name="widget_discipline_label">Discipline &amp; Missions</string>
+    <string name="widget_discipline_desc">Weekly discipline score, streak, habits and daily missions.</string>
+    <string name="widget_body_label">Body Progress</string>
+    <string name="widget_body_desc">Latest weight, 7-day average, trend and next milestone (privacy-aware).</string>
+    <string name="widget_rank_label">Rank &amp; XP</string>
+    <string name="widget_rank_desc">Character rank, level, XP progress and latest achievement.</string>
+    <string name="widget_hydration_label">Hydration Tracker</string>
+    <string name="widget_hydration_desc">Daily water intake with +250ml, +500ml and Undo buttons.</string>
+    <string name="widget_motivation_label">Daily Motivation</string>
+    <string name="widget_motivation_desc">Contextual athletic motivation title, message and primary mission.</string>
+
+    <!-- 4 Native Cult.fit Companion Widgets -->
+    <string name="widget_cult_attendance_label">Cult Attendance</string>
+    <string name="widget_cult_attendance_desc">Weekly, monthly and total local gym visits plus next attendance milestone.</string>
+    <string name="widget_cult_membership_label">Cult Membership</string>
+    <string name="widget_cult_membership_desc">Membership type, remaining days, expiry date and renewal reminder status.</string>
+    <string name="widget_cult_mission_label">Gym Mission &amp; Cult</string>
+    <string name="widget_cult_mission_desc">Today\'s planned workout, target muscles, Start Workout and Open Cult.fit.</string>
+    <string name="widget_cult_value_label">Membership Value</string>
+    <string name="widget_cult_value_desc">Completed visits, cost per visit and planned attendance (privacy-aware).</string>
+</resources>

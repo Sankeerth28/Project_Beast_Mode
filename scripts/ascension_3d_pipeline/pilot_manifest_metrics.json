@@ -1,0 +1,148 @@
+{
+  "stage": "Stage A + Stage B Quality Checkpoint (6 representative major-group pilots)",
+  "totalGlbBytes": 1042736,
+  "totalThumbnailBytes": 90826,
+  "pilots": [
+    {
+      "exerciseId": "incline_db_press",
+      "displayName": "Incline Dumbbell Press",
+      "majorGroup": "Chest",
+      "assetPath": "models/incline_dumbbell_press.glb",
+      "thumbnailPath": "res/drawable/thumb_ex_incline_db_press.png",
+      "thumbnailDrawableName": "thumb_ex_incline_db_press",
+      "clipName": "incline_press_cycle",
+      "durationSec": 3.2,
+      "fileSizeBytes": 181964,
+      "thumbnailSizeBytes": 16834,
+      "triangleCount": 4572,
+      "nodeCount": 26,
+      "skinnedJointCount": 21,
+      "animationChannelCount": 20,
+      "primaryMuscleMaterials": [
+        "mat_muscle_primary_upper_chest"
+      ],
+      "secondaryMuscleMaterials": [
+        "mat_muscle_secondary_front_delts",
+        "mat_muscle_secondary_triceps"
+      ],
+      "cameraTargetY": 0.05
+    },
+    {
+      "exerciseId": "lat_pulldown",
+      "displayName": "Lat Pulldown",
+      "majorGroup": "Back",
+      "assetPath": "models/lat_pulldown.glb",
+      "thumbnailPath": "res/drawable/thumb_ex_lat_pulldown.png",
+      "thumbnailDrawableName": "thumb_ex_lat_pulldown",
+      "clipName": "lat_pulldown_cycle",
+      "durationSec": 3.0,
+      "fileSizeBytes": 188292,
+      "thumbnailSizeBytes": 14030,
+      "triangleCount": 4832,
+      "nodeCount": 25,
+      "skinnedJointCount": 21,
+      "animationChannelCount": 17,
+      "primaryMuscleMaterials": [
+        "mat_muscle_primary_lats"
+      ],
+      "secondaryMuscleMaterials": [
+        "mat_muscle_secondary_biceps",
+        "mat_muscle_secondary_mid_back"
+      ],
+      "cameraTargetY": 0.08
+    },
+    {
+      "exerciseId": "db_lateral_raise",
+      "displayName": "Dumbbell Lateral Raise",
+      "majorGroup": "Shoulders",
+      "assetPath": "models/db_lateral_raise.glb",
+      "thumbnailPath": "res/drawable/thumb_ex_db_lateral_raise.png",
+      "thumbnailDrawableName": "thumb_ex_db_lateral_raise",
+      "clipName": "lateral_raise_cycle",
+      "durationSec": 2.8,
+      "fileSizeBytes": 156192,
+      "thumbnailSizeBytes": 15561,
+      "triangleCount": 4032,
+      "nodeCount": 25,
+      "skinnedJointCount": 21,
+      "animationChannelCount": 18,
+      "primaryMuscleMaterials": [
+        "mat_muscle_primary_lateral_delts"
+      ],
+      "secondaryMuscleMaterials": [
+        "mat_muscle_secondary_upper_traps"
+      ],
+      "cameraTargetY": 0.08
+    },
+    {
+      "exerciseId": "incline_db_curl",
+      "displayName": "Incline Dumbbell Curl",
+      "majorGroup": "Arms",
+      "assetPath": "models/incline_db_curl.glb",
+      "thumbnailPath": "res/drawable/thumb_ex_incline_db_curl.png",
+      "thumbnailDrawableName": "thumb_ex_incline_db_curl",
+      "clipName": "incline_curl_cycle",
+      "durationSec": 3.0,
+      "fileSizeBytes": 161668,
+      "thumbnailSizeBytes": 15696,
+      "triangleCount": 4076,
+      "nodeCount": 26,
+      "skinnedJointCount": 21,
+      "animationChannelCount": 18,
+      "primaryMuscleMaterials": [
+        "mat_muscle_primary_biceps"
+      ],
+      "secondaryMuscleMaterials": [
+        "mat_muscle_secondary_forearms"
+      ],
+      "cameraTargetY": 0.04
+    },
+    {
+      "exerciseId": "romanian_deadlift",
+      "displayName": "Romanian Deadlift",
+      "majorGroup": "Legs",
+      "assetPath": "models/romanian_deadlift.glb",
+      "thumbnailPath": "res/drawable/thumb_ex_romanian_deadlift.png",
+      "thumbnailDrawableName": "thumb_ex_romanian_deadlift",
+      "clipName": "rdl_hinge_cycle",
+      "durationSec": 3.4,
+      "fileSizeBytes": 188412,
+      "thumbnailSizeBytes": 15238,
+      "triangleCount": 4968,
+      "nodeCount": 24,
+      "skinnedJointCount": 21,
+      "animationChannelCount": 19,
+      "primaryMuscleMaterials": [
+        "mat_muscle_primary_hamstrings"
+      ],
+      "secondaryMuscleMaterials": [
+        "mat_muscle_secondary_glutes",
+        "mat_muscle_secondary_lower_back"
+      ],
+      "cameraTargetY": 0.04
+    },
+    {
+      "exerciseId": "reverse_crunch",
+      "displayName": "Reverse Crunch",
+      "majorGroup": "Core",
+      "assetPath": "models/reverse_crunch.glb",
+      "thumbnailPath": "res/drawable/thumb_ex_reverse_crunch.png",
+      "thumbnailDrawableName": "thumb_ex_reverse_crunch",
+      "clipName": "reverse_crunch_cycle",
+      "durationSec": 2.8,
+      "fileSizeBytes": 166208,
+      "thumbnailSizeBytes": 13467,
+      "triangleCount": 4300,
+      "nodeCount": 24,
+      "skinnedJointCount": 21,
+      "animationChannelCount": 16,
+      "primaryMuscleMaterials": [
+        "mat_muscle_primary_abs"
+      ],
+      "secondaryMuscleMaterials": [
+        "mat_muscle_secondary_hip_flexors"
+      ],
+      "cameraTargetY": -0.1
+    }
+  ]
+}

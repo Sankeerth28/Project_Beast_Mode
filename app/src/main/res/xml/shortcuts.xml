@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="start_workout"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_start_workout_short"
+        android:shortcutLongLabel="@string/shortcut_start_workout_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="beast_route" android:value="workout" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="log_food"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_log_food_short"
+        android:shortcutLongLabel="@string/shortcut_log_food_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="beast_route" android:value="nutrition" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="add_water"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_add_water_short"
+        android:shortcutLongLabel="@string/shortcut_add_water_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="beast_route" android:value="quick_water_500" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="morning_briefing"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_briefing_short"
+        android:shortcutLongLabel="@string/shortcut_briefing_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="beast_route" android:value="briefings" />
+        </intent>
+    </shortcut>
+</shortcuts>
