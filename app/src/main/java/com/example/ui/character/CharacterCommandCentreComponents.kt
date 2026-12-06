@@ -385,62 +385,26 @@ fun CharacterHeroStage(
                 }
             }
 
-            // Concise, non-intrusive 2D art indicator + quick Return to Active Rank chip
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Concise, non-intrusive 2D art indicator (top-left only — keeps face & head completely unobstructed)
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = Color(0xB808090D),
+                border = BorderStroke(
+                    0.75.dp,
+                    if (renderPlan.isFallbackPilotArtwork) colors.systemBlue.copy(alpha = 0.55f)
+                    else stageAccent.copy(alpha = 0.42f)
+                ),
+                modifier = Modifier
+                    .semantics(mergeDescendants = true) {}
+                    .testTag("character_asset_disclosure_badge")
             ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0xB808090D),
-                    border = BorderStroke(
-                        0.75.dp,
-                        if (renderPlan.isFallbackPilotArtwork) colors.systemBlue.copy(alpha = 0.55f)
-                        else stageAccent.copy(alpha = 0.42f)
-                    ),
-                    modifier = Modifier
-                        .semantics(mergeDescendants = true) {}
-                        .testTag("character_asset_disclosure_badge")
-                ) {
-                    Text(
-                        text = renderPlan.disclosureBadgeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (renderPlan.isFallbackPilotArtwork) colors.systemBlue else colors.champagneGold,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-
-                if (isPreviewingOther) {
-                    Surface(
-                        onClick = onClearPreview,
-                        shape = RoundedCornerShape(8.dp),
-                        color = colors.spartanGold.copy(alpha = 0.22f),
-                        border = BorderStroke(1.dp, colors.spartanGold.copy(alpha = 0.72f)),
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 32.dp)
-                            .testTag("clear_rank_preview_btn")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = null,
-                                tint = colors.champagneGold,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "Return to Active Rank",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.champagneGold,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = renderPlan.disclosureBadgeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (renderPlan.isFallbackPilotArtwork) colors.systemBlue else colors.champagneGold,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
         }
 
@@ -452,33 +416,73 @@ fun CharacterHeroStage(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (isPreviewingLocked) {
+            if (isPreviewingOther) {
+                val requiredXp = rankState.thresholds.getOrElse(displayedRankIndex) { displayedRankSpec.defaultXp }
+                val xpGap = (requiredXp - rankState.totalXp).coerceAtLeast(0)
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = colors.systemBlue.copy(alpha = 0.18f),
-                    border = BorderStroke(1.dp, colors.systemBlue.copy(alpha = 0.58f)),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isPreviewingLocked) Color(0xE00C1829) else Color(0xE018150D),
+                    border = BorderStroke(
+                        1.dp,
+                        if (isPreviewingLocked) colors.systemBlue.copy(alpha = 0.65f) else colors.spartanGold.copy(alpha = 0.65f)
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("locked_rank_preview_banner")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Visibility,
                             contentDescription = null,
-                            tint = colors.systemBlue,
+                            tint = if (isPreviewingLocked) colors.systemBlue else colors.champagneGold,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Previewing locked rank — ${displayedRankSpec.name} requires ${rankState.thresholds.getOrElse(displayedRankIndex) { displayedRankSpec.defaultXp }} XP",
+                            text = if (isPreviewingLocked) {
+                                "LOCKED PREVIEW · Requires $requiredXp XP ($xpGap XP away)"
+                            } else {
+                                "PREVIEWING EARNED RANK · Level ${displayedRankSpec.level} ${displayedRankSpec.name}"
+                            },
                             style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFF4F4F5),
                             modifier = Modifier.weight(1f),
                             maxLines = 2
                         )
+                        Surface(
+                            onClick = onClearPreview,
+                            shape = RoundedCornerShape(8.dp),
+                            color = colors.spartanGold.copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, colors.spartanGold.copy(alpha = 0.78f)),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 36.dp)
+                                .testTag("clear_rank_preview_btn")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    tint = colors.champagneGold,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                Text(
+                                    text = "Return to Active Rank",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.champagneGold,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -490,8 +494,8 @@ fun CharacterHeroStage(
             ) {
                 CharacterRankEmblem(
                     rankIndex = displayedRankSpec.index,
-                    accentColor = colors.lime,
-                    goldColor = colors.spartanGold,
+                    accentColor = if (isPreviewingLocked) colors.systemBlue else colors.lime,
+                    goldColor = if (isPreviewingLocked) Color(0xFF94A3B8) else colors.spartanGold,
                     size = 56.dp
                 )
                 Column(
@@ -503,11 +507,15 @@ fun CharacterHeroStage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "LEVEL ${displayedRankSpec.level}",
+                            text = if (isPreviewingLocked) {
+                                "PREVIEW · LEVEL ${displayedRankSpec.level}"
+                            } else {
+                                "LEVEL ${displayedRankSpec.level}"
+                            },
                             fontFamily = JetBrainsMonoFontFamily,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = colors.champagneGold
+                            color = if (isPreviewingLocked) colors.systemBlue else colors.champagneGold
                         )
                         Text(
                             text = "•",
@@ -517,7 +525,7 @@ fun CharacterHeroStage(
                         Text(
                             text = if (isPreviewingOther) displayedRankSpec.unlockedTitle else equippedTitle,
                             style = MaterialTheme.typography.labelMedium,
-                            color = colors.lime,
+                            color = if (isPreviewingLocked) Color(0xFFD4D8E1) else colors.lime,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -531,9 +539,8 @@ fun CharacterHeroStage(
                             .semantics { heading() }
                             .testTag("character_stage_rank_name")
                     )
-                    // Equipment tier wraps cleanly (fixes Stage A 1-line truncation)
                     Text(
-                        text = renderPlan.spec.equipmentTierLabel,
+                        text = "Cosmetic Tier: ${renderPlan.spec.equipmentTierLabel}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFFD4D8E1),
                         maxLines = 2,
@@ -542,41 +549,119 @@ fun CharacterHeroStage(
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "${rankState.totalXp}",
-                        fontFamily = JetBrainsMonoFontFamily,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.champagneGold,
-                        modifier = Modifier.testTag("character_total_xp_value")
-                    )
-                    Text(
-                        text = "LIFETIME XP",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFA1A1AA)
-                    )
+                    if (isPreviewingOther) {
+                        val reqXp = rankState.thresholds.getOrElse(displayedRankIndex) { displayedRankSpec.defaultXp }
+                        Text(
+                            text = "$reqXp",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isPreviewingLocked) colors.systemBlue else colors.champagneGold,
+                            modifier = Modifier.testTag("character_preview_threshold_xp")
+                        )
+                        Text(
+                            text = "REQUIRED XP",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFA1A1AA)
+                        )
+                    } else {
+                        Text(
+                            text = "${rankState.totalXp}",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.champagneGold,
+                            modifier = Modifier.testTag("character_total_xp_value")
+                        )
+                        Text(
+                            text = "LIFETIME XP",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFA1A1AA)
+                        )
+                    }
                 }
             }
 
-            AscensionXpProgressBar(
-                currentXp = rankState.totalXp,
-                nextThresholdXp = rankState.nextThresholdXp,
-                progressFraction = rankState.progressFraction,
-                currentRankName = rankState.currentRank.name,
-                nextRankName = rankState.nextRank?.name,
-                modifier = Modifier.testTag("character_xp_progress_bar")
-            )
+            if (isPreviewingOther) {
+                // Strictly separated Active Player Status strip so previewed rank is NEVER confused with earned progress
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xCC0D1017),
+                    border = BorderStroke(0.75.dp, colors.border),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("character_active_progress_strip")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "YOUR ACTIVE RANK",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textMuted,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "Lvl ${rankState.currentRank.level} ${rankState.currentRank.name} · ",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.champagneGold,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${rankState.totalXp}",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.champagneGold,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.testTag("character_total_xp_value")
+                                )
+                                Text(
+                                    text = " XP",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.champagneGold,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        if (rankState.nextRank != null) {
+                            Text(
+                                text = "${rankState.xpNeededForNext} XP to ${rankState.nextRank.name}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.lime,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            } else {
+                AscensionXpProgressBar(
+                    currentXp = rankState.totalXp,
+                    nextThresholdXp = rankState.nextThresholdXp,
+                    progressFraction = rankState.progressFraction,
+                    currentRankName = rankState.currentRank.name,
+                    nextRankName = rankState.nextRank?.name,
+                    modifier = Modifier.testTag("character_xp_progress_bar")
+                )
 
-            Text(
-                text = if (rankState.nextRank != null) {
-                    "${rankState.xpNeededForNext} XP to ${rankState.nextRank.name} (Lvl ${rankState.nextRank.level})"
-                } else {
-                    "Maximum Rank Reached — Living Legacy"
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFFE2E8F0),
-                maxLines = 2
-            )
+                Text(
+                    text = if (rankState.nextRank != null) {
+                        "${rankState.xpNeededForNext} XP to ${rankState.nextRank.name} (Lvl ${rankState.nextRank.level})"
+                    } else {
+                        "Maximum Rank Reached — Living Legacy"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFE2E8F0),
+                    maxLines = 2
+                )
+            }
         }
     }
 }

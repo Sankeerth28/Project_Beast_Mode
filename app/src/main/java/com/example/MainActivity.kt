@@ -124,7 +124,9 @@ fun BeastModeAppRoot(
     var biometricStatusMessage by remember { mutableStateOf<String?>(null) }
 
     val pendingRankUpTransition by viewModel.pendingRankUpTransition.collectAsStateWithLifecycle()
-    var lastHapticRankUpEventId by remember { mutableStateOf<String?>(null) }
+    val pendingAchievementReveal by viewModel.pendingAchievementReveal.collectAsStateWithLifecycle()
+    val hapticsGate = remember { com.example.ui.character.AscensionHapticsGate() }
+    val graphicsQuality = com.example.ui.theme.AscensionTheme.graphics.quality
     var dismissSplashForSession by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -134,12 +136,32 @@ fun BeastModeAppRoot(
     }
 
     LaunchedEffect(pendingRankUpTransition?.eventId) {
-        val currentId = pendingRankUpTransition?.eventId
-        if (currentId != null && currentId != lastHapticRankUpEventId) {
-            lastHapticRankUpEventId = currentId
-            if (state.settings.rankUpHapticsEnabled && !state.settings.reducedMotion) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            }
+        val transition = pendingRankUpTransition
+        if (transition != null && hapticsGate.shouldTrigger(
+                eventId = transition.eventId,
+                kind = com.example.ui.character.AscensionHapticsGate.MilestoneKind.RANK_ADVANCEMENT,
+                hapticsEnabled = state.settings.rankUpHapticsEnabled,
+                reducedMotion = state.settings.reducedMotion,
+                graphicsQuality = graphicsQuality,
+                isPreview = transition.isPreviewOnly
+            )
+        ) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+
+    LaunchedEffect(pendingAchievementReveal?.eventId) {
+        val unlock = pendingAchievementReveal
+        if (unlock != null && unlock.isHighPrestige && hapticsGate.shouldTrigger(
+                eventId = unlock.eventId,
+                kind = com.example.ui.character.AscensionHapticsGate.MilestoneKind.SIGNIFICANT_ACHIEVEMENT,
+                hapticsEnabled = state.settings.rankUpHapticsEnabled,
+                reducedMotion = state.settings.reducedMotion,
+                graphicsQuality = graphicsQuality,
+                isPreview = unlock.isPreview
+            )
+        ) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
 
@@ -351,7 +373,11 @@ fun BeastModeAppRoot(
             Scaffold(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 containerColor = MaterialTheme.colorScheme.background,
-                snackbarHost = { SnackbarHost(snackbarHostState) },
+                snackbarHost = {
+                    SnackbarHost(snackbarHostState) { data ->
+                        com.example.ui.character.AscensionSystemNotification(snackbarData = data)
+                    }
+                },
                 floatingActionButton = {
                     if (!useNavRail && AscensionNavigationSpec.shouldShowQuickAddFab(currentRoute)) {
                         AscensionQuickAddFab(onClick = { showQuickAddSheet = true })
@@ -521,12 +547,13 @@ fun BeastModeAppRoot(
                 }
 
                 BeastRoute.TROPHIES -> AscensionSubScreenScaffold(
-                    title = "Trophy Room",
+                    title = "Hall of Legends",
                     onBack = { currentRoute = lastPrimaryTab }
                 ) {
                     TrophyRoomScreen(
                         state = state,
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        onNavigate = { navigateTo(it) }
                     )
                 }
 
@@ -684,6 +711,23 @@ fun BeastModeAppRoot(
                     Text("Disable Daily Splash")
                 }
             }
+        )
+    }
+
+    // NON-BLOCKING TOP-ANCHORED ACHIEVEMENT UNLOCK REVEAL (Never obscures workout controls or keyboards)
+    Box(modifier = Modifier.fillMaxSize()) {
+        com.example.ui.character.AscensionAchievementReveal(
+            event = pendingAchievementReveal,
+            onInspectHall = {
+                pendingAchievementReveal?.let { viewModel.consumePendingAchievementReveal(it.eventId) }
+                if (currentRoute != BeastRoute.TROPHIES) {
+                    navigateTo(BeastRoute.TROPHIES)
+                }
+            },
+            onDismiss = {
+                pendingAchievementReveal?.let { viewModel.consumePendingAchievementReveal(it.eventId) }
+            },
+            modifier = Modifier.align(Alignment.TopCenter)
         )
     }
 

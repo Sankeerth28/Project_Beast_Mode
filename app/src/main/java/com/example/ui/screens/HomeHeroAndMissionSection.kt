@@ -321,7 +321,7 @@ fun CinematicCharacterHero(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 236.dp)
+            .heightIn(min = 204.dp)
             .clip(shape)
             .background(heroBackdrop)
             .border(
@@ -375,12 +375,12 @@ fun CinematicCharacterHero(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(0.60f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

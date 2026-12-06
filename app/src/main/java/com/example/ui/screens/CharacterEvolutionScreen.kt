@@ -185,6 +185,7 @@ fun CharacterEvolutionScreen(
                             viewModel.saveSettings(state.settings.copy(selectedTitleOverride = title))
                             viewModel.notify("Character title set to $title.")
                         },
+                        onLockedNotice = { msg -> viewModel.notify(msg) },
                         onPreviewCeremony = {
                             val fromIdx = rankState.currentRank.index.coerceAtMost(AscensionEngine.defaultRankSpecs.lastIndex - 1)
                             val toIdx = (previewRankIndex ?: (fromIdx + 1))
@@ -226,6 +227,7 @@ fun CharacterEvolutionScreen(
                     viewModel.saveSettings(state.settings.copy(selectedTitleOverride = title))
                     viewModel.notify("Character title set to $title.")
                 },
+                onLockedNotice = { msg -> viewModel.notify(msg) },
                 onPreviewCeremony = {
                     val fromIdx = rankState.currentRank.index.coerceAtMost(AscensionEngine.defaultRankSpecs.lastIndex - 1)
                     val toIdx = (previewRankIndex ?: (fromIdx + 1))
@@ -290,6 +292,7 @@ private fun CharacterCommandContentColumn(
     onEditThresholds: () -> Unit,
     onSelectTheme: (String, String) -> Unit,
     onSelectTitle: (String) -> Unit,
+    onLockedNotice: (String) -> Unit,
     onPreviewCeremony: () -> Unit,
     onNavigate: (BeastRoute) -> Unit
 ) {
@@ -433,62 +436,49 @@ private fun CharacterCommandContentColumn(
             }
 
             1 -> {
-                // Equipped & Unlocked Character Titles + Locked Title Previews
+                // Prominent Equipped Title Showcase
+                item(key = "equipped_title_showcase") {
+                    com.example.ui.character.EquippedTitleShowcaseCard(
+                        equippedTitle = equippedTitle,
+                        rankState = rankState,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+
+                // Collectible Character Titles Grid (Earned Equippable + Locked Preview)
                 item(key = "titles_loadout") {
-                    TitlesLoadoutSection(
+                    com.example.ui.character.CollectibleTitlesGridSection(
                         rankState = rankState,
                         equippedTitle = equippedTitle,
                         onSelectTitle = onSelectTitle,
+                        onLockedTitleTap = { spec, thresholdXp ->
+                            onLockedNotice("Locked title '${spec.unlockedTitle}' unlocks at Level ${spec.level} ${spec.name} ($thresholdXp XP).")
+                        },
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
 
-                // All 7 Existing Unlockable Accent Themes
+                // All 7 Unlockable Themes with Live Miniature Visual Theme Previews
                 item(key = "themes_loadout") {
-                    ThemesLoadoutSection(
+                    com.example.ui.character.MiniatureThemePreviewSection(
                         rankState = rankState,
                         selectedThemeId = state.settings.selectedThemeId,
                         onSelectTheme = onSelectTheme,
+                        onLockedThemeTap = { option ->
+                            onLockedNotice("Locked theme '${option.name}' unlocks at Level ${option.requiredRankLevel} ${option.requiredRankName}.")
+                        },
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
 
-                // Honest Stage B Equipment vs Equippable Loadout Boundary Note
+                // 10-Rank Cosmetic Evolution Gallery (Honest artwork-only disclosure, tap to preview)
                 item(key = "cosmetics_roadmap_note") {
-                    AscensionSurfaceCard(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        accentColor = colors.systemBlue.copy(alpha = 0.4f)
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Shield,
-                                contentDescription = null,
-                                tint = colors.systemBlue,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = "VISUAL ARMOR PROGRESSION VS EQUIPABLE LOADOUT",
-                                style = AscensionTextStyles.sectionKicker,
-                                color = colors.systemBlue
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "Current Rank Attire: ${renderPlan.spec.equipmentTierLabel}",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.textPrimary
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "Your warrior's 10-stage armor evolves automatically with your real XP rank across Command Centre and Home Hero. Independently equipable Loadout items remain your 10 earned Titles and 7 Accent Themes — zero paid currencies or unapproved inventory systems.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textMuted
-                        )
-                    }
+                    com.example.ui.character.CosmeticEvolutionGalleryCard(
+                        rankState = rankState,
+                        previewRankIndex = previewRankIndex,
+                        onPreviewRank = { idx -> previewAndFocus(idx) },
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
                 }
             }
 
@@ -763,182 +753,6 @@ private fun CharacterAttributesSection(
     }
 }
 
-@Composable
-private fun TitlesLoadoutSection(
-    rankState: AscensionEngine.CharacterRankState,
-    equippedTitle: String,
-    onSelectTitle: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = AscensionTheme.colors
-    val unlockedSet = remember(rankState.unlockedTitles) { rankState.unlockedTitles.toSet() }
-    val lockedSpecs = remember(unlockedSet) {
-        AscensionEngine.defaultRankSpecs.filter { it.unlockedTitle !in unlockedSet }
-    }
-
-    AscensionSurfaceCard(
-        modifier = modifier.testTag("character_titles_section"),
-        accentColor = colors.spartanGold.copy(alpha = 0.4f)
-    ) {
-        Text(
-            text = "CHARACTER TITLES",
-            style = AscensionTextStyles.sectionKicker,
-            color = colors.champagneGold
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = "Tap any earned title to equip it on your Command Centre & Home Hero",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textMuted
-        )
-        Spacer(Modifier.height(10.dp))
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            rankState.unlockedTitles.forEach { title ->
-                val active = equippedTitle == title
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (active) colors.spartanGold.copy(alpha = 0.14f) else colors.cardElevated.copy(alpha = 0.5f))
-                        .border(
-                            1.dp,
-                            if (active) colors.spartanGold else colors.border,
-                            RoundedCornerShape(10.dp)
-                        )
-                        .clickable(role = Role.Button) { onSelectTitle(title) }
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                        .testTag("equip_title_${title.lowercase().replace(" ", "_")}"),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        color = colors.textPrimary
-                    )
-                    if (active) {
-                        BeastBadge("EQUIPPED", colors.lime)
-                    } else {
-                        BeastBadge("UNLOCKED", colors.champagneGold)
-                    }
-                }
-            }
-
-            if (lockedSpecs.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "UPCOMING LOCKED TITLES (PREVIEW ONLY)",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textMuted,
-                    fontWeight = FontWeight.Bold
-                )
-                lockedSpecs.forEach { lockedSpec ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(colors.background.copy(alpha = 0.55f))
-                            .border(1.dp, colors.border.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = lockedSpec.unlockedTitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textMuted
-                        )
-                        BeastBadge("LOCKED • LVL ${lockedSpec.level}", colors.textMuted)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ThemesLoadoutSection(
-    rankState: AscensionEngine.CharacterRankState,
-    selectedThemeId: String,
-    onSelectTheme: (String, String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = AscensionTheme.colors
-    AscensionSurfaceCard(
-        modifier = modifier.testTag("character_themes_section"),
-        accentColor = colors.lime.copy(alpha = 0.35f)
-    ) {
-        Text(
-            text = "ACCENT THEMES (${rankState.unlockedThemeIds.size} / ${BeastThemeCatalog.size} UNLOCKED)",
-            style = AscensionTextStyles.sectionKicker,
-            color = colors.champagneGold
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = "Earned exclusively through consistent effort — zero real-money purchases",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textMuted
-        )
-        Spacer(Modifier.height(10.dp))
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BeastThemeCatalog.forEach { option ->
-                val unlocked = option.id in rankState.unlockedThemeIds
-                val selected = selectedThemeId == option.id
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) colors.cardElevated else Color.Transparent)
-                        .border(
-                            1.dp,
-                            if (selected) colors.lime else colors.border,
-                            RoundedCornerShape(12.dp)
-                        )
-                        .clickable(enabled = unlocked, role = Role.Button) {
-                            onSelectTheme(option.id, option.name)
-                        }
-                        .padding(12.dp)
-                        .testTag("theme_option_${option.id}"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(option.previewAccent)
-                            .border(2.dp, option.previewSecondary, CircleShape)
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = option.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (unlocked) colors.textPrimary else colors.textMuted
-                        )
-                        Text(
-                            text = option.subtitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.textMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    when {
-                        selected -> BeastBadge("ACTIVE", colors.lime)
-                        unlocked -> BeastBadge("UNLOCKED", colors.spartanGold)
-                        else -> BeastBadge("LVL ${option.requiredRankLevel} ${option.requiredRankName.uppercase()}", colors.textMuted)
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun AscensionPathRankCard(
@@ -1052,7 +866,7 @@ private fun AscensionPathRankCard(
                         contentDescription = "Level ${spec.level} ${spec.name} character thumbnail",
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter,
-                        alpha = if (isReached || isPreviewed) 1f else 0.72f,
+                        alpha = if (isReached || isPreviewed) 1f else 0.84f,
                         modifier = Modifier.fillMaxSize()
                     )
                     // Subtle top/bottom vignette keeping locked artwork clearly recognizable
@@ -1148,9 +962,9 @@ private fun AscensionPathRankCard(
                         modifier = Modifier.testTag("rank_stage_name_${spec.index}")
                     )
 
-                    // Cosmetic Visual Armor Appearance (explicitly descriptive, not independent inventory)
+                    // Cosmetic Rank Artwork (explicitly visual-only vs functional title/theme unlocks below)
                     Text(
-                        text = "Visual Tier: ${visualSpec.equipmentTierLabel}",
+                        text = "Cosmetic Artwork: ${visualSpec.equipmentTierLabel}",
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.champagneGold.copy(alpha = 0.92f),
                         maxLines = 2

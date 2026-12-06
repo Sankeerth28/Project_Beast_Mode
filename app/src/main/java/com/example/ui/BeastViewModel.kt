@@ -150,11 +150,27 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     private val _pendingRankUpTransition = MutableStateFlow<com.example.ui.character.RankUpTransitionEvent?>(null)
     val pendingRankUpTransition: StateFlow<com.example.ui.character.RankUpTransitionEvent?> = _pendingRankUpTransition.asStateFlow()
 
+    private val achievementUnlockCoordinator = com.example.ui.character.AchievementUnlockCoordinator()
+    private val _pendingAchievementReveal = MutableStateFlow<com.example.ui.character.AchievementUnlockEvent?>(null)
+    val pendingAchievementReveal: StateFlow<com.example.ui.character.AchievementUnlockEvent?> = _pendingAchievementReveal.asStateFlow()
+
     fun consumePendingRankUpTransition(eventId: String) {
         rankUpCoordinator.markConsumed(eventId)
         _pendingRankUpTransition.update { current ->
             if (current?.eventId == eventId) null else current
         }
+    }
+
+    fun consumePendingAchievementReveal(eventId: String) {
+        val next = achievementUnlockCoordinator.markConsumed(eventId)
+        _pendingAchievementReveal.update { current ->
+            if (current?.eventId == eventId) next else current
+        }
+    }
+
+    /** Isolated read-only preview of an achievement unlock reveal (never grants XP or mutates Room). */
+    fun previewAchievementUnlock(achievement: AchievementEntity) {
+        _pendingAchievementReveal.value = com.example.ui.character.AchievementUnlockCoordinator.buildPreviewEvent(achievement)
     }
 
     init {
@@ -198,7 +214,18 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.supplements.collect { v -> _state.update { it.copy(supplements = v) } } }
         viewModelScope.launch { repository.supplementLogs.collect { v -> _state.update { it.copy(supplementLogs = v) } } }
         viewModelScope.launch { repository.challenges.collect { v -> _state.update { it.copy(challenges = v) } } }
-        viewModelScope.launch { repository.achievements.collect { v -> _state.update { it.copy(achievements = v) } } }
+        viewModelScope.launch {
+            repository.achievements.collect { v ->
+                _state.update { it.copy(achievements = v) }
+                val pending = achievementUnlockCoordinator.evaluate(
+                    achievements = v,
+                    gamificationEnabled = _state.value.settings.gamificationEnabled
+                )
+                if (pending != null && _pendingAchievementReveal.value == null) {
+                    _pendingAchievementReveal.value = pending
+                }
+            }
+        }
         viewModelScope.launch {
             repository.xpTransactions.collect { v ->
                 _state.update { it.copy(xpTransactions = v) }

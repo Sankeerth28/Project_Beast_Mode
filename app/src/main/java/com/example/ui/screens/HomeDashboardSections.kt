@@ -659,6 +659,9 @@ fun DailyQuestRpgSection(
         (primaries.ifEmpty { activeMissions }).take(3)
     }
 
+    val earnedXp = remember(activeMissions) { activeMissions.filter { it.isCompleted }.sumOf { it.xpReward } }
+    val totalXp = remember(activeMissions) { activeMissions.sumOf { it.xpReward } }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -667,12 +670,12 @@ fun DailyQuestRpgSection(
     ) {
         HomeSectionLabel(
             title = "Daily Quests",
-            trailingLabel = "All Quests & Briefing →",
+            trailingLabel = "Quest Command →",
             onTrailingClick = onOpenBriefings
         )
 
         AscensionSurfaceCard(
-            accentColor = colors.systemBlue.copy(alpha = 0.35f),
+            accentColor = colors.systemBlue.copy(alpha = 0.42f),
             contentPadding = PaddingValues(14.dp)
         ) {
             Row(
@@ -680,27 +683,36 @@ fun DailyQuestRpgSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "$completedCount / ${activeMissions.size} COMPLETE",
-                        fontFamily = JetBrainsMonoFontFamily,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (completedCount >= activeMissions.size && activeMissions.isNotEmpty()) colors.emerald else colors.textPrimary
-                    )
-                    if (streakDays > 0) {
-                        BeastBadge("${streakDays}D STREAK", colors.spartanGold)
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "$completedCount / ${activeMissions.size} COMPLETE",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (completedCount >= activeMissions.size && activeMissions.isNotEmpty()) colors.emerald else colors.textPrimary
+                        )
+                        if (streakDays > 0) {
+                            BeastBadge("${streakDays}D STREAK", colors.spartanGold)
+                        }
+                    }
+                    if (totalXp > 0) {
+                        Text(
+                            text = "+$earnedXp / $totalXp daily mission XP · auto-verified",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted
+                        )
                     }
                 }
                 TextButton(
                     onClick = onOpenBriefings,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.defaultMinSize(minHeight = 40.dp)
+                    modifier = Modifier.defaultMinSize(minHeight = 44.dp)
                 ) {
-                    Text("Briefing", color = colors.systemBlue, style = MaterialTheme.typography.labelMedium)
+                    Text("Briefing", color = colors.systemBlue, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -767,7 +779,7 @@ fun DailyQuestRpgSection(
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (mission.isCompleted) colors.textMuted else colors.textPrimary,
-                                    maxLines = 2,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 if (mission.progressText.isNotBlank()) {

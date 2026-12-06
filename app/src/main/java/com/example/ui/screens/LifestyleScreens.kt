@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
@@ -43,83 +45,400 @@ fun HabitsScreen(
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
-    val beast = LocalBeastColors.current
+    val colors = com.example.ui.theme.AscensionTheme.colors
     val today = remember { DateUtils.todayIso() }
     val last7 = remember(today) { DateUtils.lastNDates(7, today) }
     val discipline = remember(state.sessions, state.foodLogs, state.sleepLogs, state.stepLogs, state.expenses, state.goals) {
         viewModel.computeCurrentWeekDiscipline(state)
     }
-    val todayMap = state.habitLogs.filter { it.localDate == today }.associate { it.habitKey to it.isCompleted }
+    val todayMap = remember(state.habitLogs, today) {
+        state.habitLogs.filter { it.localDate == today }.associate { it.habitKey to it.isCompleted }
+    }
+
+    // Honest 7-day activity classification: Active Log vs Planned/Medical Rest vs No Log Recorded
+    val plannedRestDates = remember(state.recoveryLogs) {
+        state.recoveryLogs.filter { it.isPlannedOrMedicalRest }.map { it.localDate }.toSet()
+    }
+    val activeLoggedDates = remember(state.sessions, state.foodLogs, state.sleepLogs, state.stepLogs, state.habitLogs) {
+        (
+            state.sessions.filter { it.isCompleted }.map { it.localDate } +
+                state.foodLogs.map { it.localDate } +
+                state.sleepLogs.map { it.localDate } +
+                state.stepLogs.filter { it.steps > 0 }.map { it.localDate } +
+                state.habitLogs.filter { it.isCompleted }.map { it.localDate }
+            ).toSet()
+    }
+    val completedHabitsToday = state.habitDefinitions.count { todayMap[it.key] == true }
+    var showScoringRules by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
-                title = { Text("Habits & Discipline") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = colors.background,
+                    titleContentColor = colors.textPrimary
+                ),
+                title = { Text("Weekly Discipline", style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.textPrimary)
                     }
                 }
             )
         }
     ) { pad ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(pad),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(pad)
+                .testTag("weekly_discipline_screen"),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                BeastCard(accentBorder = beast.gold.copy(alpha = 0.5f)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column {
-                            Text("WEEKLY DISCIPLINE SCORE", style = MaterialTheme.typography.labelSmall, color = beast.gold)
-                            Text("${discipline.score} / 100", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                            Text("Data completeness: ${discipline.dataCompletenessPct}% • Rest/medical rest not penalized", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                        }
-                        BeastBadge(discipline.classification.uppercase(), beast.lime)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    discipline.breakdown.forEach { (pillar, pts) ->
-                        val maxPts = when (pillar) {
-                            "Workouts" -> 30.0; "Protein", "Sleep" -> 20.0; else -> 10.0
-                        }
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(pillar, style = MaterialTheme.typography.bodySmall)
-                            Text("${pts}/${maxPts.roundToInt()}", fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelSmall, color = beast.lime)
-                        }
-                    }
+            // 1. Weekly Discipline Score Hero Card + 6 Pillar Breakdown
+            item(key = "discipline_hero") {
+                val classAccent = when (discipline.classification) {
+                    "Exceptional" -> colors.lime
+                    "Strong" -> colors.emerald
+                    "Foundation" -> colors.champagneGold
+                    "Adjust" -> colors.systemBlue
+                    else -> colors.textMuted
                 }
-            }
+                com.example.ui.components.AscensionSurfaceCard(
+                    elevated = true,
+                    accentColor = colors.spartanGold.copy(alpha = 0.65f),
+                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier.testTag("weekly_discipline_score_card")
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = "WEEKLY DISCIPLINE SCORE",
+                                    style = com.example.ui.theme.AscensionTextStyles.sectionKicker,
+                                    color = colors.champagneGold
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = "${discipline.score}",
+                                        fontFamily = JetBrainsMonoFontFamily,
+                                        style = MaterialTheme.typography.displaySmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.textPrimary,
+                                        modifier = Modifier.testTag("weekly_discipline_score_value")
+                                    )
+                                    Text(
+                                        text = "/ 100",
+                                        fontFamily = JetBrainsMonoFontFamily,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colors.textMuted,
+                                        modifier = Modifier.padding(bottom = 5.dp)
+                                    )
+                                }
+                                Text(
+                                    text = "Data completeness: ${discipline.dataCompletenessPct}% · Rest days honored",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textMuted
+                                )
+                            }
+                            com.example.ui.components.AscensionNutritionRing(
+                                progress = (discipline.score / 100f).coerceIn(0f, 1f),
+                                centerValue = "${discipline.score}%",
+                                centerSubtitle = discipline.classification,
+                                ringColor = classAccent,
+                                size = 94.dp,
+                                strokeWidth = 9.dp
+                            )
+                        }
 
-            item {
-                Text("TODAY'S NON-NEGOTIABLES (${DateUtils.shortDate(today)})", style = MaterialTheme.typography.labelSmall, color = beast.lime)
-            }
+                        HorizontalDivider(color = colors.border)
 
-            items(state.habitDefinitions, key = { it.key }) { habit ->
-                val checked = todayMap[habit.key] == true
-                BeastCard(onClick = { viewModel.toggleHabit(habit.key, !checked, today) }) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(habit.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.height(4.dp))
-                            // 7-day heatmap mini-strip
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                last7.forEach { d ->
-                                    val done = state.habitLogs.any { it.localDate == d && it.habitKey == habit.key && it.isCompleted }
-                                    Box(
+                        // 6 Pillar Visual Bars (preserving exact weights: 30/20/20/10/10/10)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            discipline.breakdown.forEach { (pillar, pts) ->
+                                val maxPts = when (pillar) {
+                                    "Workouts" -> 30.0
+                                    "Protein", "Sleep" -> 20.0
+                                    else -> 10.0
+                                }
+                                val barColor = when (pillar) {
+                                    "Workouts" -> colors.lime
+                                    "Protein" -> colors.spartanGold
+                                    "Sleep" -> colors.violet
+                                    "Steps" -> colors.systemBlue
+                                    "Calories" -> colors.emerald
+                                    else -> colors.champagneGold
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = pillar,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.textPrimary
+                                        )
+                                        Text(
+                                            text = "$pts / ${maxPts.roundToInt()} pts",
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = barColor
+                                        )
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { (pts / maxPts).toFloat().coerceIn(0f, 1f) },
                                         modifier = Modifier
-                                            .size(18.dp, 8.dp)
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(if (done) beast.lime else beast.border)
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(4.dp)),
+                                        color = barColor,
+                                        trackColor = colors.background
                                     )
                                 }
                             }
                         }
-                        Checkbox(checked = checked, onCheckedChange = { viewModel.toggleHabit(habit.key, it, today) })
+
+                        // Expandable Scoring Rules Transparency Disclosure
+                        TextButton(
+                            onClick = { showScoringRules = !showScoringRules },
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 40.dp)
+                                .testTag("discipline_rules_toggle")
+                        ) {
+                            Text(
+                                text = if (showScoringRules) "Hide Scoring Rules" else "How Weekly Discipline Is Scored",
+                                color = colors.systemBlue,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        if (showScoringRules) {
+                            Text(
+                                text = "Weights: Workouts (30), Protein (20), Sleep (20), Steps (10), Calorie Logging (10), Fitness Budget (10). Planned and medical rest days are never penalized. Missing logs are shown separately as unlogged days rather than judged as failures.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textMuted,
+                                modifier = Modifier.testTag("discipline_rules_explanation")
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 2. 7-Day Calendar Activity Matrix (Active vs Planned Rest vs No Log)
+            item(key = "discipline_calendar_matrix") {
+                com.example.ui.components.AscensionSurfaceCard(
+                    accentColor = colors.systemBlue.copy(alpha = 0.45f),
+                    contentPadding = PaddingValues(14.dp),
+                    modifier = Modifier.testTag("weekly_discipline_calendar_matrix")
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "LAST 7 DAYS ACTIVITY",
+                                style = com.example.ui.theme.AscensionTextStyles.sectionKicker,
+                                color = colors.systemBlue
+                            )
+                            Text(
+                                text = "${last7.count { it in activeLoggedDates }} / 7 logged",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.champagneGold,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            last7.forEach { dateIso ->
+                                val isRest = dateIso in plannedRestDates
+                                val isLogged = dateIso in activeLoggedDates
+                                val isToday = dateIso == today
+                                val cellBg = when {
+                                    isLogged -> colors.emerald.copy(alpha = 0.22f)
+                                    isRest -> colors.systemBlue.copy(alpha = 0.20f)
+                                    else -> colors.background
+                                }
+                                val cellBorder = when {
+                                    isToday -> colors.champagneGold
+                                    isLogged -> colors.emerald.copy(alpha = 0.72f)
+                                    isRest -> colors.systemBlue.copy(alpha = 0.65f)
+                                    else -> colors.border
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(cellBg)
+                                        .border(if (isToday) 1.5.dp else 1.dp, cellBorder, RoundedCornerShape(10.dp))
+                                        .padding(vertical = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = DateUtils.shortDate(dateIso).take(3),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isToday) colors.champagneGold else colors.textMuted,
+                                        maxLines = 1
+                                    )
+                                    Icon(
+                                        imageVector = when {
+                                            isLogged -> Icons.Default.CheckCircle
+                                            isRest -> Icons.Default.SelfImprovement
+                                            else -> Icons.Default.Remove
+                                        },
+                                        contentDescription = when {
+                                            isLogged -> "$dateIso logged"
+                                            isRest -> "$dateIso planned rest"
+                                            else -> "$dateIso no log recorded"
+                                        },
+                                        tint = when {
+                                            isLogged -> colors.emerald
+                                            isRest -> colors.systemBlue
+                                            else -> colors.textMuted
+                                        },
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            DisciplineLegendDot("Logged", colors.emerald)
+                            DisciplineLegendDot("Planned Rest", colors.systemBlue)
+                            DisciplineLegendDot("No Log Yet", colors.textMuted)
+                        }
+                    }
+                }
+            }
+
+            // 3. Today's Non-Negotiables Header
+            item(key = "habits_header") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "TODAY'S NON-NEGOTIABLES (${DateUtils.shortDate(today)})",
+                        style = com.example.ui.theme.AscensionTextStyles.sectionKicker,
+                        color = colors.lime
+                    )
+                    BeastBadge("$completedHabitsToday / ${state.habitDefinitions.size}", colors.lime)
+                }
+            }
+
+            // 4. Compact Habit Rows with 7-day strip & 48dp accessible toggle
+            items(state.habitDefinitions, key = { it.key }) { habit ->
+                val checked = todayMap[habit.key] == true
+                val weekCount = last7.count { d ->
+                    state.habitLogs.any { it.localDate == d && it.habitKey == habit.key && it.isCompleted }
+                }
+                com.example.ui.components.AscensionSurfaceCard(
+                    accentColor = if (checked) colors.emerald.copy(alpha = 0.65f) else colors.border,
+                    onClick = { viewModel.toggleHabit(habit.key, !checked, today) },
+                    contentPadding = PaddingValues(14.dp),
+                    modifier = Modifier.testTag("habit_row_${habit.key}")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = habit.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textPrimary,
+                                    maxLines = 2,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "$weekCount/7d",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (weekCount >= 5) colors.emerald else colors.textMuted
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                last7.forEach { d ->
+                                    val done = state.habitLogs.any { it.localDate == d && it.habitKey == habit.key && it.isCompleted }
+                                    val restDay = d in plannedRestDates
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(7.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .background(
+                                                when {
+                                                    done -> colors.lime
+                                                    restDay -> colors.systemBlue.copy(alpha = 0.45f)
+                                                    else -> colors.border
+                                                }
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = { viewModel.toggleHabit(habit.key, it, today) },
+                            modifier = Modifier
+                                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                .testTag("habit_toggle_${habit.key}")
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DisciplineLegendDot(label: String, color: androidx.compose.ui.graphics.Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(color)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = com.example.ui.theme.AscensionTheme.colors.textMuted
+        )
     }
 }
 
