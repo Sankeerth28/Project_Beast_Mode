@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.components.AscensionSurfaceCard
 import com.example.ui.theme.AscensionGraphicsQuality
 import com.example.ui.theme.AscensionTheme
@@ -61,6 +62,8 @@ fun FullscreenExercise3DDialog(
     val graphicsConfig = LocalAscensionGraphicsConfig.current
     val cs = MaterialTheme.colorScheme
     val colors = AscensionTheme.colors
+    LaunchedEffect(context) { AscensionGraphicsPreferences.ensureLoaded(context) }
+    val anatomicalProfile by AscensionGraphicsPreferences.anatomicalProfile.collectAsStateWithLifecycle()
 
     val spec = remember(exerciseId) { Exercise3DAssetManifest.specFor(exerciseId) }
     val thumbResId = remember(exerciseId) { Exercise3DAssetManifest.thumbnailResIdFor(exerciseId) }
@@ -215,6 +218,7 @@ fun FullscreenExercise3DDialog(
                                     replayNonce = replayNonce,
                                     onRenderStateChange = { renderState = it },
                                     sessionScopeTag = "fullscreen",
+                                    anatomicalProfile = anatomicalProfile,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .testTag("fullscreen_filament_viewport_$exerciseId")
@@ -449,6 +453,48 @@ fun FullscreenExercise3DDialog(
                     }
                 }
 
+                // Independent Anatomical Model Frame Selector (shared 21-joint rig, zero GLB duplication)
+                if (spec != null) {
+                    AscensionSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "ANATOMICAL MODEL FRAME",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.spartanGold,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Independent from profile gender • Shared 21-joint animations",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                AnatomicalModelProfile.entries.forEach { profile ->
+                                    FilterChip(
+                                        selected = anatomicalProfile == profile,
+                                        onClick = {
+                                            AscensionGraphicsPreferences.setAnatomicalProfile(context, profile)
+                                        },
+                                        label = {
+                                            Text(
+                                                text = profile.label,
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 48.dp)
+                                            .testTag("fs_anatomy_${profile.id}")
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Inline Graphics Quality Switcher
                 if (onGraphicsQualityChange != null) {
                     AscensionSurfaceCard(modifier = Modifier.fillMaxWidth()) {
@@ -562,7 +608,7 @@ fun FullscreenExercise3DDialog(
                 // Honest Asset Provenance & Validation Status Notice
                 if (spec != null && (!spec.techniqueValidated || !spec.deviceRenderedVerified)) {
                     Text(
-                        text = "Illustrative 3D Preview • On-device visual & human technique review pending.",
+                        text = "Procedural 3D guide • Intended muscle involvement (not EMG-validated) • On-device visual & technique review pending.",
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.onSurfaceVariant,
                         modifier = Modifier.testTag("fs_honesty_notice")

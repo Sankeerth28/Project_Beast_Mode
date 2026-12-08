@@ -21,9 +21,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
+import android.content.Intent
+import com.example.BuildConfig
 import com.example.core.AscensionEngine
+import com.example.core.BetaFeedbackBuilder
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
+import com.example.core.PersonalizationEngine
+import com.example.data.backup.EncryptedBackupCrypto
+import com.example.data.db.LegacyDataReconciler
 import com.example.data.db.ReminderConfigEntity
 import com.example.data.health.BeastHealthConnectManager
 import com.example.notifications.BeastNotificationHelper
@@ -103,11 +109,47 @@ fun ReportsScreen(
                     )
                 }
             } else {
+                val activeDiet = state.profile.dietaryPreference
+                val activeAllergies = state.personalizationProfile?.allergiesCsv ?: ""
+                val activeSafetyCsv = state.personalizationProfile?.safetyFlagsCsv ?: ""
+                val effectiveAge = state.personalizationProfile?.dateOfBirthIso?.let {
+                    PersonalizationEngine.computeAgeFromDob(it)
+                } ?: state.profile.age
                 items(state.weeklyReviews, key = { it.id }) { rev ->
-                    BeastCard {
+                    val reviewAudit = remember(rev, activeSafetyCsv, activeDiet, activeAllergies, effectiveAge) {
+                        LegacyDataReconciler.auditHistoricalWeeklyReview(
+                            review = rev,
+                            ageYears = effectiveAge,
+                            activeSafetyFlagsCsv = activeSafetyCsv,
+                            dietaryPreference = activeDiet,
+                            allergiesCsv = activeAllergies
+                        )
+                    }
+                    BeastCard(
+                        accentBorder = if (reviewAudit.isOutdatedOrUnsafe) beast.warning.copy(alpha = 0.65f) else null
+                    ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Week ${DateUtils.shortDate(rev.weekStartDate)} – ${DateUtils.shortDate(rev.weekEndDate)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            BeastBadge(rev.decisionStatus, if (rev.decisionStatus == "ACCEPTED") beast.lime else beast.gold)
+                            Text("Week ${DateUtils.shortDate(rev.weekStartDate)} – ${DateUtils.shortDate(rev.weekEndDate)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            BeastBadge(
+                                if (reviewAudit.blocksPlanAcceptance) "HISTORICAL · BLOCKED" else rev.decisionStatus,
+                                when {
+                                    reviewAudit.blocksPlanAcceptance -> beast.warning
+                                    rev.decisionStatus == "ACCEPTED" -> beast.lime
+                                    else -> beast.gold
+                                }
+                            )
+                        }
+                        if (reviewAudit.isOutdatedOrUnsafe) {
+                            Spacer(Modifier.height(6.dp))
+                            BeastBadge(
+                                "HISTORICAL RECORD — OUTDATED GUIDANCE",
+                                beast.warning,
+                                modifier = Modifier.testTag("weekly_review_outdated_badge_${rev.id}")
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            reviewAudit.reasons.forEach { reason ->
+                                Text("• $reason", style = MaterialTheme.typography.bodySmall, color = beast.warning)
+                            }
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -132,11 +174,14 @@ fun ReportsScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = { viewModel.updateWeeklyReviewDecision(rev, "ACCEPTED") },
-                                modifier = Modifier.weight(1f)
-                            ) { Text("Accept Plan") }
+                                enabled = !reviewAudit.blocksPlanAcceptance,
+                                modifier = Modifier.weight(1f).height(48.dp).testTag("accept_weekly_review_${rev.id}")
+                            ) {
+                                Text(if (reviewAudit.blocksPlanAcceptance) "Blocked (Unsafe)" else "Accept Plan")
+                            }
                             OutlinedButton(
                                 onClick = { viewModel.updateWeeklyReviewDecision(rev, "REJECTED") },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).height(48.dp)
                             ) { Text("Dismiss") }
                         }
                     }
@@ -170,7 +215,8 @@ fun ReportsScreen(
 fun SettingsScreen(
     state: BeastAppState,
     viewModel: BeastViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNavigate: ((com.example.ui.BeastRoute) -> Unit)? = null
 ) {
     BackHandler { onBack() }
     val beast = LocalBeastColors.current
@@ -226,6 +272,37 @@ fun SettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (onNavigate != null) {
+                item {
+                    BeastCard(accentBorder = beast.spartanGold.copy(alpha = 0.45f)) {
+                        Text("UNIVERSAL PERSONALIZATION & WELLNESS", style = MaterialTheme.typography.labelSmall, color = beast.spartanGold)
+                        Spacer(Modifier.height(6.dp))
+                        val pathLabel = (state.personalizationProfile?.transformationPath ?: "FOUNDATION").replace('_', ' ')
+                        val styleLabel = (state.personalizationProfile?.characterAppearanceStyle ?: "NEUTRAL_WARRIOR").replace('_', ' ')
+                        val goddessStatus = if (state.womensWellnessPreferences?.moduleEnabled == true) "Enabled" else "Off (Opt-In)"
+                        Text(
+                            "Path: $pathLabel • Style: $styleLabel • Goddess Health: $goddessStatus",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = beast.textMuted
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { onNavigate(com.example.ui.BeastRoute.PERSONALIZATION) },
+                                modifier = Modifier.weight(1f).testTag("settings_open_personalization_btn")
+                            ) {
+                                Text("Personalization")
+                            }
+                            OutlinedButton(
+                                onClick = { onNavigate(com.example.ui.BeastRoute.WOMENS_HEALTH) },
+                                modifier = Modifier.weight(1f).testTag("settings_open_goddess_health_btn")
+                            ) {
+                                Text("Goddess Health")
+                            }
+                        }
+                    }
+                }
+            }
             item {
                 BeastCard {
                     Text("APPEARANCE & SYSTEM TOGGLES", style = MaterialTheme.typography.labelSmall, color = beast.lime)
@@ -670,7 +747,7 @@ fun SettingsScreen(
                     Button(
                         onClick = {
                             viewModel.saveProfile(state.profile.copy(name = name.trim(), heightCm = height.toDoubleOrNull()))
-                            viewModel.saveGoals(
+                            viewModel.saveManualNutritionGoals(
                                 state.goals.copy(
                                     targetWeightKg = targetWeight.toDoubleOrNull() ?: state.goals.targetWeightKg,
                                     dailyCalories = dailyKcal.toIntOrNull() ?: state.goals.dailyCalories,
@@ -683,16 +760,111 @@ fun SettingsScreen(
                             )
                         },
                         modifier = Modifier.fillMaxWidth().height(48.dp)
-                    ) { Text("Save Profile & Targets") }
+                    ) { Text("Save Profile & Manual Targets") }
+                }
+            }
+
+            item {
+                var showFeedbackDialog by remember { mutableStateOf(false) }
+                BeastCard(accentBorder = beast.lime.copy(alpha = 0.5f)) {
+                    Text("FRIENDS BETA FEEDBACK (MANUAL SHARE ONLY)", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Found a bug or layout issue? Generate a local sanitized feedback report (app version, device model, OS, module & steps) and share manually via Android Share Sheet. Zero automatic upload and zero personal health, weight, menstrual, photo, or AI chat data.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = beast.textMuted
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { showFeedbackDialog = true },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open_beta_feedback_btn")
+                    ) {
+                        Icon(Icons.Default.BugReport, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Create Local Beta Feedback Report")
+                    }
+                }
+                if (showFeedbackDialog) {
+                    var selectedModule by remember { mutableStateOf(BetaFeedbackBuilder.feedbackModules.first()) }
+                    var bugDesc by remember { mutableStateOf("") }
+                    var reproSteps by remember { mutableStateOf("") }
+                    var includeDiag by remember { mutableStateOf(true) }
+                    AlertDialog(
+                        onDismissRequest = { showFeedbackDialog = false },
+                        title = { Text("Friends Beta Feedback Report") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Module", style = MaterialTheme.typography.labelMedium)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(BetaFeedbackBuilder.feedbackModules) { mod ->
+                                        FilterChip(selected = selectedModule == mod, onClick = { selectedModule = mod }, label = { Text(mod) })
+                                    }
+                                }
+                                OutlinedTextField(
+                                    value = bugDesc,
+                                    onValueChange = { bugDesc = it },
+                                    label = { Text("What happened?") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = reproSteps,
+                                    onValueChange = { reproSteps = it },
+                                    label = { Text("Steps to reproduce (optional)") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Include sanitized app diagnostics (zero health data)", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                    Switch(checked = includeDiag, onCheckedChange = { includeDiag = it })
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            Button(onClick = {
+                                val report = BetaFeedbackBuilder.buildShareableReport(
+                                    BetaFeedbackBuilder.FeedbackInput(
+                                        appVersionName = BuildConfig.VERSION_NAME,
+                                        appVersionCode = BuildConfig.VERSION_CODE,
+                                        moduleName = selectedModule,
+                                        bugDescription = bugDesc,
+                                        reproductionSteps = reproSteps,
+                                        includeSanitizedDiagnostics = includeDiag,
+                                        diagnostics = BetaFeedbackBuilder.SanitizedDiagnostics(
+                                            exerciseCatalogCount = state.exercises.size,
+                                            reducedMotionEnabled = state.settings.reducedMotion,
+                                            themeId = state.settings.selectedThemeId,
+                                            activeTransformationPath = state.personalizationProfile?.transformationPath ?: "FOUNDATION",
+                                            characterAppearanceStyle = state.personalizationProfile?.characterAppearanceStyle ?: "GOD_ASCENSION",
+                                            aiCoachEnabled = state.settings.aiCoachEnabled,
+                                            biometricLockEnabled = state.settings.biometricLockEnabled
+                                        )
+                                    )
+                                )
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_SUBJECT, "Project Beast Mode Beta Feedback — $selectedModule")
+                                    putExtra(Intent.EXTRA_TEXT, report)
+                                }
+                                runCatching {
+                                    context.startActivity(Intent.createChooser(shareIntent, "Share Beta Feedback"))
+                                }
+                                showFeedbackDialog = false
+                            }) { Text("Share Manually") }
+                        },
+                        dismissButton = { TextButton(onClick = { showFeedbackDialog = false }) { Text("Cancel") } }
+                    )
                 }
             }
 
             item {
                 BeastCard(accentBorder = beast.warning.copy(alpha = 0.5f)) {
-                    Text("PRIVACY & SHARED-DEVICE NOTICE", style = MaterialTheme.typography.labelSmall, color = beast.warning)
+                    Text("PRIVACY, LOCAL STORAGE & BIOMETRIC DISCLOSURE", style = MaterialTheme.typography.labelSmall, color = beast.warning)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "All logs and photos stay strictly in private on-device storage with zero ads or trackers. On a shared phone, protect access using Android's device screen lock or app lock. Uninstalling or clearing app data erases local records—export a JSON backup monthly.",
+                        "All logs and photos stay strictly in private on-device Android storage with zero ads or trackers. Note: Local Room SQLite storage is not SQLCipher-encrypted on disk, and in-app Biometric Lock provides UI access control only—protect shared devices with Android screen lock. Uninstalling or clearing app data erases local records, and erasing local records cannot remotely delete previously exported backup files.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )
@@ -779,6 +951,23 @@ fun BackupScreen(
     val beast = LocalBeastColors.current
     val context = LocalContext.current
     var lastStatus by remember { mutableStateOf<String?>(null) }
+    // Phase 5.6 Security Hardening: ordinary JSON/ZIP exports EXCLUDE sensitive reproductive health data by default!
+    var includeSensitiveWomensHealth by remember { mutableStateOf(false) }
+    var pendingExportAction by remember { mutableStateOf<String?>(null) } // "SAF_JSON", "SAF_ZIP", "SHARE_JSON"
+    var showEncryptExportDialog by remember { mutableStateOf(false) }
+    var pendingEncryptedExportPassword by remember { mutableStateOf<String?>(null) }
+    var pendingEncryptedIncludeSensitive by remember { mutableStateOf(false) }
+    var pendingEncryptedRestorePayload by remember { mutableStateOf<String?>(null) }
+
+    val hasSensitiveWomensHealth = remember(
+        state.womensWellnessPreferences,
+        state.menstrualCycles,
+        state.wellnessSymptomLogs
+    ) {
+        (state.womensWellnessPreferences?.moduleEnabled == true) ||
+            state.menstrualCycles.isNotEmpty() ||
+            state.wellnessSymptomLogs.isNotEmpty()
+    }
 
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -787,9 +976,26 @@ fun BackupScreen(
             runCatching {
                 context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
             }.getOrNull()?.let { text ->
-                viewModel.restoreJsonBackup(text) { res ->
-                    lastStatus = res.summary
+                if (EncryptedBackupCrypto.isEncryptedBackupPayload(text)) {
+                    pendingEncryptedRestorePayload = text
+                } else {
+                    viewModel.restoreJsonBackup(text) { res ->
+                        lastStatus = res.summary
+                    }
                 }
+            }
+        }
+    }
+
+    val saveEncryptedSafLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        val pw = pendingEncryptedExportPassword
+        pendingEncryptedExportPassword = null
+        if (uri != null && !pw.isNullOrEmpty()) {
+            lastStatus = "Encrypting backup with AES-256-GCM + PBKDF2..."
+            viewModel.writeEncryptedBackupToUri(uri, pw, pendingEncryptedIncludeSensitive) { _, msg ->
+                lastStatus = msg
             }
         }
     }
@@ -798,8 +1004,8 @@ fun BackupScreen(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
-            viewModel.writeBackupJsonToUri(uri)
-            lastStatus = "Saving full JSON backup (v2) to your selected folder..."
+            viewModel.writeBackupJsonToUri(uri, includeSensitiveWomensHealth)
+            lastStatus = "Saving full JSON backup (v5) to your selected folder..."
         }
     }
 
@@ -807,8 +1013,27 @@ fun BackupScreen(
         contract = ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
         if (uri != null) {
-            viewModel.writeCompleteZipToUri(uri)
-            lastStatus = "Exporting complete ZIP archive (JSON + CSVs + ICS + private photos)..."
+            viewModel.writeCompleteZipToUri(uri, includeSensitiveWomensHealth)
+            lastStatus = "Exporting complete ZIP archive (JSON v5 + CSVs + ICS + private photos)..."
+        }
+    }
+
+    fun executeExport(action: String) {
+        when (action) {
+            "SAF_JSON" -> saveJsonSafLauncher.launch("beast_mode_backup_${DateUtils.todayIso()}.json")
+            "SAF_ZIP" -> saveZipSafLauncher.launch("beast_mode_complete_archive_${DateUtils.todayIso()}.zip")
+            "SHARE_JSON" -> viewModel.exportJsonBackup(includeSensitiveWomensHealth) { json ->
+                onShareExportFile("beast_mode_backup_${DateUtils.todayIso()}.json", json)
+                lastStatus = "Full JSON backup (v5) ready to share (${json.length} bytes)."
+            }
+        }
+    }
+
+    fun requestExport(action: String) {
+        if (hasSensitiveWomensHealth && includeSensitiveWomensHealth) {
+            pendingExportAction = action
+        } else {
+            executeExport(action)
         }
     }
 
@@ -831,11 +1056,11 @@ fun BackupScreen(
                 BeastCard(accentBorder = beast.warning.copy(alpha = 0.55f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.WarningAmber, contentDescription = null, tint = beast.warning)
-                        Text("LOCAL DATA SAFETY & UNINSTALL WARNING", style = MaterialTheme.typography.labelSmall, color = beast.warning)
+                        Text("LOCAL DATA SAFETY & PRIVACY DISCLOSURE", style = MaterialTheme.typography.labelSmall, color = beast.warning)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "All logs and photos stay 100% offline inside private Android storage. Uninstalling the app or clearing app storage permanently erases local records. Export a JSON or Complete ZIP backup monthly to Google Drive / Downloads before switching phones or reinstalling.",
+                        "All logs and photos stay 100% offline inside private Android storage (Room SQLite is not SQLCipher-encrypted on disk; Biometric Lock is UI access control only). Uninstalling the app or clearing app storage permanently erases local records, and deleting local data cannot remotely erase previously exported files. Prefer password-protected Encrypted Backups if including sensitive wellness data.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )
@@ -843,52 +1068,95 @@ fun BackupScreen(
             }
 
             item {
-                BeastCard(accentBorder = beast.lime.copy(alpha = 0.5f)) {
-                    Text("COMPLETE JSON BACKUP (SCHEMA V4) & ZIP ARCHIVE", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                BeastCard(accentBorder = beast.gold.copy(alpha = 0.7f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = beast.gold)
+                        Text("PASSWORD-PROTECTED ENCRYPTED BACKUP (AES-256-GCM)", style = MaterialTheme.typography.labelSmall, color = beast.gold)
+                    }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Local DB holds ${state.sessions.size} workouts (${state.allSets.size} sets, ${state.personalRecords.size} PRs), ${state.foodLogs.size} food logs, ${state.recipes.size} recipes, ${state.measurements.size} measurements, ${state.inBodyReports.size} InBody scans, ${state.progressPhotos.size} private photos, ${state.gymAttendance.size} gym visits, ${state.cultClassPlans.size} Cult class plans, ${state.trainerFeedback.size} trainer notes, and ${state.expenses.size} expenses. Backward-compatible with v1, v2 & v3 backups.",
+                        "Authenticated AES-256-GCM encryption with PBKDF2-HMAC-SHA256 key derivation (210,000 iterations), random salt & IV, and in-memory GZIP compression (zero plaintext temporary files). Safe for storing in personal cloud folders; wrong passwords or corrupted files are rejected before touching your database.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )
                     Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { showEncryptExportDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = beast.gold, contentColor = MaterialTheme.colorScheme.background),
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("export_encrypted_backup_btn")
+                        ) {
+                            Icon(Icons.Default.EnhancedEncryption, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Encrypt & Save")
+                        }
+                        OutlinedButton(
+                            onClick = { importLauncher.launch(arrayOf("application/octet-stream", "application/json", "text/plain", "*/*")) },
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("restore_any_backup_btn")
+                        ) {
+                            Text("Restore Backup")
+                        }
+                    }
+                }
+            }
+
+            item {
+                BeastCard(accentBorder = beast.lime.copy(alpha = 0.5f)) {
+                    Text("STANDARD JSON BACKUP (SCHEMA V5) & ZIP ARCHIVE", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Local DB holds ${state.sessions.size} workouts (${state.allSets.size} sets, ${state.personalRecords.size} PRs), ${state.foodLogs.size} food logs, ${state.recipes.size} recipes, ${state.measurements.size} measurements, ${state.inBodyReports.size} InBody scans, ${state.progressPhotos.size} private photos, ${state.nutritionTargetHistory.size} target-history records, and ${state.expenses.size} expenses. Backward-compatible with v1–v5 backups. Ordinary JSON/ZIP exports EXCLUDE sensitive menstrual & wellness records by default.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = beast.textMuted
+                    )
+                    if (hasSensitiveWomensHealth) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "Opt-in: include sensitive menstrual & wellness records in unencrypted export (OFF by default)",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Switch(
+                                checked = includeSensitiveWomensHealth,
+                                onCheckedChange = { includeSensitiveWomensHealth = it },
+                                modifier = Modifier.testTag("backup_include_womens_health_switch")
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Button(
-                        onClick = {
-                            saveJsonSafLauncher.launch("beast_mode_backup_${DateUtils.todayIso()}.json")
-                        },
+                        onClick = { requestExport("SAF_JSON") },
                         modifier = Modifier.fillMaxWidth().height(48.dp).testTag("save_json_saf_btn")
                     ) {
                         Icon(Icons.Default.SaveAlt, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Save Complete JSON to Folder (SAF)")
+                        Text("Save Standard JSON to Folder (SAF)")
                     }
                     Spacer(Modifier.height(8.dp))
                     Button(
-                        onClick = {
-                            saveZipSafLauncher.launch("beast_mode_complete_archive_${DateUtils.todayIso()}.zip")
-                        },
+                        onClick = { requestExport("SAF_ZIP") },
                         colors = ButtonDefaults.buttonColors(containerColor = beast.gold, contentColor = MaterialTheme.colorScheme.background),
                         modifier = Modifier.fillMaxWidth().height(48.dp).testTag("export_zip_saf_btn")
                     ) {
                         Icon(Icons.Default.FolderZip, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Export Complete ZIP (JSON + CSV + ICS + Photos)")
+                        Text("Export Standard ZIP (JSON + CSV + ICS + Photos)")
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
-                            onClick = {
-                                viewModel.exportJsonBackup { json ->
-                                    onShareExportFile("beast_mode_backup_${DateUtils.todayIso()}.json", json)
-                                    lastStatus = "Full JSON backup ready to share (${json.length} bytes)."
-                                }
-                            },
+                            onClick = { requestExport("SHARE_JSON") },
                             modifier = Modifier.weight(1f).height(48.dp).testTag("export_json_backup_btn")
                         ) {
                             Text("Share JSON")
                         }
                         OutlinedButton(
-                            onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                            onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) },
                             modifier = Modifier.weight(1f).height(48.dp).testTag("restore_json_backup_btn")
                         ) {
                             Text("Restore JSON")
@@ -896,7 +1164,7 @@ fun BackupScreen(
                     }
                     lastStatus?.let {
                         Spacer(Modifier.height(8.dp))
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = beast.lime)
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = beast.lime, modifier = Modifier.testTag("backup_status_text"))
                     }
                 }
             }
@@ -904,6 +1172,12 @@ fun BackupScreen(
             item {
                 BeastCard {
                     Text("INDIVIDUAL CSV, REPORT & CALENDAR EXPORTS", style = MaterialTheme.typography.labelSmall, color = beast.gold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "All CSV and report exports strictly exclude sensitive menstrual & reproductive health records.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = beast.textMuted
+                    )
                     Spacer(Modifier.height(8.dp))
                     listOf(
                         "WORKOUTS" to "Export Workouts CSV",
@@ -915,7 +1189,7 @@ fun BackupScreen(
                         "CULT_CLASSES_ICS" to "Export Cult Planned Classes (.ics)",
                         "TRAINER_FEEDBACK" to "Export Trainer Feedback Journal CSV",
                         "MONTHLY_REPORT" to "Export Monthly Transformation Report (.txt)",
-                        "ICS" to "Export Corporate Schedule (.ics)"
+                        "ICS" to "Export Daily Schedule (.ics)"
                     ).forEach { (type, label) ->
                         OutlinedButton(
                             onClick = {
@@ -931,5 +1205,133 @@ fun BackupScreen(
                 }
             }
         }
+    }
+
+    if (showEncryptExportDialog) {
+        var pw by remember { mutableStateOf("") }
+        var confirmPw by remember { mutableStateOf("") }
+        var includeSens by remember { mutableStateOf(hasSensitiveWomensHealth) }
+        val pwError = when {
+            pw.isNotEmpty() && pw.length < EncryptedBackupCrypto.MIN_PASSWORD_LENGTH ->
+                "Password must be at least ${EncryptedBackupCrypto.MIN_PASSWORD_LENGTH} characters."
+            confirmPw.isNotEmpty() && pw != confirmPw ->
+                "Passwords do not match."
+            else -> null
+        }
+        val canProceed = pw.length >= EncryptedBackupCrypto.MIN_PASSWORD_LENGTH && pw == confirmPw
+
+        AlertDialog(
+            onDismissRequest = { showEncryptExportDialog = false },
+            title = { Text("Create AES-256-GCM Encrypted Backup") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Choose a strong passphrase (8+ characters). Keep it safe—without this password the backup cannot be decrypted.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = pw,
+                        onValueChange = { pw = it },
+                        label = { Text("Backup Passphrase (min 8 chars)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("encrypt_password_field")
+                    )
+                    OutlinedTextField(
+                        value = confirmPw,
+                        onValueChange = { confirmPw = it },
+                        label = { Text("Confirm Passphrase") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("encrypt_confirm_password_field")
+                    )
+                    if (hasSensitiveWomensHealth) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Include encrypted Goddess Health records", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Switch(checked = includeSens, onCheckedChange = { includeSens = it })
+                        }
+                    }
+                    pwError?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = beast.warning)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = canProceed,
+                    onClick = {
+                        pendingEncryptedExportPassword = pw
+                        pendingEncryptedIncludeSensitive = includeSens
+                        showEncryptExportDialog = false
+                        saveEncryptedSafLauncher.launch("beast_mode_encrypted_${DateUtils.todayIso()}.beastenc")
+                    }
+                ) { Text("Save .beastenc") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEncryptExportDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    pendingEncryptedRestorePayload?.let { encryptedText ->
+        var restorePw by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { pendingEncryptedRestorePayload = null },
+            title = { Text("Unlock Encrypted Backup") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Enter the passphrase used to encrypt this backup. If the password is wrong or the file was tampered with, your existing local data stays completely untouched.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = restorePw,
+                        onValueChange = { restorePw = it },
+                        label = { Text("Backup Passphrase") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("decrypt_password_field")
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = restorePw.isNotEmpty(),
+                    onClick = {
+                        val payload = encryptedText
+                        val pass = restorePw
+                        pendingEncryptedRestorePayload = null
+                        lastStatus = "Decrypting and verifying backup integrity..."
+                        viewModel.restoreEncryptedBackup(payload, pass) { res ->
+                            lastStatus = res.summary
+                        }
+                    }
+                ) { Text("Decrypt & Restore") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingEncryptedRestorePayload = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    pendingExportAction?.let { action ->
+        AlertDialog(
+            onDismissRequest = { pendingExportAction = null },
+            title = { Text("Unencrypted Sensitive Health Data Warning") },
+            text = {
+                Text("This standard backup file is unencrypted JSON/ZIP and will include your private menstrual cycle and symptom records. Prefer using the AES-256-GCM Encrypted Backup option above, or toggle 'Opt-in: include sensitive menstrual & wellness records' OFF before exporting.")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val act = action
+                    pendingExportAction = null
+                    executeExport(act)
+                }) { Text("I Understand — Export") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingExportAction = null }) { Text("Cancel") }
+            }
+        )
     }
 }

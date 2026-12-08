@@ -155,6 +155,22 @@ object AscensionModuleCatalog {
 
         // 4. Health & Recovery
         AscensionModuleEntry(
+            BeastRoute.PERSONALIZATION,
+            ModuleCategory.HEALTH_RECOVERY,
+            "Personalization Engine",
+            "BMR/TDEE targets, workout split, path & history",
+            Icons.Default.Tune,
+            ModuleAccentRole.GOLD
+        ),
+        AscensionModuleEntry(
+            BeastRoute.WOMENS_HEALTH,
+            ModuleCategory.HEALTH_RECOVERY,
+            "Goddess Health & Performance",
+            "Opt-in cycle log, symptom training & care",
+            Icons.Default.Favorite,
+            ModuleAccentRole.GOLD
+        ),
+        AscensionModuleEntry(
             BeastRoute.RECOVERY,
             ModuleCategory.HEALTH_RECOVERY,
             "Sleep & Recovery",
@@ -199,8 +215,8 @@ object AscensionModuleCatalog {
         AscensionModuleEntry(
             BeastRoute.SCHEDULE,
             ModuleCategory.PLANNING_DISCIPLINE,
-            "Corporate Schedule",
-            "5:30 AM – 10 PM blocks & .ICS calendar export",
+            "Daily Schedule",
+            "Customizable training, meal & sleep blocks + .ICS export",
             Icons.Default.Schedule,
             ModuleAccentRole.VIOLET
         ),
@@ -357,7 +373,7 @@ fun AscensionAllModulesSheet(
             AscensionSearchField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = "Search 23 modules (e.g. Cult, InBody, Sleep, Backup)",
+                placeholder = "Search 25 modules (e.g. Personalization, InBody, Sleep, Backup)",
                 modifier = Modifier.testTag("all_modules_search")
             )
 

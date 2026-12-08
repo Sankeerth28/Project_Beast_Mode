@@ -9,6 +9,7 @@ import android.graphics.BitmapFactory
 import android.location.LocationManager
 import android.net.Uri
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.example.core.CultCommandEngine
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -82,7 +83,7 @@ object CultIntegrationsHelper {
     }
 
     private fun openPlayStoreOrWeb(context: Context): CultLaunchResult {
-        val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse(CultCommandEngine.CULT_PLAY_STORE_MARKET_URI)).apply {
+        val marketIntent = Intent(Intent.ACTION_VIEW, CultCommandEngine.CULT_PLAY_STORE_MARKET_URI.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val launchedMarket = runCatching {
@@ -96,7 +97,7 @@ object CultIntegrationsHelper {
             )
         }
 
-        val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(CultCommandEngine.CULT_WEB_URL)).apply {
+        val webIntent = Intent(Intent.ACTION_VIEW, CultCommandEngine.CULT_WEB_URL.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val launchedWeb = runCatching {

@@ -28,8 +28,10 @@ class AscensionPhase3UnitTest {
         assertTrue(spec.primaryMuscleMaterials.contains("mat_muscle_primary_upper_chest"))
         assertFalse(spec.techniqueValidated)
 
-        assertFalse(Exercise3DAssetManifest.hasAsset("flat_machine_chest_press"))
-        assertNull(Exercise3DAssetManifest.specFor("flat_machine_chest_press"))
+        assertTrue(Exercise3DAssetManifest.hasAsset("flat_machine_chest_press"))
+        assertTrue(Exercise3DAssetManifest.hasAsset("push_up"))
+        assertFalse(Exercise3DAssetManifest.hasAsset("goblet_squat"))
+        assertNull(Exercise3DAssetManifest.specFor("goblet_squat"))
         assertNull(Exercise3DAssetManifest.specFor("unknown_exercise"))
     }
 
@@ -87,7 +89,7 @@ class AscensionPhase3UnitTest {
 
     @Test
     fun viewerStateResolver_handlesAllQualityAndDeviceStates() {
-        val missing = resolveInitialViewerState("cable_chest_fly", AscensionGraphicsQuality.ULTRA, true)
+        val missing = resolveInitialViewerState("goblet_squat", AscensionGraphicsQuality.ULTRA, true)
         assertTrue(missing is ViewerRenderState.MissingAsset)
 
         val perf = resolveInitialViewerState("incline_db_press", AscensionGraphicsQuality.PERFORMANCE, true)

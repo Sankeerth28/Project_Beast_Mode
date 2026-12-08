@@ -50,8 +50,11 @@ fun HomeDashboardScreen(
             DateUtils.daysBetweenInclusive(state.profile.transformationStartDate, today)
         } else null
     }
-    val phaseLabel = remember(transformationDay) {
-        AscensionEngine.transformationPhase(transformationDay ?: 1)
+    val appearanceStyle = remember(state.personalizationProfile?.characterAppearanceStyle) {
+        AscensionEngine.resolveAppearanceStyle(state.personalizationProfile)
+    }
+    val phaseLabel = remember(transformationDay, appearanceStyle) {
+        AscensionEngine.transformationPhase(transformationDay ?: 1, appearanceStyle)
     }
 
     // Real recorded daily metrics (never fabricated)
@@ -86,7 +89,9 @@ fun HomeDashboardScreen(
     val rankState = remember(totalXp, state.settings.customRankThresholdsCsv) {
         AscensionEngine.computeCharacterRank(totalXp, state.settings.customRankThresholdsCsv)
     }
-    val equippedTitle = state.settings.selectedTitleOverride.ifBlank { rankState.currentRank.unlockedTitle }
+    val equippedTitle = state.settings.selectedTitleOverride.ifBlank {
+        AscensionEngine.rankDisplayTitle(rankState.currentRank.index, appearanceStyle)
+    }
 
     val monthSpent = remember(state.expenses, monthKey) {
         state.expenses.filter { it.localDate.startsWith(monthKey) && it.payerType == "Personal" }.sumOf { it.amountInr }
@@ -137,7 +142,7 @@ fun HomeDashboardScreen(
     val dailyMissions = remember(
         state.sessions, state.foodLogs, state.waterLogs, state.sleepLogs, state.stepLogs,
         state.recoveryLogs, state.supplementLogs, state.supplements, state.habitLogs,
-        state.expenses, state.goals, state.missionOverrides, todayTemplate, today
+        state.expenses, state.goals, state.missionOverrides, state.personalizationProfile, todayTemplate, today
     ) {
         AscensionEngine.buildDailyMissions(
             todayIso = today,
@@ -153,7 +158,9 @@ fun HomeDashboardScreen(
             habitLogs = state.habitLogs,
             expenses = state.expenses,
             goals = state.goals,
-            overrides = state.missionOverrides
+            overrides = state.missionOverrides,
+            personalization = state.personalizationProfile,
+            profile = state.profile
         )
     }
     val activeMissions = remember(dailyMissions) { dailyMissions.filter { !it.isSkipped } }
@@ -252,6 +259,9 @@ fun HomeDashboardScreen(
 
             // B. CINEMATIC CHARACTER HERO (Visual Centerpiece)
             item(key = "character_hero") {
+                val heroStyle = remember(state.personalizationProfile?.characterAppearanceStyle) {
+                    AscensionEngine.CharacterAppearanceStyle.fromKey(state.personalizationProfile?.characterAppearanceStyle)
+                }
                 AscensionStaggeredReveal(index = 0, shouldAnimateEntrance = shouldAnimateEntrance) {
                     CinematicCharacterHero(
                         rankState = rankState,
@@ -260,7 +270,8 @@ fun HomeDashboardScreen(
                         transformationDay = transformationDay,
                         motivationLine = if (state.settings.motivationStyle != "Disabled") motivation.title else null,
                         gamificationEnabled = state.settings.gamificationEnabled,
-                        onOpenEvolution = { onNavigate(BeastRoute.CHARACTER) }
+                        onOpenEvolution = { onNavigate(BeastRoute.CHARACTER) },
+                        appearanceStyle = heroStyle
                     )
                 }
             }
@@ -327,6 +338,7 @@ fun HomeDashboardScreen(
                                 missionSummary = missionSummary,
                                 hasActiveDraft = state.activeDraftSession != null,
                                 showRampUpBadge = showRampUpBadge,
+                                topResumeBannerVisible = state.activeDraftSession != null,
                                 onStartWorkout = { tpl, mode ->
                                     viewModel.startWorkout(tpl, mode) {
                                         onNavigate(BeastRoute.ACTIVE_WORKOUT)

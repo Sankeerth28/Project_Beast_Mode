@@ -91,7 +91,7 @@ fun TrainProgramTabSection(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = state.programs.find { it.id == activeProgramId }?.name ?: "Greek God Hypertrophy",
+                            text = state.programs.find { it.id == activeProgramId }?.name ?: "Personalized Training Program",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

@@ -3,6 +3,7 @@ package com.example.ui.theme
 import android.provider.Settings
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -296,6 +297,11 @@ fun resolveThemeSpec(themeId: String, darkTheme: Boolean): ResolvedThemeSpec {
                 onSurface = ObsidianTextPrimary,
                 surfaceVariant = elevatedDark,
                 onSurfaceVariant = ObsidianTextSecondary,
+                surfaceContainerLowest = bgDark,
+                surfaceContainerLow = surfaceDark,
+                surfaceContainer = surfaceDark,
+                surfaceContainerHigh = elevatedDark,
+                surfaceContainerHighest = elevatedDark,
                 outline = borderDark,
                 outlineVariant = borderDark.copy(alpha = 0.6f),
                 error = TitanCrimson,
@@ -348,6 +354,11 @@ fun resolveThemeSpec(themeId: String, darkTheme: Boolean): ResolvedThemeSpec {
                 onSurface = BeastTextPrimaryLight,
                 surfaceVariant = lightElev,
                 onSurfaceVariant = BeastTextMutedLight,
+                surfaceContainerLowest = lightCard,
+                surfaceContainerLow = lightBg,
+                surfaceContainer = lightCard,
+                surfaceContainerHigh = lightElev,
+                surfaceContainerHighest = lightElev,
                 outline = lightBorder,
                 error = Color(0xFFDC2626),
                 onError = Color.White
@@ -468,8 +479,12 @@ fun BeastModeTheme(
         MaterialTheme(
             colorScheme = spec.scheme,
             typography = BeastTypography,
-            shapes = BeastShapes,
-            content = content
-        )
+            shapes = BeastShapes
+        ) {
+            CompositionLocalProvider(
+                LocalContentColor provides spec.scheme.onBackground,
+                content = content
+            )
+        }
     }
 }

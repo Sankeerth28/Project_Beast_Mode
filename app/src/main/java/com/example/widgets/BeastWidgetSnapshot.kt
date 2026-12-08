@@ -5,7 +5,9 @@ import com.example.core.AscensionEngine
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
 import com.example.core.FitnessCalculators
+import com.example.core.PersonalizationEngine
 import com.example.data.db.*
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -97,11 +99,24 @@ object BeastWidgetSnapshotLoader {
         val overrides = dao.getMissionOverridesOnce()
         val cultMembership = dao.getCultMembershipOnce()
         val gymAttendance = dao.getGymAttendanceOnce()
+        val personalization = dao.getPersonalizationProfileOnce()
+        // Privacy invariant: NEVER read menstrual_cycles, wellness_symptom_logs, or womens_wellness_preferences in widgets.
+        val safetyFlagsSet = PersonalizationEngine.parseCsvSet(personalization?.safetyFlagsCsv.orEmpty())
+        val effectiveAge = personalization?.dateOfBirthIso?.let { PersonalizationEngine.computeAgeFromDob(it, today) } ?: profile.age
+        val safety = PersonalizationEngine.evaluateSafetyGuardrails(effectiveAge, safetyFlagsSet)
+        val edSafetyActive = PersonalizationEngine.FLAG_ED_SUPPORT in safetyFlagsSet
+        val clearanceBlocked = goals.activeProgramId == "clinician_clearance_required" ||
+            PersonalizationEngine.FLAG_PREGNANCY in safetyFlagsSet ||
+            PersonalizationEngine.FLAG_POSTPARTUM in safetyFlagsSet
 
         val dayNum = DateUtils.transformationDayNumber(profile.transformationStartDate)
-        val phase = AscensionEngine.transformationPhase(dayNum)
         val totalXp = xpTx.sumOf { it.xpAmount }
         val rankState = AscensionEngine.computeCharacterRank(totalXp, settings.customRankThresholdsCsv)
+        val appearanceStyle = AscensionEngine.resolveAppearanceStyle(personalization)
+        val phase = AscensionEngine.transformationPhase(dayNum, appearanceStyle)
+        val currentRankLabel = AscensionEngine.rankDisplayName(rankState.currentRank.index, appearanceStyle)
+        val nextRankLabel = rankState.nextRank?.let { AscensionEngine.rankDisplayName(it.index, appearanceStyle) }
+        val maxRankLabel = AscensionEngine.rankDisplayName(9, appearanceStyle)
 
         val dow = DateUtils.dayOfWeekIso()
         val todayTemplate = templates.find { it.dayOfWeek == dow } ?: templates.firstOrNull()
@@ -128,7 +143,7 @@ object BeastWidgetSnapshotLoader {
             foodLogs = foodLogs, waterLogs = waterLogs, sleepLogs = sleepLogs,
             stepLogs = stepLogs, recoveryLogs = recoveryLogs, supplementLogs = suppLogs,
             supplements = supplements, habitLogs = habitLogs, expenses = expenses,
-            goals = goals, overrides = overrides
+            goals = goals, overrides = overrides, personalization = personalization, profile = profile
         )
         val activeMissions = missions.filter { !it.isSkipped }
         val primaryMissions = activeMissions.filter { it.category == "PRIMARY" }
@@ -153,6 +168,7 @@ object BeastWidgetSnapshotLoader {
         val milestonePct = if (milestones.isEmpty()) 0 else ((doneMilestones * 100f) / milestones.size).roundToInt()
 
         val workoutStatus = when {
+            clearanceBlocked -> "CLINICIAN CLEARANCE MODE"
             activeDraft != null -> "IN PROGRESS · ${activeDraft.mode}"
             completedTodayWorkout -> "COMPLETED TODAY"
             todayTemplate?.isRestDay == true -> "RECOVERY DAY"
@@ -160,12 +176,14 @@ object BeastWidgetSnapshotLoader {
             else -> "TODAY'S WORKOUT"
         }
         val workoutCta = when {
+            clearanceBlocked -> "OPEN SAFETY GUIDANCE"
             activeDraft != null -> "RESUME ACTIVE WORKOUT"
             completedTodayWorkout -> "VIEW LOGGED WORKOUT"
             todayTemplate?.isRestDay == true -> "OPEN RECOVERY & PREP"
             else -> "START WORKOUT"
         }
         val workoutDuration = when {
+            clearanceBlocked -> "Gentle / Cleared"
             todayTemplate?.isRestDay == true -> "Rest & Prep"
             todayTemplate?.isOptionalCardio == true -> "15–30 min"
             goals.preferredWorkoutMode == "SURVIVAL" -> "~15–20 min"
@@ -173,7 +191,7 @@ object BeastWidgetSnapshotLoader {
             else -> "~45–60 min"
         }
 
-        // Nutrition (privacy-aware)
+        // Nutrition (privacy-aware & clinical-safety-aware)
         val todayFood = foodLogs.filter { it.localDate == today }
         val todayKcal = todayFood.sumOf { it.kcal }.roundToInt()
         val todayProtein = todayFood.sumOf { it.proteinG }.roundToInt()
@@ -181,15 +199,16 @@ object BeastWidgetSnapshotLoader {
         val protRem = max(0, goals.proteinTargetG - todayProtein)
         val kcalPct = if (goals.dailyCalories > 0) min(100, (todayKcal * 100) / goals.dailyCalories) else 0
         val protPct = if (goals.proteinTargetG > 0) min(100, (todayProtein * 100) / goals.proteinTargetG) else 0
-        val kcalLine = if (settings.widgetPrivacyHideNutrition) {
-            "Calories hidden (Privacy ON)"
-        } else {
-            "$todayKcal / ${goals.dailyCalories} kcal · $kcalRem left"
+        val kcalLine = when {
+            settings.widgetPrivacyHideNutrition -> "Calories hidden (Privacy ON)"
+            edSafetyActive -> "Flexible mindful nourishment (Safety Mode)"
+            safety.blocksAutoCaloriePrescription -> "$todayKcal kcal logged (Safety Mode)"
+            else -> "$todayKcal / ${goals.dailyCalories} kcal · $kcalRem left"
         }
-        val proteinLine = if (settings.widgetPrivacyHideNutrition) {
-            "Protein hidden (Privacy ON)"
-        } else {
-            "Protein $todayProtein / ${goals.proteinTargetG}g · ${protRem}g left"
+        val proteinLine = when {
+            settings.widgetPrivacyHideNutrition -> "Protein hidden (Privacy ON)"
+            edSafetyActive -> "Balanced meals focus (Safety Mode)"
+            else -> "Protein $todayProtein / ${goals.proteinTargetG}g · ${protRem}g left"
         }
 
         // Discipline
@@ -209,32 +228,66 @@ object BeastWidgetSnapshotLoader {
         val missionsDone = activeMissions.count { it.isCompleted }
         val missionsAndHabits = "Missions $missionsDone/${activeMissions.size} · Habits ${(habitRate * 100).roundToInt()}%"
 
-        // Body progress (privacy-aware)
+        // Body progress (privacy-aware, supports fat-loss, muscle-gain, and maintenance/recomp goals)
         val datedWeights = measurements.mapNotNull { m -> m.weightKg?.let { m.localDate to it } }
         val latestW = datedWeights.firstOrNull()?.second
         val avg7W = FitnessCalculators.rollingAverageWeight(datedWeights, 7)
-        val parsedMilestones = goals.milestoneWeightsCsv.split(",").mapNotNull { it.trim().toDoubleOrNull() }.sortedDescending()
-        val nextWeightMs = if (latestW != null) parsedMilestones.firstOrNull { it < latestW } ?: goals.targetWeightKg else goals.targetWeightKg
-        val bodyPct = if (latestW != null && goals.baselineWeightKg != null && goals.baselineWeightKg > goals.targetWeightKg) {
-            (((goals.baselineWeightKg - latestW) / (goals.baselineWeightKg - goals.targetWeightKg)) * 100.0)
-                .roundToInt().coerceIn(0, 100)
-        } else 0
+        val baselineW = goals.baselineWeightKg
+        val targetW = goals.targetWeightKg
+        val rawMilestones = goals.milestoneWeightsCsv.split(",").mapNotNull { it.trim().toDoubleOrNull() }
+        val isGainGoal = (baselineW != null && targetW > baselineW + 0.5) ||
+            (baselineW == null && latestW != null && targetW > latestW + 0.5)
+        val isLossGoal = (baselineW != null && targetW < baselineW - 0.5) ||
+            (baselineW == null && latestW != null && targetW < latestW - 0.5)
+
+        val nextWeightMs = when {
+            latestW == null -> targetW
+            isGainGoal -> rawMilestones.sorted().firstOrNull { it > latestW + 0.05 } ?: targetW
+            isLossGoal -> rawMilestones.sortedDescending().firstOrNull { it < latestW - 0.05 } ?: targetW
+            else -> targetW
+        }
+        val bodyPct = when {
+            latestW == null || baselineW == null -> 0
+            isLossGoal && baselineW > targetW ->
+                (((baselineW - latestW) / (baselineW - targetW)) * 100.0).roundToInt().coerceIn(0, 100)
+            isGainGoal && targetW > baselineW ->
+                (((latestW - baselineW) / (targetW - baselineW)) * 100.0).roundToInt().coerceIn(0, 100)
+            else -> {
+                // Maintenance / recomposition: proximity within ±2.5 kg band of target weight
+                val drift = abs(latestW - targetW)
+                ((1.0 - (drift / 2.5)).coerceIn(0.0, 1.0) * 100.0).roundToInt()
+            }
+        }
 
         val bodyWeightLine = when {
             settings.widgetPrivacyHideWeight -> "Hidden (Privacy ON)"
+            edSafetyActive -> "Scale focus paused (Safety Mode)"
             latestW != null -> "${"%.1f".format(latestW)} kg"
             else -> "No weight logged"
         }
         val bodyTrendLine = when {
             settings.widgetPrivacyHideWeight -> "Private"
+            edSafetyActive -> "Strength & wellbeing focus"
             avg7W != null -> "7d avg ${"%.1f".format(avg7W)} kg"
             else -> "7d avg --"
         }
         val bodyMilestoneLine = when {
             settings.widgetPrivacyHideWeight -> "Tap to open Body Progress"
-            latestW != null -> {
+            safety.blocksAutoCaloriePrescription -> "Wellness focus (Clinical Safety Mode active)"
+            latestW != null && isGainGoal -> {
+                val rem = max(0.0, nextWeightMs - latestW)
+                if (rem <= 0.05) "Target ${"%.1f".format(targetW)} kg reached"
+                else "Next milestone ${"%.1f".format(nextWeightMs)} kg · +${"%.1f".format(rem)} kg to go"
+            }
+            latestW != null && isLossGoal -> {
                 val rem = max(0.0, latestW - nextWeightMs)
-                "Next milestone ${"%.1f".format(nextWeightMs)} kg · ${"%.1f".format(rem)} kg to go"
+                if (rem <= 0.05) "Target ${"%.1f".format(targetW)} kg reached"
+                else "Next milestone ${"%.1f".format(nextWeightMs)} kg · ${"%.1f".format(rem)} kg to go"
+            }
+            latestW != null -> {
+                val diff = latestW - targetW
+                if (abs(diff) <= 0.5) "Maintenance zone (${"%.1f".format(targetW)} kg)"
+                else "Target ${"%.1f".format(targetW)} kg (${if (diff > 0) "+${"%.1f".format(diff)}" else "${"%.1f".format(diff)}"} kg)"
             }
             else -> "Log morning fasted weight to track 7d trend"
         }
@@ -246,10 +299,10 @@ object BeastWidgetSnapshotLoader {
 
         val latestAch = achievements.filter { it.isUnlocked }.maxByOrNull { it.unlockedDate }?.title
             ?: "Unlock First Workout trophy"
-        val nextRankText = if (rankState.nextRank != null) {
-            "${rankState.xpNeededForNext} XP to ${rankState.nextRank.name}"
+        val nextRankText = if (nextRankLabel != null) {
+            "${rankState.xpNeededForNext} XP to $nextRankLabel"
         } else {
-            "Max Rank Achieved · Living Legacy"
+            "Max Rank Achieved · $maxRankLabel"
         }
 
         // Cult Companion Metrics (privacy-aware for financial value)
@@ -294,33 +347,33 @@ object BeastWidgetSnapshotLoader {
         return BeastWidgetSnapshot(
             transformationDay = dayNum,
             phaseLabel = phase,
-            rankName = rankState.currentRank.name,
+            rankName = currentRankLabel,
             rankLevel = rankState.currentRank.level,
             totalXp = totalXp,
             rankProgressPct = (rankState.progressFraction * 100f).roundToInt(),
             nextRankLine = nextRankText,
             latestAchievementTitle = latestAch,
-            nextMilestoneLine = "Next: ${nextMilestone?.title ?: "Living Legacy"} (${nextMilestone?.timeframeLabel ?: "Active"})",
+            nextMilestoneLine = "Next: ${nextMilestone?.title ?: maxRankLabel} (${nextMilestone?.timeframeLabel ?: "Active"})",
             milestoneProgressPct = milestonePct,
             motivationTitle = motivation.title,
             motivationMessage = motivation.message,
             primaryMissionTitle = "Primary: $nextPrimary",
-            todayWorkoutTitle = todayTemplate?.title ?: "Greek God Session",
-            todayWorkoutMuscles = todayTemplate?.subtitle ?: "Balanced Greek God Hypertrophy",
+            todayWorkoutTitle = todayTemplate?.title ?: "Today's Training Session",
+            todayWorkoutMuscles = todayTemplate?.subtitle ?: "Personalized Strength & Hypertrophy",
             todayWorkoutDuration = workoutDuration,
             todayWorkoutStatus = workoutStatus,
             todayWorkoutCta = workoutCta,
             kcalLine = kcalLine,
-            kcalProgressPct = if (settings.widgetPrivacyHideNutrition) 0 else kcalPct,
+            kcalProgressPct = if (settings.widgetPrivacyHideNutrition || edSafetyActive) 0 else kcalPct,
             proteinLine = proteinLine,
-            proteinProgressPct = if (settings.widgetPrivacyHideNutrition) 0 else protPct,
+            proteinProgressPct = if (settings.widgetPrivacyHideNutrition || edSafetyActive) 0 else protPct,
             disciplineScore = discipline,
             streakDays = streak,
             missionsAndHabitsLine = missionsAndHabits,
             bodyWeightLine = bodyWeightLine,
             bodyTrendLine = bodyTrendLine,
             bodyMilestoneLine = bodyMilestoneLine,
-            bodyProgressPct = if (settings.widgetPrivacyHideWeight) 0 else bodyPct,
+            bodyProgressPct = if (settings.widgetPrivacyHideWeight || safety.blocksAutoCaloriePrescription) 0 else bodyPct,
             waterMl = waterMl,
             waterTargetMl = waterTarget,
             waterProgressPct = waterPct,

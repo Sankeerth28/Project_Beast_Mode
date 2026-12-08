@@ -1,10 +1,9 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,15 +71,22 @@ fun AscensionStaggeredReveal(
         content()
         return
     }
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay((index * 45L).coerceAtMost(220L))
-        visible = true
+    // Always compose immediately at visible opacity so startup recompositions or cancelled coroutines
+    // can never trap Home headings or hero cards in an invisible state.
+    val settleProgress = remember(index) { Animatable(0f) }
+    LaunchedEffect(index) {
+        delay((index * 30L).coerceAtMost(140L))
+        settleProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = motion.standardTween(motion.pageMs)
+        )
     }
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(motion.standardTween(motion.pageMs)) +
-            slideInVertically(motion.standardTween(motion.pageMs)) { it / 12 }
+    Box(
+        modifier = Modifier.graphicsLayer {
+            val t = settleProgress.value
+            alpha = 0.92f + (0.08f * t)
+            translationY = (1f - t) * 8.dp.toPx()
+        }
     ) {
         content()
     }

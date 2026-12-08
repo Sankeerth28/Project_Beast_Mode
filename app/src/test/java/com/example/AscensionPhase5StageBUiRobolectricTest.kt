@@ -133,7 +133,7 @@ class AscensionPhase5StageBUiRobolectricTest {
 
         composeRule.onNodeWithTag("ascension_rankup_ceremony").assertExists()
         composeRule.onNodeWithTag("rankup_new_rank_name").assertTextEquals("SPARTAN")
-        composeRule.onNodeWithTag("rankup_xp_summary").assertTextContains("+3 RANKS ASCENDED", substring = true)
+        composeRule.onNodeWithTag("rankup_xp_summary").assertTextContains("+3 RANKS PREVIEW", substring = true)
 
         // Skip immediately reveals rewards panel without mandatory wait
         composeRule.onNodeWithTag("rankup_skip_btn").performClick()

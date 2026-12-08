@@ -135,6 +135,8 @@ fun ActiveWorkoutScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .testTag("active_workout_screen")
     ) {
         ActiveSessionClockHeader(

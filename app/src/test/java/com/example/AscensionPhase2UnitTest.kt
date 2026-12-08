@@ -61,8 +61,8 @@ class AscensionPhase2UnitTest {
         val catalogRoutes = AscensionModuleCatalog.allModules.map { it.route }
 
         assertEquals("Catalog must have zero duplicate routes", catalogRoutes.size, catalogRoutes.toSet().size)
-        assertEquals("Catalog must cover all 23 secondary routes", expectedSecondary, catalogRoutes.toSet())
-        assertEquals(23, catalogRoutes.size)
+        assertEquals("Catalog must cover all 25 secondary routes", expectedSecondary, catalogRoutes.toSet())
+        assertEquals(25, catalogRoutes.size)
 
         // All 7 RPG categories must be populated
         val grouped = AscensionModuleCatalog.filterByQuery("")

@@ -42,6 +42,7 @@ object BeastSeedData {
         if (dao.countGymBagItems() == 0) {
             dao.insertGymBagItemsIgnore(defaultGymBagItems())
         }
+        LegacyDataReconciler.reconcileLegacyDefaultsIfNeeded(dao)
     }
 
     fun exercises(): List<ExerciseEntity> = listOf(
@@ -426,7 +427,7 @@ object BeastSeedData {
             safetyNotes = "Keep lower back pressed down on descent.",
             alternatives = "Hanging Knee Raise, Captain's Chair Leg Raise"
         )
-    )
+    ) + UniversalExerciseCatalog.additional69Exercises()
 
     fun programs(): List<WorkoutProgramEntity> = listOf(
         WorkoutProgramEntity(
@@ -806,11 +807,11 @@ object BeastSeedData {
             itemsJson = """[{"foodId":"large_egg","foodName":"Boiled Eggs (4)","qty":4,"unit":"piece","kcal":288,"protein":25.2,"carbs":1.4,"fat":19.2,"fibre":0},{"foodId":"milk_toned","foodName":"Milk (300ml)","qty":300,"unit":"ml","kcal":180,"protein":9.6,"carbs":14.4,"fat":9.0,"fibre":0},{"foodId":"banana","foodName":"Banana (100g)","qty":100,"unit":"g","kcal":89,"protein":1.1,"carbs":22.8,"fat":0.3,"fibre":2.6}]""",
             totalKcal = 557.0, totalProteinG = 35.9, totalCarbsG = 38.6, totalFatG = 28.5, totalFibreG = 2.6,
             estExtraCostInr = 30.0,
-            notes = "Use egg boiler while showering at 7:10 AM. Fast 36g protein before 8 AM office departure."
+            notes = "Quick 8-minute high-protein morning meal."
         ),
         MealTemplateEntity(
             id = "tpl_office_soya_rice",
-            name = "Office Box — Soya Chunks Curry + Rice + Salad",
+            name = "Portable Box — Soya Chunks Curry + Rice + Salad",
             mealCategory = "Lunch",
             dietType = "Veg",
             prepTimeMin = 15,
@@ -820,11 +821,11 @@ object BeastSeedData {
             itemsJson = """[{"foodId":"dry_soya_chunks","foodName":"Dry Soya Chunks (65g)","qty":65,"unit":"g","kcal":224,"protein":33.8,"carbs":21.5,"fat":0.3,"fibre":8.5},{"foodId":"cooked_rice","foodName":"Cooked Rice (250g)","qty":250,"unit":"g","kcal":325,"protein":6.8,"carbs":70.5,"fat":0.8,"fibre":1.0},{"foodId":"cooking_oil","foodName":"Oil (8g)","qty":8,"unit":"g","kcal":72,"protein":0,"carbs":0,"fat":8.0,"fibre":0},{"foodId":"cucumber_salad","foodName":"Salad (120g)","qty":120,"unit":"g","kcal":34,"protein":1.2,"carbs":6.6,"fat":0.2,"fibre":2.2}]""",
             totalKcal = 655.0, totalProteinG = 41.8, totalCarbsG = 98.6, totalFatG = 9.3, totalFibreG = 11.7,
             estExtraCostInr = 12.0,
-            notes = "High-protein vegetarian office tiffin; pair with 10–15 min post-lunch walk."
+            notes = "High-protein vegetarian packed lunch; pair with a 10–15 min post-lunch walk."
         ),
         MealTemplateEntity(
             id = "tpl_office_chana_curd",
-            name = "Office Snack — Chana Chaat & Curd / Roasted Chana",
+            name = "Midday Snack — Chana Chaat & Curd / Roasted Chana",
             mealCategory = "Evening Snack",
             dietType = "Veg",
             prepTimeMin = 3,
@@ -834,7 +835,7 @@ object BeastSeedData {
             itemsJson = """[{"foodId":"roasted_chana","foodName":"Roasted Chana (60g)","qty":60,"unit":"g","kcal":221,"protein":13.2,"carbs":34.8,"fat":3.1,"fibre":7.5},{"foodId":"curd_dahi","foodName":"Curd (200g)","qty":200,"unit":"g","kcal":120,"protein":7.0,"carbs":9.4,"fat":6.2,"fibre":0}]""",
             totalKcal = 341.0, totalProteinG = 20.2, totalCarbsG = 44.2, totalFatG = 9.3, totalFibreG = 7.5,
             estExtraCostInr = 10.0,
-            notes = "4:30 PM desk snack — kills evening cravings before the 1-hour commute home."
+            notes = "Quick portable afternoon snack — keeps evening hunger steady."
         ),
         MealTemplateEntity(
             id = "tpl_dinner_dal_egg",
@@ -866,7 +867,7 @@ object BeastSeedData {
         ),
         MealTemplateEntity(
             id = "tpl_emergency_nocook",
-            name = "Emergency Zero-Cook Meal (Late Office Night)",
+            name = "Emergency Zero-Cook Meal (Busy Late Night)",
             mealCategory = "Dinner",
             dietType = "Veg",
             prepTimeMin = 3,
@@ -882,7 +883,7 @@ object BeastSeedData {
 
     fun habits(): List<HabitDefinitionEntity> = listOf(
         HabitDefinitionEntity("workout_or_recovery", "Planned Workout or Active Recovery", "Training", true, 1),
-        HabitDefinitionEntity("protein_floor", "Hit Practical Protein Target (≥110g/150g)", "Nutrition", true, 2),
+        HabitDefinitionEntity("protein_floor", "Hit Daily Practical Protein Floor", "Nutrition", true, 2),
         HabitDefinitionEntity("calorie_logging", "Logged All Meals Honestly", "Nutrition", true, 3),
         HabitDefinitionEntity("hydration", "Hit Hydration Target (~3L Fluids)", "Recovery", true, 4),
         HabitDefinitionEntity("steps_target", "Hit Daily Steps (6000–8000+)", "Activity", true, 5),
@@ -899,12 +900,12 @@ object BeastSeedData {
         KitchenApplianceEntity("Pressure Cooker", true, "Sunday batch-boiling chana, rajma, and household dal."),
         KitchenApplianceEntity("Egg Boiler", true, "Hands-free 4–6 boiled eggs in 8 mins while showering."),
         KitchenApplianceEntity("Body Scale", true, "Morning fasted weigh-in for 7-day rolling trend."),
-        KitchenApplianceEntity("Lunch Boxes", true, "Pack office lunch + evening roasted chana/chana chaat."),
-        KitchenApplianceEntity("Refrigerator", true, "Store boiled chana/dal (up to 3 days), boiled eggs (2–3 days), curd."),
-        KitchenApplianceEntity("Air Fryer", true, "Crispy spiced soya chunks, roasted chana, and low-oil veggies."),
-        KitchenApplianceEntity("Kitchen Scale", true, "Measure dry soya, dry dal, peanuts, and cooking oil accurately."),
-        KitchenApplianceEntity("Microwave", true, "Reheat office meals safely until steaming hot."),
-        KitchenApplianceEntity("Electric Kettle", true, "Instant hot water to soak dry soya chunks in 5 minutes.")
+        KitchenApplianceEntity("Lunch Boxes", true, "Pack daytime lunch + evening roasted chana or household snack."),
+        KitchenApplianceEntity("Refrigerator", true, "Store batch-cooked legumes/dal (up to 3 days) and chilled proteins safely."),
+        KitchenApplianceEntity("Air Fryer", true, "Crispy spiced chickpeas, tofu/soya, or low-oil roasted veggies."),
+        KitchenApplianceEntity("Kitchen Scale", true, "Measure dry legumes, grains, seeds, and cooking oil accurately."),
+        KitchenApplianceEntity("Microwave", true, "Reheat packed meals safely until steaming hot."),
+        KitchenApplianceEntity("Electric Kettle", true, "Instant hot water for oats, soaking legumes/soya, or tea.")
     )
 
     fun defaultGroceries(): List<GroceryItemEntity> = listOf(
@@ -939,7 +940,7 @@ object BeastSeedData {
             remainingServings = 0,
             evidenceTier = "Optional Convenience",
             isActive = false,
-            notes = "Food convenience only—not mandatory. Buy only after household soya/eggs/dal/curd and essential bills are covered."
+            notes = "Food convenience only—not mandatory. Buy only after preferred household protein staples and essential bills are covered."
         ),
         SupplementEntity(
             name = "Vitamin D3",
@@ -949,7 +950,7 @@ object BeastSeedData {
             remainingServings = 0,
             evidenceTier = "Individual / Medical",
             isActive = false,
-            notes = "Common deficiency in indoor corporate workers; test blood levels and consult a clinician before dosing."
+            notes = "Common deficiency with limited sunlight exposure; test blood levels and consult a clinician before dosing."
         ),
         SupplementEntity(
             name = "Omega-3 Fish Oil",
@@ -964,12 +965,12 @@ object BeastSeedData {
     )
 
     fun defaultChallenges(): List<ChallengeEntity> = listOf(
-        ChallengeEntity("ch_7day_kickstart", "7-Day Consistency Kickstart", "Log meals, hit practical protein (110g+), train/walk, and complete Sunday review.", 7, isActive = true),
-        ChallengeEntity("ch_30day_foundation", "30-Day Spartan Foundation", "Build unbreakable morning rhythm: 5x training or Busy/Survival fallback, 7h+ sleep, zero excuses.", 30),
-        ChallengeEntity("ch_90day_recomp", "90-Day Greek God Block 1", "Sustained 0.3–0.7 kg/wk trend, progressive overload on compounds, waist reduction.", 90),
-        ChallengeEntity("ch_protein_14", "14-Day Household Protein Streak", "Hit protein floor using home food (eggs, soya, dal, curd, chana) without unnecessary spending.", 14),
-        ChallengeEntity("ch_sleep_14", "14-Day 7-Hour Sleep Shield", "Protect lights-out by 10:00 PM on work nights to unlock recovery and strength.", 14),
-        ChallengeEntity("ch_steps_21", "21-Day 7K Steps Discipline", "Post-lunch office walks + evening strolls to hit 6,000–8,000+ daily steps.", 21),
+        ChallengeEntity("ch_7day_kickstart", "7-Day Consistency Kickstart", "Log meals, hit your practical protein floor, train/walk, and complete Sunday review.", 7, isActive = true),
+        ChallengeEntity("ch_30day_foundation", "30-Day Consistency Foundation", "Build a reliable training rhythm: follow your weekly split or Busy/Survival fallback, 7h+ sleep, steady habits.", 30),
+        ChallengeEntity("ch_90day_recomp", "90-Day Transformation Block 1", "Sustained healthy progress trend, progressive overload on key movements, and consistent body measurements.", 90),
+        ChallengeEntity("ch_protein_14", "14-Day Household Protein Streak", "Hit your protein floor using preferred household staples without unnecessary supplement spending.", 14),
+        ChallengeEntity("ch_sleep_14", "14-Day 7-Hour Sleep Shield", "Protect consistent lights-out on busy nights to unlock recovery and strength.", 14),
+        ChallengeEntity("ch_steps_21", "21-Day Daily Steps Discipline", "Post-meal walks + evening strolls to consistently hit your daily movement target.", 21),
         ChallengeEntity("ch_no_junk_supp", "Zero Unnecessary Supplements (30d)", "Resist BCAAs, fat burners, and mass gainers. Spend on real food and essentials only.", 30)
     )
 
@@ -984,7 +985,7 @@ object BeastSeedData {
         AchievementEntity("ach_500_workouts", "500 Workouts", "Complete 500 logged lifting sessions across your transformation.", 2500, rarity = "Legendary", category = "Training"),
         AchievementEntity("ach_iron_warrior", "Iron Warrior", "Complete 5 lifting sessions inside a single calendar week.", 200, rarity = "Uncommon", category = "Training"),
         AchievementEntity("ach_first_pr", "First PR", "Set your first legitimate strength or volume Personal Record.", 75, rarity = "Common", category = "Training"),
-        AchievementEntity("ach_protein_7", "Protein King", "Hit your protein floor on 7 distinct days using real food.", 150, rarity = "Uncommon", category = "Nutrition"),
+        AchievementEntity("ach_protein_7", "Protein Champion", "Hit your protein floor on 7 distinct days using real food.", 150, rarity = "Uncommon", category = "Nutrition"),
         AchievementEntity("ach_meal_prep_master", "Meal Prep Master", "Log 14+ household/prepped meals or recipes.", 150, rarity = "Uncommon", category = "Nutrition"),
         AchievementEntity("ach_sleep_7", "Recovery Master", "Log 7+ hours of quality sleep on 7 distinct nights.", 150, rarity = "Uncommon", category = "Recovery"),
         AchievementEntity("ach_budget_smart", "Budget Warrior", "Stay within your monthly fitness budget with tracked spending.", 150, rarity = "Uncommon", category = "Finance"),
@@ -993,7 +994,7 @@ object BeastSeedData {
         AchievementEntity("ach_30_days", "30-Day Foundation", "Stay committed through Day 30 of your transformation.", 300, rarity = "Rare", category = "Milestone"),
         AchievementEntity("ach_90_days", "90-Day Ascension", "Reach Day 90 of your transformation with active logs.", 600, rarity = "Epic", category = "Milestone"),
         AchievementEntity("ach_180_days", "6-Month Commitment", "Reach Day 180 of steady natural progression.", 1000, rarity = "Epic", category = "Milestone"),
-        AchievementEntity("ach_365_days", "1-Year Legacy", "Complete 365 days on the Greek God transformation path.", 2000, rarity = "Legendary", category = "Milestone"),
+        AchievementEntity("ach_365_days", "1-Year Legacy", "Complete 365 days on your personal transformation path.", 2000, rarity = "Legendary", category = "Milestone"),
         AchievementEntity("ach_730_days", "2-Year Transformation", "Reach 730 days of sustainable health, strength, and discipline.", 3500, rarity = "Legendary", category = "Milestone"),
         // Cult Command Centre — Gym-Specific Achievements
         AchievementEntity("ach_first_gym_visit", "First Gym Visit", "Record your first local gym attendance visit in Cult Command Centre.", 50, rarity = "Common", category = "Gym"),
@@ -1021,56 +1022,56 @@ object BeastSeedData {
     )
 
     fun defaultSchedule(): List<ScheduleBlockEntity> = listOf(
-        ScheduleBlockEntity(timeLabel = "05:30 AM", title = "Wake Up & Morning Weigh-In", category = "Recovery", durationMin = 10, notes = "Fasted weigh-in (3–4x/wk) + freshen up.", sortOrder = 1),
-        ScheduleBlockEntity(timeLabel = "05:40 AM", title = "Hydrate + Light Pre-Workout Fuel", category = "Fuel", durationMin = 10, notes = "400ml water + 1 banana if desired.", sortOrder = 2),
-        ScheduleBlockEntity(timeLabel = "05:50 AM", title = "Leave for Gym (~10 min travel)", category = "Train", durationMin = 10, notes = "Clothes laid out the night before.", sortOrder = 3),
-        ScheduleBlockEntity(timeLabel = "06:00 AM", title = "Greek God Training Session", category = "Train", durationMin = 60, notes = "Beast (45–60m), Busy (30m), or Survival (15m).", sortOrder = 4),
-        ScheduleBlockEntity(timeLabel = "07:10 AM", title = "Return Home + Start Egg Boiler", category = "Prep", durationMin = 5, notes = "Drop eggs in boiler before shower.", sortOrder = 5),
-        ScheduleBlockEntity(timeLabel = "07:15 AM", title = "High-Protein Breakfast & Creatine", category = "Fuel", durationMin = 15, notes = "Boiled eggs + milk/banana + 3–5g creatine.", sortOrder = 6),
-        ScheduleBlockEntity(timeLabel = "07:30 AM", title = "Shower, Dress & Grab Lunch Boxes", category = "Prep", durationMin = 30, notes = "Pack prepped office meal + roasted chana.", sortOrder = 7),
-        ScheduleBlockEntity(timeLabel = "08:00 AM", title = "Office Departure (1 hr commute)", category = "Office", durationMin = 60, notes = "Carry 1L water bottle.", sortOrder = 8),
-        ScheduleBlockEntity(timeLabel = "10:30 AM", title = "Morning Hydration & Light Snack", category = "Fuel", durationMin = 10, notes = "Water check + fruit or buttermilk.", sortOrder = 9),
-        ScheduleBlockEntity(timeLabel = "01:00 PM", title = "Office Lunch + 15-Min Walk", category = "Fuel", durationMin = 45, notes = "Soya/dal rice + salad, then walk for 1500+ steps.", sortOrder = 10),
-        ScheduleBlockEntity(timeLabel = "04:30 PM", title = "Evening Protein Snack", category = "Fuel", durationMin = 15, notes = "Curd + roasted chana / chana chaat.", sortOrder = 11),
-        ScheduleBlockEntity(timeLabel = "08:30 PM", title = "Return Home from Office", category = "Office", durationMin = 30, notes = "Decompress; avoid scrolling in bed.", sortOrder = 12),
-        ScheduleBlockEntity(timeLabel = "09:00 PM", title = "Dinner + Next-Day Prep & Gym Clothes", category = "Prep", durationMin = 30, notes = "Family dinner + protein add-on + pack tiffin + lay out clothes.", sortOrder = 13),
-        ScheduleBlockEntity(timeLabel = "10:00 PM", title = "Lights Out — Sleep Shield (7.5h)", category = "Sleep", durationMin = 450, notes = "Non-negotiable recovery window for fat loss & muscle.", sortOrder = 14)
+        ScheduleBlockEntity(timeLabel = "06:00 AM", title = "Wake Up & Optional Morning Check-In", category = "Recovery", durationMin = 10, notes = "Optional fasted weigh-in (3–4x/wk) + hydrate.", sortOrder = 1),
+        ScheduleBlockEntity(timeLabel = "06:10 AM", title = "Hydrate + Light Pre-Workout Fuel", category = "Fuel", durationMin = 10, notes = "400ml water + optional light fruit/carb snack.", sortOrder = 2),
+        ScheduleBlockEntity(timeLabel = "06:20 AM", title = "Warm-Up / Travel to Training Space", category = "Train", durationMin = 10, notes = "Workout clothes laid out the night before.", sortOrder = 3),
+        ScheduleBlockEntity(timeLabel = "06:30 AM", title = "Scheduled Training Session", category = "Train", durationMin = 60, notes = "Beast (45–60m), Busy (30m), or Survival (15m).", sortOrder = 4),
+        ScheduleBlockEntity(timeLabel = "07:35 AM", title = "Post-Workout Shower & Kitchen Prep", category = "Prep", durationMin = 15, notes = "Start breakfast prep cleanly right after training.", sortOrder = 5),
+        ScheduleBlockEntity(timeLabel = "07:50 AM", title = "High-Protein Breakfast & Hydration", category = "Fuel", durationMin = 20, notes = "Preferred dietary protein staple + optional daily creatine.", sortOrder = 6),
+        ScheduleBlockEntity(timeLabel = "08:15 AM", title = "Pack Meals & Water Bottle", category = "Prep", durationMin = 15, notes = "Grab prepped lunch box and high-protein snack.", sortOrder = 7),
+        ScheduleBlockEntity(timeLabel = "08:30 AM", title = "Start Work / Study Block", category = "Work", durationMin = 60, notes = "Carry 1L water bottle to stay hydrated.", sortOrder = 8),
+        ScheduleBlockEntity(timeLabel = "10:45 AM", title = "Mid-Morning Hydration & Light Snack", category = "Fuel", durationMin = 10, notes = "Water check + fruit or preferred light snack.", sortOrder = 9),
+        ScheduleBlockEntity(timeLabel = "01:00 PM", title = "Balanced Lunch + 15-Min Walk", category = "Fuel", durationMin = 45, notes = "Protein-anchored lunch + salad, then walk for 1,500+ steps.", sortOrder = 10),
+        ScheduleBlockEntity(timeLabel = "04:30 PM", title = "Afternoon Protein Snack", category = "Fuel", durationMin = 15, notes = "Preferred household snack to stay on track before dinner.", sortOrder = 11),
+        ScheduleBlockEntity(timeLabel = "07:30 PM", title = "Wrap Up Day & Evening Decompress", category = "Work", durationMin = 30, notes = "Transition cleanly out of work/study mode.", sortOrder = 12),
+        ScheduleBlockEntity(timeLabel = "08:30 PM", title = "Dinner + Next-Day Prep & Clothes", category = "Prep", durationMin = 30, notes = "Family/household dinner + close remaining protein + lay out workout gear.", sortOrder = 13),
+        ScheduleBlockEntity(timeLabel = "10:15 PM", title = "Lights Out — Sleep Shield (7.5h+)", category = "Sleep", durationMin = 450, notes = "Non-negotiable recovery window for strength, energy, and health.", sortOrder = 14)
     )
 
     fun defaultActionPlanTasks(): List<ActionPlanTaskEntity> = listOf(
         // Next 24h
-        ActionPlanTaskEntity("ap_24_1", "NEXT_24H", "Log fresh morning fasted weight", "Historical readings are baselines only—record today's true weight.", false, 1),
-        ActionPlanTaskEntity("ap_24_2", "NEXT_24H", "Measure waist & hip at navel level", "Waist reduction often reveals recomposition faster than the scale.", false, 2),
+        ActionPlanTaskEntity("ap_24_1", "NEXT_24H", "Log fresh baseline weight (optional)", "Record your true starting weight if tracking scale trends.", false, 1),
+        ActionPlanTaskEntity("ap_24_2", "NEXT_24H", "Measure waist & hips at consistent landmarks", "Circumference measurements often show recomposition faster than the scale.", false, 2),
         ActionPlanTaskEntity("ap_24_3", "NEXT_24H", "Optional private Day-1 progress photos", "Stored locally on device only; consistent lighting and distance.", false, 3),
-        ActionPlanTaskEntity("ap_24_4", "NEXT_24H", "Confirm morning gym & 10 PM sleep schedule", "Customize Corporate Schedule blocks for your commute.", false, 4),
-        ActionPlanTaskEntity("ap_24_5", "NEXT_24H", "Lay out tomorrow's gym clothes tonight", "Eliminates 5:30 AM decision friction.", false, 5),
-        ActionPlanTaskEntity("ap_24_6", "NEXT_24H", "Audit household food availability", "Check eggs, dry soya, dal, curd, milk, chana, peanuts, bananas.", false, 6),
-        ActionPlanTaskEntity("ap_24_7", "NEXT_24H", "Plan tomorrow's office lunch & 4:30 PM snack", "Prevents canteen/junk calories during long corporate shifts.", false, 7),
-        ActionPlanTaskEntity("ap_24_8", "NEXT_24H", "Avoid unnecessary fitness purchases today", "Protect essentials first; you already own the kitchen gear you need.", false, 8),
+        ActionPlanTaskEntity("ap_24_4", "NEXT_24H", "Customize your daily training & sleep schedule", "Edit Daily Schedule blocks to match your work, study, or family routine.", false, 4),
+        ActionPlanTaskEntity("ap_24_5", "NEXT_24H", "Lay out tomorrow's workout clothes tonight", "Eliminates decision friction before your next session.", false, 5),
+        ActionPlanTaskEntity("ap_24_6", "NEXT_24H", "Audit household protein staples", "Check your preferred protein sources matching your diet, allergies, and budget.", false, 6),
+        ActionPlanTaskEntity("ap_24_7", "NEXT_24H", "Plan tomorrow's midday meal & snack", "Prevents impulse junk calories during demanding work or study blocks.", false, 7),
+        ActionPlanTaskEntity("ap_24_8", "NEXT_24H", "Avoid unnecessary fitness purchases today", "Protect essentials first; start with the gear and kitchen tools you already own.", false, 8),
         // 7-Day Challenge
-        ActionPlanTaskEntity("ap_7d_1", "WEEK_1", "Complete 3–5 workouts (max 2 working sets/exercise)", "Ramp-up rule for Weeks 1–2 prevents crippling soreness.", false, 9),
-        ActionPlanTaskEntity("ap_7d_2", "WEEK_1", "Log meals honestly all 7 days", "Measure cooking oil & peanuts; aim for ~2500 kcal & ≥110g protein.", false, 10),
-        ActionPlanTaskEntity("ap_7d_3", "WEEK_1", "Average 6,000–8,000 steps & ~3L fluids", "Use a 15-min post-lunch office walk to bank effortless steps.", false, 11),
-        ActionPlanTaskEntity("ap_7d_4", "WEEK_1", "Protect 7+ hours sleep on 5+ nights", "If sleep drops <7h, switch to Busy Mode (30 min) instead of quitting.", false, 12),
-        ActionPlanTaskEntity("ap_7d_5", "WEEK_1", "Run your first Sunday Automatic Weekly Review", "Review real 7-day averages—never panic over single-day fluctuations.", false, 13),
+        ActionPlanTaskEntity("ap_7d_1", "WEEK_1", "Complete your planned Week-1 workouts (max 2 working sets/exercise)", "Ramp-up rule for Weeks 1–2 prevents excessive soreness while learning clean form.", false, 9),
+        ActionPlanTaskEntity("ap_7d_2", "WEEK_1", "Log meals honestly all 7 days", "Track cooking oils & snacks accurately against your personalized calorie & protein targets.", false, 10),
+        ActionPlanTaskEntity("ap_7d_3", "WEEK_1", "Hit your daily step & hydration baseline", "Use a 10–15 min post-meal walk to accumulate effortless daily movement.", false, 11),
+        ActionPlanTaskEntity("ap_7d_4", "WEEK_1", "Protect 7+ hours sleep on 5+ nights", "If sleep drops <7h, switch to Busy Mode (30 min) instead of skipping momentum.", false, 12),
+        ActionPlanTaskEntity("ap_7d_5", "WEEK_1", "Run your first Sunday Automatic Weekly Review", "Review real 7-day averages—never panic over single-day scale fluctuations.", false, 13),
         // 30-Day Foundation
-        ActionPlanTaskEntity("ap_30d_1", "DAY_30", "Hit 16–20 total workouts across 30 days", "Use Survival (15m) or 3-Day Full Body fallback on brutal office weeks.", false, 14),
-        ActionPlanTaskEntity("ap_30d_2", "DAY_30", "Establish 140–150g consistent household protein", "Rotate eggs, soya chunks, curd, dal, chana, and roasted chana.", false, 15),
-        ActionPlanTaskEntity("ap_30d_3", "DAY_30", "Track 4 weekly rolling weight & waist averages", "Target steady 0.3–0.7 kg/week downward trend while lifts hold or climb.", false, 16),
-        ActionPlanTaskEntity("ap_30d_4", "DAY_30", "Stay strictly inside monthly fitness budget", "Log every ₹ spent; keep essential bills and emergency savings untouched.", false, 17)
+        ActionPlanTaskEntity("ap_30d_1", "DAY_30", "Stay consistent across your first 30 days of training", "Use Survival (15m) or a shorter split during demanding work or family weeks.", false, 14),
+        ActionPlanTaskEntity("ap_30d_2", "DAY_30", "Establish a consistent daily protein floor", "Rotate preferred dietary protein staples that match your household budget and allergies.", false, 15),
+        ActionPlanTaskEntity("ap_30d_3", "DAY_30", "Track 4 weekly rolling weight & waist trends", "Focus on sustainable multi-week body-composition and strength trends.", false, 16),
+        ActionPlanTaskEntity("ap_30d_4", "DAY_30", "Stay strictly inside your personal fitness budget", "Log fitness expenses transparently while keeping essential living costs protected.", false, 17)
     )
 
     fun defaultRoadmapMilestones(): List<RoadmapMilestoneEntity> = listOf(
-        RoadmapMilestoneEntity("rm_d1", "Day 1", "Phase 1: Foundation", "Baseline Locked & System Live", null, "Fresh weight, waist, schedule, household food audit, and first session.", false, "", 1),
-        RoadmapMilestoneEntity("rm_d7", "Day 7", "Phase 1: Foundation", "First Full Week Completed", null, "2-set ramp-up complete, honest meal logging, first Sunday review.", false, "", 2),
-        RoadmapMilestoneEntity("rm_d30", "Day 30", "Phase 1: Foundation", "Unbreakable Morning Rhythm", null, "Consistent attendance, practical protein 110–150g, clean lifting form, 7h+ sleep.", false, "", 3),
-        RoadmapMilestoneEntity("rm_d60", "Day 60", "Phase 1: Foundation", "Progressive Overload Groove", 110.0, "Full 3-set working volume tolerated, first strength PRs, waist trending down.", false, "", 4),
-        RoadmapMilestoneEntity("rm_d90", "Day 90", "Phase 2: Fat Loss & Athletic Dev", "Quarter 1 Transformation Check", null, "Noticeable posture, stamina, cardio capacity, and sustainable meal prep habits.", false, "", 5),
-        RoadmapMilestoneEntity("rm_m6", "Month 6", "Phase 2: Fat Loss & Athletic Dev", "Athletic Frame Emerging", 105.0, "Meaningful waist reduction, stronger upper chest/lats/delts, tighter discipline.", false, "", 6),
-        RoadmapMilestoneEntity("rm_m9", "Month 9", "Phase 3: Greek God Development", "V-Taper & Shoulder Width", null, "Lateral/rear delts, upper chest, wide lats, balanced quads/hamstrings/calves.", false, "", 7),
-        RoadmapMilestoneEntity("rm_m12", "Month 12", "Phase 3: Greek God Development", "Year One Milestone", 100.0, "Major natural body composition shift; reassess target weight & maintenance calories.", false, "", 8),
-        RoadmapMilestoneEntity("rm_m18", "Month 18", "Phase 3: Greek God Development", "Greek God Sculpting", 97.0, "Visible athletic definition, high strength-to-weight ratio, sustainable energy.", false, "", 9),
-        RoadmapMilestoneEntity("rm_m24", "Month 24", "Phase 4: Refinement & Legacy", "Natural Lifestyle Mastery", null, "Health, strength, sustainable definition, optional controlled lean-gain cycles.", false, "", 10)
+        RoadmapMilestoneEntity("rm_d1", "Day 1", "Phase 1: Foundation", "Baseline Locked & System Live", null, "Personal profile, baseline measurements, schedule, and first training session.", false, "", 1),
+        RoadmapMilestoneEntity("rm_d7", "Day 7", "Phase 1: Foundation", "First Full Week Completed", null, "2-set ramp-up complete, honest meal logging, first weekly review.", false, "", 2),
+        RoadmapMilestoneEntity("rm_d30", "Day 30", "Phase 1: Foundation", "Unbreakable Training Rhythm", null, "Consistent attendance, reliable daily protein floor, clean lifting form, 7h+ sleep.", false, "", 3),
+        RoadmapMilestoneEntity("rm_d60", "Day 60", "Phase 1: Foundation", "Progressive Overload Groove", null, "Full working volume tolerated, first strength PRs, measurable consistency.", false, "", 4),
+        RoadmapMilestoneEntity("rm_d90", "Day 90", "Phase 2: Athletic Development", "Quarter 1 Transformation Check", null, "Noticeable posture, stamina, cardio capacity, and sustainable meal habits.", false, "", 5),
+        RoadmapMilestoneEntity("rm_m6", "Month 6", "Phase 2: Athletic Development", "Athletic Frame Emerging", null, "Meaningful body-composition progress, stronger key lifts, resilient discipline.", false, "", 6),
+        RoadmapMilestoneEntity("rm_m9", "Month 9", "Phase 3: Peak Physique & Strength", "Balanced Muscular Development", null, "Progressive strength and physique symmetry across your chosen priority muscle groups.", false, "", 7),
+        RoadmapMilestoneEntity("rm_m12", "Month 12", "Phase 3: Peak Physique & Strength", "Year One Milestone", null, "Major natural fitness transformation; reassess goals and maintenance targets.", false, "", 8),
+        RoadmapMilestoneEntity("rm_m18", "Month 18", "Phase 3: Peak Physique & Strength", "Elite Natural Sculpting", null, "Visible athletic conditioning, strong strength-to-weight ratio, sustainable energy.", false, "", 9),
+        RoadmapMilestoneEntity("rm_m24", "Month 24", "Phase 4: Refinement & Legacy", "Natural Lifestyle Mastery", null, "Lifelong health, strength, sustainable physique, and self-directed training mastery.", false, "", 10)
     )
 
     fun defaultRecipes(): List<RecipeEntity> = listOf(
@@ -1100,7 +1101,21 @@ object BeastSeedData {
             totalFatG = 27.7,
             totalFibreG = 6.3,
             totalCostInr = 39.4,
-            notes = "10-minute high-protein dinner after 8:30 PM office return."
+            notes = "10-minute high-protein dinner for busy evenings."
+        ),
+        RecipeEntity(
+            id = "rcp_dal_chana_rice_bowl",
+            name = "Plant-Power Dal, Chana & Rice Bowl",
+            servings = 1,
+            mealCategory = "Lunch",
+            ingredientsJson = """[{"foodId":"dry_dal_mixed","foodName":"Mixed Dal / Lentils (Dry)","grams":60,"kcal":210.0,"protein":14.4,"carbs":36.0,"fat":1.0,"fibre":6.6,"costInr":9.0},{"foodId":"roasted_chana","foodName":"Roasted Chana (Bhuna)","grams":50,"kcal":184.5,"protein":11.0,"carbs":29.0,"fat":2.6,"fibre":6.3,"costInr":7.5},{"foodId":"cooked_rice","foodName":"White Rice (Cooked)","grams":200,"kcal":260.0,"protein":5.4,"carbs":56.4,"fat":0.6,"fibre":0.8,"costInr":12.0},{"foodId":"cucumber_salad","foodName":"Cucumber / Carrot / Onion Salad","grams":120,"kcal":33.6,"protein":1.2,"carbs":6.6,"fat":0.2,"fibre":2.2,"costInr":6.0}]""",
+            totalKcal = 688.1,
+            totalProteinG = 32.0,
+            totalCarbsG = 128.0,
+            totalFatG = 4.4,
+            totalFibreG = 15.9,
+            totalCostInr = 34.5,
+            notes = "Naturally vegan, soy-free, nut-free, dairy-free, and gluten-free everyday household bowl."
         )
     )
 
@@ -1134,7 +1149,7 @@ object BeastSeedData {
         ),
         ReminderConfigEntity(
             key = "meal_reminder",
-            title = "Office Lunch & Post-Meal Walk",
+            title = "Midday Meal & Post-Meal Walk",
             message = "Fuel your midday protein target and bank a 10–15 minute walk.",
             hourOfDay = 13,
             minute = 0,
@@ -1153,7 +1168,7 @@ object BeastSeedData {
         ReminderConfigEntity(
             key = "protein_gap",
             title = "Evening Protein Gap Check",
-            message = "Check remaining protein before dinner—use eggs, soya, dal, curd, or roasted chana.",
+            message = "Check remaining protein before dinner and close the gap using your preferred household staples.",
             hourOfDay = 17,
             minute = 30,
             frequency = "DAILY",
@@ -1162,7 +1177,7 @@ object BeastSeedData {
         ReminderConfigEntity(
             key = "meal_prep",
             title = "Evening Briefing & Next-Day Prep",
-            message = "Review your Evening Briefing, pack tomorrow's tiffin, and lay out gym clothes.",
+            message = "Review your Evening Briefing, prep tomorrow's meals, and lay out workout clothes.",
             hourOfDay = 21,
             minute = 0,
             frequency = "DAILY",
@@ -1171,7 +1186,7 @@ object BeastSeedData {
         ReminderConfigEntity(
             key = "bedtime",
             title = "Bedtime — Sleep Shield",
-            message = "Screens off soon. Protect 7.5 hours of sleep for fat loss and strength recovery.",
+            message = "Screens off soon. Protect 7.5+ hours of sleep for recovery, hormones, and strength.",
             hourOfDay = 22,
             minute = 0,
             frequency = "DAILY",
@@ -1190,7 +1205,7 @@ object BeastSeedData {
         ReminderConfigEntity(
             key = "data_backup",
             title = "Backup Reminder",
-            message = "Export a JSON or ZIP backup to your Downloads or Drive so your data stays safe.",
+            message = "Export an encrypted backup to your Downloads or Drive so your data stays safe.",
             hourOfDay = 20,
             minute = 0,
             frequency = "WEEKLY",
@@ -1210,7 +1225,7 @@ object BeastSeedData {
         ReminderConfigEntity(
             key = "monthly_photos",
             title = "Monthly Progress Photos & Measurements",
-            message = "Take consistent private monthly photos and log waist, chest, and shoulders.",
+            message = "Take consistent private monthly photos and log waist, hips, chest, and shoulders.",
             hourOfDay = 7,
             minute = 0,
             frequency = "MONTHLY",

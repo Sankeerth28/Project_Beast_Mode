@@ -64,6 +64,8 @@ fun AscensionExercise3DCard(
     val cs = MaterialTheme.colorScheme
     val colors = AscensionTheme.colors
     val abnormalExitDetected by Ascension3DCrashGuard.abnormalExitDetected.collectAsStateWithLifecycle()
+    LaunchedEffect(context) { AscensionGraphicsPreferences.ensureLoaded(context) }
+    val anatomicalProfile by AscensionGraphicsPreferences.anatomicalProfile.collectAsStateWithLifecycle()
 
     val spec = remember(exerciseId) { Exercise3DAssetManifest.specFor(exerciseId) }
     val thumbResId = remember(exerciseId) { Exercise3DAssetManifest.thumbnailResIdFor(exerciseId) }
@@ -248,6 +250,7 @@ fun AscensionExercise3DCard(
                             replayNonce = replayNonce,
                             onRenderStateChange = { renderState = it },
                             sessionScopeTag = "inline",
+                            anatomicalProfile = anatomicalProfile,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .testTag("filament_viewport_$exerciseId")
@@ -478,7 +481,7 @@ fun AscensionExercise3DCard(
 
                 if (!spec.techniqueValidated || !spec.deviceRenderedVerified) {
                     Text(
-                        text = "Illustrative 3D Preview • Human technique review pending",
+                        text = "Procedural 3D guide • Intended muscle involvement • Visual & device review pending",
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.onSurfaceVariant
                     )

@@ -21,7 +21,7 @@ import math
 import os
 import struct
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Tuple
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -104,6 +104,7 @@ class FramePose:
     joint_rotations: Dict[int, Quat]
     extra_node_translations: Dict[str, Vec3]
     extra_node_rotations: Dict[str, Quat]
+    extra_node_scales: Dict[str, Vec3] = field(default_factory=dict)
 
 
 @dataclass

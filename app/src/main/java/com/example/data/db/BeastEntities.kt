@@ -9,21 +9,21 @@ data class UserProfileEntity(
     @PrimaryKey val id: Int = 1,
     val name: String = "",
     val age: Int? = null,
-    val sex: String = "Male",
+    val sex: String = "Unspecified",
     val heightCm: Double? = null,
     val city: String = "",
-    val country: String = "India",
+    val country: String = "",
     val currency: String = "INR",
-    val timezone: String = "Asia/Kolkata",
+    val timezone: String = "",
     val experienceMonths: Int? = null,
-    val trainingDaysPerWeek: Int = 5,
-    val preferredWorkoutTime: String = "Morning (6:00 AM)",
-    val officeDepartureTime: String = "08:00",
-    val officeReturnTime: String = "20:30",
-    val commuteMinutes: Int = 60,
-    val gymTravelMinutes: Int = 10,
-    val livesWithFamily: Boolean = true,
-    val dietaryPreference: String = "Eggetarian",
+    val trainingDaysPerWeek: Int = 4,
+    val preferredWorkoutTime: String = "Flexible",
+    val officeDepartureTime: String = "09:00",
+    val officeReturnTime: String = "18:00",
+    val commuteMinutes: Int = 30,
+    val gymTravelMinutes: Int = 15,
+    val livesWithFamily: Boolean = false,
+    val dietaryPreference: String = "Balanced",
     val medicalConditions: String = "",
     val injuries: String = "",
     val allergies: String = "",
@@ -40,22 +40,22 @@ data class UserProfileEntity(
 data class FitnessGoalsEntity(
     @PrimaryKey val id: Int = 1,
     val baselineWeightKg: Double? = null,
-    val targetWeightKg: Double = 97.0,
-    val targetBodyFatPct: Double = 14.0,
-    val milestoneWeightsCsv: String = "110,105,100,97",
-    val dailyCalories: Int = 2500,
-    val proteinMinG: Int = 110,
-    val proteinTargetG: Int = 150,
-    val proteinHighG: Int = 170,
-    val carbsG: Int = 306,
-    val fatG: Int = 75,
-    val fibreG: Int = 35,
-    val waterTargetMl: Int = 3000,
-    val stepsTarget: Int = 7500,
+    val targetWeightKg: Double = 0.0,
+    val targetBodyFatPct: Double = 0.0,
+    val milestoneWeightsCsv: String = "",
+    val dailyCalories: Int = 2000,
+    val proteinMinG: Int = 90,
+    val proteinTargetG: Int = 120,
+    val proteinHighG: Int = 145,
+    val carbsG: Int = 230,
+    val fatG: Int = 65,
+    val fibreG: Int = 28,
+    val waterTargetMl: Int = 2500,
+    val stepsTarget: Int = 8000,
     val sleepHoursTarget: Double = 7.5,
-    val weeklyLossTargetKg: Double = 0.5,
-    val weeklyLiftingDaysTarget: Int = 5,
-    val activeProgramId: String = "greek_god_5day",
+    val weeklyLossTargetKg: Double = 0.0,
+    val weeklyLiftingDaysTarget: Int = 4,
+    val activeProgramId: String = "full_body_3day",
     val preferredWorkoutMode: String = "BEAST", // BEAST, BUSY, SURVIVAL
     val firstTwoWeeksRampUp: Boolean = true,
     val updatedAt: Long = System.currentTimeMillis()
@@ -789,5 +789,121 @@ data class TrainerFeedbackEntity(
     val personalNotes: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
+
+// =============================================================================
+// PHASE 5.5 — UNIVERSAL PERSONALIZATION, TARGET HISTORY & OPT-IN WOMEN'S HEALTH
+// =============================================================================
+
+@Entity(tableName = "user_personalization_profiles")
+data class UserPersonalizationProfileEntity(
+    @PrimaryKey val id: Int = 1,
+    val preferredName: String = "",
+    val dateOfBirthIso: String = "", // Optional YYYY-MM-DD (used to compute adult age safely)
+    val genderIdentity: String = "PREFER_NOT_TO_SAY", // MALE, FEMALE, NON_BINARY, SELF_DESCRIBE, PREFER_NOT_TO_SAY
+    val physiologicalSexForEquations: String = "UNSPECIFIED", // UNSPECIFIED, MALE, FEMALE (strictly separate from gender identity)
+    val unitSystem: String = "METRIC", // METRIC, IMPERIAL
+    val primaryGoal: String = "GENERAL_FITNESS", // FAT_LOSS, BODY_RECOMPOSITION, MUSCLE_GAIN, STRENGTH, ATHLETIC_PERFORMANCE, GENERAL_FITNESS, MAINTENANCE
+    val secondaryGoalsCsv: String = "",
+    val experienceLevel: String = "BEGINNER", // BEGINNER, INTERMEDIATE, ADVANCED
+    val availableTrainingDays: Int = 4, // 2..6
+    val sessionDurationMin: Int = 45, // 15..90
+    val trainingLocation: String = "GYM", // GYM, HOME, HYBRID
+    val availableEquipmentCsv: String = "GYM_FULL", // GYM_FULL, DUMBBELLS, BODYWEIGHT, BARBELL, MACHINES, CABLES, BANDS
+    val preferredExercisesCsv: String = "",
+    val musclePrioritiesCsv: String = "BALANCED", // BALANCED, UPPER_BODY, LOWER_GLUTES, CORE_POSTURE, STRENGTH_COMPOUNDS
+    val injuriesRestrictionsCsv: String = "",
+    val occupationActivityLevel: String = "MODERATE", // SEDENTARY, LIGHT, MODERATE, ACTIVE, VERY_ACTIVE
+    val mealPrepMinutes: Int = 30,
+    val allergiesCsv: String = "",
+    val householdFoodsCsv: String = "",
+    val mealFrequency: Int = 3,
+    val regionalCuisine: String = "Indian",
+    val monthlyFoodBudgetInr: Double = 0.0,
+    val monthlySupplementBudgetInr: Double = 0.0,
+    val transformationPath: String = "FOUNDATION", // GREEK_GOD, GODDESS_ASCENSION, ATHLETE, FOUNDATION, STRENGTH, FAT_LOSS_RECOMP, CUSTOM
+    val characterAppearanceStyle: String = "NEUTRAL_WARRIOR", // GOD_ASCENSION, GODDESS_ASCENSION, NEUTRAL_WARRIOR
+    val usesManualMacroOverrides: Boolean = false,
+    val safetyFlagsCsv: String = "", // PREGNANCY, BREASTFEEDING, POSTPARTUM, EATING_DISORDER_SUPPORT, MEDICAL_SUPERVISION
+    val profileCompleted: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "nutrition_target_history",
+    indices = [Index("effectiveDateIso")]
+)
+data class NutritionTargetHistoryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val effectiveDateIso: String,
+    val calories: Int,
+    val proteinMinG: Int,
+    val proteinTargetG: Int,
+    val proteinHighG: Int,
+    val carbsG: Int,
+    val fatG: Int,
+    val fibreG: Int,
+    val waterMl: Int,
+    val source: String = "CALCULATED", // CALCULATED, MANUAL, PROGRESS_ADJUSTMENT
+    val methodologySummary: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "menstrual_cycles",
+    indices = [Index("startDateIso")]
+)
+data class MenstrualCycleEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startDateIso: String,
+    val endDateIso: String? = null,
+    val cycleLengthDays: Int? = null,
+    val bleedingIntensity: String = "MODERATE", // LIGHT, MODERATE, HEAVY, SPOTTING
+    val isIrregularFlag: Boolean = false,
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "wellness_symptom_logs",
+    indices = [Index("localDate")]
+)
+data class WellnessSymptomLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val localDate: String,
+    val cramps: Int = 0, // 0..5
+    val headache: Int = 0, // 0..5
+    val fatigue: Int = 0, // 0..5
+    val bloating: Int = 0, // 0..5
+    val moodScore: Int = 3, // 1..5
+    val cravings: Int = 0, // 0..5
+    val appetite: String = "NORMAL", // LOW, NORMAL, HIGH
+    val sleepQuality: Int = 3, // 1..5
+    val energyLevel: Int = 3, // 1..5
+    val stressLevel: Int = 3, // 1..5
+    val bleedingIntensity: String = "NONE", // NONE, SPOTTING, LIGHT, MODERATE, HEAVY
+    val customSymptomsCsv: String = "",
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "womens_wellness_preferences")
+data class WomensWellnessPreferencesEntity(
+    @PrimaryKey val id: Int = 1,
+    val moduleEnabled: Boolean = false, // Strictly opt-in; default OFF
+    val irregularCycleMode: Boolean = false,
+    val privateCycleRemindersEnabled: Boolean = false,
+    val showOnWidgets: Boolean = false, // Always OFF by default; sensitive health data excluded from widgets
+    val shareWithAiConsent: Boolean = false, // Separate explicit consent required before Gemini ever sees wellness summary
+    val trackPcos: Boolean = false,
+    val trackEndometriosis: Boolean = false,
+    val trackPerimenopause: Boolean = false,
+    val trackMenopause: Boolean = false,
+    val pregnancySafetyMode: Boolean = false,
+    val postpartumRecoveryMode: Boolean = false,
+    val breastfeedingNutritionMode: Boolean = false,
+    val adaptiveTrainingSuggestionsEnabled: Boolean = true,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
 
 

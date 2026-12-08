@@ -74,6 +74,7 @@ fun AscensionScreenScaffold(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineSmall,
+                            color = colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.semantics { heading() }
@@ -315,6 +316,7 @@ fun AscensionSurfaceCard(
             .border(BorderStroke(1.dp, borderBrush), shape),
         shape = shape,
         color = bgColor,
+        contentColor = colors.textPrimary,
         tonalElevation = if (elevated) AscensionTheme.elevation.raised else AscensionTheme.elevation.surface
     ) {
         Column(

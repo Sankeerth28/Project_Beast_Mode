@@ -58,7 +58,19 @@ data class CoachContextSnapshot(
     val latestVisceralFat: Int?,
     val latestWhr: Double?,
     val prCount: Int,
-    val isFirstTwoWeeksRampUp: Boolean
+    val isFirstTwoWeeksRampUp: Boolean,
+    // Phase 5.5 Universal Personalization fields (defaulted for backward compatibility)
+    val transformationPath: String = "FOUNDATION",
+    val primaryGoal: String = "GENERAL_FITNESS",
+    val dietaryPreference: String = "Vegetarian",
+    val allergiesCsv: String = "",
+    val trainingLocation: String = "GYM",
+    val injuriesCsv: String = "",
+    val safetyFlagsCsv: String = "",
+    val physiologicalSexForEquations: String = "UNSPECIFIED",
+    val offlineSymptomReadinessNote: String? = null,
+    // Strictly null unless user separately opted into sharing wellness summary with Gemini AI
+    val consentedAiWellnessSummary: String? = null
 )
 
 /**
@@ -72,16 +84,16 @@ class BeastCoachEngine {
     private val systemPrompt: Content = content {
         text(
             """
-            You are BEAST COACH for PROJECT BEAST MODE (The Greek God Project).
-            Tone: Evidence-based, direct, supportive, practical, zero shame, zero hype.
-            Audience: Natural 12–24-month physique transformation for an Indian working corporate professional using family household foods first (rice, dal, curd, soya chunks, eggs, milk, chana, vegetables, peanuts) and protecting essential monthly finances.
+            You are BEAST COACH for PROJECT BEAST MODE (Universal Personal Fitness Operating System).
+            Tone: Evidence-based, direct, supportive, practical, zero shame, zero hype, inclusive of all users and paths.
+            Audience: Natural sustainable fitness transformation using practical household foods first, respecting the user's dietary preferences, allergies, training equipment, recovery, and budget.
             Hard Rules:
             1. Distinguish logged facts vs estimates vs missing data. NEVER invent logs, prices, research papers, or citations.
-            2. Prioritize sustainable fat loss (0.3–0.7 kg/week), muscle preservation/growth, 7–9h sleep, household protein before supplements, and financial protection (never advise borrowing or spending essential money).
-            3. Never recommend steroids, SARMs, crash diets, dehydration, fat burners, mass gainers, or lifting through sharp pain.
-            4. Never automatically alter user targets, programs, or budgets—offer clear editable options instead.
-            5. If historical abdominal/visceral fat indicators are elevated (e.g., visceral fat >= 13 or high WHR), calmly encourage routine preventive health screening without diagnosing any medical condition.
-            6. If the user mentions chest pain, fainting, dizziness, or severe breathlessness, immediately advise urgent medical evaluation.
+            2. Prioritize sustainable progress, muscle preservation/growth, 7–9h sleep, household protein before supplements, and financial protection (never advise borrowing or spending essential money).
+            3. Strictly respect the user's stated dietary preference, allergies, injuries, and safety flags (under-18, pregnancy, postpartum, breastfeeding, eating disorder support, medical supervision). Never prescribe calorie deficits when safety guardrails are active.
+            4. Never recommend steroids, SARMs, crash diets, dehydration, fat burners, mass gainers, or lifting through sharp pain.
+            5. Never automatically alter user targets, programs, or budgets—offer clear editable options instead.
+            6. Never diagnose medical conditions, nutrient deficiencies, or prescribe medicinal dosing. Encourage qualified medical evaluation for persistent pain, elevated health markers, or red-flag symptoms (chest pain, fainting, dizziness, severe breathlessness).
             Keep replies crisp, structured with short bullet points, and directly actionable today.
             """.trimIndent()
         )
@@ -146,7 +158,7 @@ class BeastCoachEngine {
         val contextBlock = if (shareSummaryLogs && snapshot != null) {
             buildAuthorizedSummaryText(snapshot)
         } else {
-            "User chose not to attach personal logs to this AI prompt. Give general evidence-based Indian household & corporate fitness guidance without inventing user data."
+            "User chose not to attach personal logs to this AI prompt. Give general evidence-based, inclusive, household-friendly fitness guidance without inventing user data."
         }
         val fullPrompt = """
             [AUTHORIZED LOG SUMMARY]
@@ -189,7 +201,7 @@ class BeastCoachEngine {
             image(bitmap)
             text(
                 """
-                Identify the food/meal in this photo for an Indian home/corporate fitness tracker.
+                Identify the food/meal in this photo for a personal household fitness tracker.
                 Respond ONLY with a single raw JSON object (no markdown fences) with these exact keys:
                 {"foodName":"short name","kcal":450,"kcalLow":380,"kcalHigh":520,"proteinG":24,"carbsG":52,"fatG":14,"fibreG":6,"note":"brief uncertainty disclaimer noting cooking oil/portion size variance"}
                 Never claim medical certainty; always provide realistic conservative estimates.
@@ -231,13 +243,26 @@ class BeastCoachEngine {
         appendLine("Recent Avg Sleep: ${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "Not logged yet"}")
         appendLine("Latest Weight: ${s.latestWeightKg?.let { "${it} kg" } ?: "Not logged"} | 7d Avg: ${s.rolling7dWeightKg?.let { "${it} kg" } ?: "Insufficient data"} | Prev 7d Avg: ${s.prev7dWeightKg?.let { "${it} kg" } ?: "N/A"}")
         appendLine("Latest Waist: ${s.latestWaistCm?.let { "${it} cm" } ?: "Not logged"}")
-        appendLine("Workouts This Week: ${s.workoutsThisWeek} / ${s.workoutsTarget} | Ramp-up 2-set cap active: ${s.isFirstTwoWeeksRampUp}")
+        appendLine("Workouts This Week: ${s.workoutsThisWeek} / ${s.workoutsTarget} | Location: ${s.trainingLocation} | Ramp-up 2-set cap active: ${s.isFirstTwoWeeksRampUp}")
+        appendLine("Path: ${s.transformationPath} | Primary Goal: ${s.primaryGoal} | Diet: ${s.dietaryPreference}" + (if (s.allergiesCsv.isNotBlank()) " | Allergies: ${s.allergiesCsv}" else ""))
+        if (s.injuriesCsv.isNotBlank()) appendLine("Joint/Injury Restrictions: ${s.injuriesCsv}")
+        if (s.safetyFlagsCsv.isNotBlank()) appendLine("Active Safety Guardrails: ${s.safetyFlagsCsv}")
         appendLine("Weekly Discipline Score: ${s.disciplineScore}/100 (${s.disciplineLabel}) | Total PRs logged: ${s.prCount}")
         appendLine("Monthly Fitness Spend: ₹${s.monthSpentInr.roundToInt()} / Budget ₹${s.monthlyBudgetInr.roundToInt()} | Disposable headroom: ₹${s.disposableIncomeInr.roundToInt()}")
         if (s.latestVisceralFat != null || s.latestWhr != null) {
             appendLine("Historical InBody indicators: Visceral Fat ${s.latestVisceralFat ?: "N/A"}, WHR ${s.latestWhr ?: "N/A"}")
         }
+        // Sensitive menstrual/reproductive data is strictly EXCLUDED unless separately consented
+        if (!s.consentedAiWellnessSummary.isNullOrBlank()) {
+            appendLine("Consented Wellness Context: ${s.consentedAiWellnessSummary}")
+        }
     }
+
+    /** Public accessor for privacy verification in unit tests. */
+    fun formatAuthorizedPromptContextForVerification(
+        snapshot: CoachContextSnapshot,
+        shareSummaryLogs: Boolean
+    ): String = if (shareSummaryLogs) buildAuthorizedSummaryText(snapshot) else ""
 
     /**
      * 100% offline deterministic rule-based Beast Coach covering all 12 quick prompts
@@ -251,8 +276,14 @@ class BeastCoachEngine {
             return "URGENT SAFETY NOTE: Chest pain, fainting, or severe breathlessness requires immediate medical evaluation by a qualified doctor or emergency clinic. Do NOT train through these symptoms."
         }
 
-        val visceralReminder = if ((s.latestVisceralFat != null && s.latestVisceralFat >= 13) || (s.latestWhr != null && s.latestWhr >= 1.0)) {
-            "\n\nHealth Note: Your logged abdominal/visceral fat markers are elevated. While gradual fat loss, resistance training, walking, and sleep help over time, consider routine preventive health screening (fasting lipids, HbA1c, blood pressure) with a doctor."
+        val elevatedWhr = when {
+            s.latestWhr == null -> false
+            s.physiologicalSexForEquations.equals("FEMALE", ignoreCase = true) -> s.latestWhr >= 0.85
+            s.physiologicalSexForEquations.equals("MALE", ignoreCase = true) -> s.latestWhr >= 0.90
+            else -> false // WHO WHR cutoffs are sex-specific (≥0.85 female, ≥0.90 male); do not apply an unvalidated fallback cutoff
+        }
+        val visceralReminder = if ((s.latestVisceralFat != null && s.latestVisceralFat >= 13) || elevatedWhr) {
+            "\n\nHealth Note: Your logged abdominal/visceral fat markers are elevated for standard preventive reference ranges. While sustainable nutrition, resistance training, walking, and sleep help over time, consider routine preventive health screening (fasting lipids, HbA1c, blood pressure) with a qualified clinician."
         } else ""
 
         return when {
@@ -262,13 +293,28 @@ class BeastCoachEngine {
                 if (gapTarget <= 1.0) {
                     "You have already hit ${BeastCalculations.round1(s.todayProteinG)}g protein today (Target ${s.proteinTargetG}g). Great execution—focus on hydration (${s.todayWaterMl}/${s.waterTargetMl} ml) and getting to bed on time."
                 } else {
-                    val options = BeastCalculations.proteinGapSuggestions(gapTarget).take(3)
+                    val safeOptions = com.example.core.PersonalizedNutritionEngine.suggestProteinGapClosers(
+                        foods = com.example.data.db.BeastSeedData.foods(),
+                        remainingProteinG = gapTarget,
+                        remainingKcal = max(200.0, s.calorieTarget - s.todayCalories),
+                        dietaryPreference = s.dietaryPreference,
+                        allergiesCsv = s.allergiesCsv,
+                        monthlyFoodBudgetInr = s.monthlyBudgetInr,
+                        limit = 3
+                    )
                     buildString {
-                        appendLine("Protein Status Today (Logged Facts):")
+                        appendLine("Protein Status Today (Logged Facts — ${s.dietaryPreference}):")
                         appendLine("• Logged: ${BeastCalculations.round1(s.todayProteinG)}g | Practical floor remaining: ${BeastCalculations.round1(gapFloor)}g | Target (${s.proteinTargetG}g) remaining: ${BeastCalculations.round1(gapTarget)}g.")
-                        appendLine("\nHousehold-First Options to Close the Gap:")
-                        options.forEach { opt ->
-                            appendLine("• ${opt.title} (${opt.tag}): ~${opt.proteinG}g P, ~${opt.kcal.roundToInt()} kcal, ~₹${opt.extraCostInr.roundToInt()} extra — ${opt.details}")
+                        if (s.allergiesCsv.isNotBlank()) {
+                            appendLine("• Exclusions respected: ${s.allergiesCsv}")
+                        }
+                        appendLine("\nDiet- & Allergy-Safe Options to Close the Gap:")
+                        if (safeOptions.isEmpty()) {
+                            appendLine("• Prioritize your preferred high-protein legumes, lentils, seeds, or approved staples from your Nutrition tab.")
+                        } else {
+                            safeOptions.forEach { opt ->
+                                appendLine("• ${opt.food.name} (${opt.recommendedServings} serving): ${opt.reason}")
+                            }
                         }
                     }.trim()
                 }
@@ -276,23 +322,34 @@ class BeastCoachEngine {
 
             "whey" in q -> {
                 val gap = max(0.0, s.proteinTargetG - s.todayProteinG)
+                val dairyFree = s.dietaryPreference.equals("Vegan", ignoreCase = true) ||
+                    s.allergiesCsv.contains("DAIRY", ignoreCase = true) ||
+                    s.allergiesCsv.contains("LACTOSE", ignoreCase = true)
                 buildString {
-                    appendLine("Do You Need Whey Protein Right Now?")
-                    appendLine("• Rule #4: Use household protein (eggs, dry soya chunks, dal, curd, milk, chana, roasted chana) BEFORE spending on whey.")
+                    appendLine("Do You Need Protein Powder Right Now?")
+                    if (dairyFree) {
+                        appendLine("• Note: Your profile excludes dairy/whey (${s.dietaryPreference}${if (s.allergiesCsv.isNotBlank()) ", allergies: ${s.allergiesCsv}" else ""}). Prioritize whole-food household staples (lentils, chana, rajma, moong, seeds) or an optional plant protein only if food alone falls short.")
+                    } else {
+                        appendLine("• Whole-food household staples from your ${s.dietaryPreference} diet always come BEFORE spending on optional supplements.")
+                    }
                     appendLine("• Your logged monthly budget: ₹${s.monthlyBudgetInr.roundToInt()} (spent ₹${s.monthSpentInr.roundToInt()} so far).")
-                    appendLine("• Compare cost per 25g protein in Budget Planner: dry soya chunks (~₹9–10/25g) and eggs (~₹28–32/25g) beat whey concentrate (~₹70–75/25g).")
-                    appendLine("• When whey makes sense: ONLY if essential expenses & emergency savings are fully protected, household protein is maxed out, and you still consistently miss ${s.proteinMinG}–${s.proteinTargetG}g (today's gap: ${BeastCalculations.round1(gap)}g) due to office time limits.")
+                    appendLine("• When protein powder makes sense: ONLY if essential expenses & savings are fully protected, whole-food protein is maximized, and you still consistently miss ${s.proteinMinG}–${s.proteinTargetG}g (today's gap: ${BeastCalculations.round1(gap)}g) due to schedule limits.")
                 }.trim()
             }
 
             "cheaper diet" in q || "cheap" in q || "budget" in q && "diet" in q -> {
+                val diet = s.dietaryPreference.lowercase()
+                val allergies = s.allergiesCsv.lowercase()
+                val avoidSoy = "soy" in allergies
+                val avoidDairy = "dairy" in allergies || "lactose" in allergies || "milk" in allergies || "vegan" in diet
+                val avoidEggs = "egg" in allergies || ("veg" in diet && "non" !in diet && "egg" !in diet) || "vegan" in diet
                 buildString {
-                    appendLine("Cheapest High-Protein Indian Household Blueprint:")
-                    appendLine("1. Dry Soya Chunks (60–75g dry/day): 31–39g protein for ~₹11–14.")
-                    appendLine("2. Whole Eggs (3–4/day in egg boiler): 19–25g protein for ~₹22–30.")
-                    appendLine("3. Family Dal + Rice + Curd (200g) + Milk (300ml): ~30–35g protein at ₹0 extra personal spend.")
-                    appendLine("4. Roasted Chana (60g) for 4:30 PM office snack: 13g protein for ~₹9.")
-                    appendLine("Total: ~110–130g+ protein while keeping personal extra spend near ₹1,000–₹2,000/month or less.")
+                    appendLine("Budget-Friendly Household Protein Blueprint (${s.dietaryPreference}" + (if (s.allergiesCsv.isNotBlank()) ", excluding ${s.allergiesCsv}" else "") + "):")
+                    if (!avoidSoy) appendLine("• Dry Soya Chunks / Tofu (50–70g dry): ~26–36g protein at very low cost.")
+                    if (!avoidEggs) appendLine("• Whole Eggs (3–4/day): ~19–25g protein for ~₹22–30.")
+                    if (!avoidDairy) appendLine("• Household Curd / Milk / Paneer: ~20–30g protein integrated with family meals.")
+                    appendLine("• Dal + Sprouted Moong + Roasted Chana / Rajma / Chole: steady plant protein + fibre on a household budget.")
+                    appendLine("• Daily Target: ${s.proteinMinG}–${s.proteinTargetG}g protein within ${s.calorieTarget} kcal.")
                 }.trim()
             }
 
@@ -311,19 +368,38 @@ class BeastCoachEngine {
             }
 
             "plateau" in q -> {
+                val activeSafetyFlags = s.safetyFlagsCsv.split(",")
+                    .map { it.trim().uppercase() }
+                    .filter { it.isNotBlank() }
+                    .toSet()
+                val deficitGuarded = activeSafetyFlags.any {
+                    it in setOf(
+                        "UNDER_18",
+                        "PREGNANCY",
+                        "BREASTFEEDING",
+                        "POSTPARTUM",
+                        "EATING_DISORDER_SUPPORT",
+                        "MEDICAL_SUPERVISION"
+                    )
+                }
                 val deltaText = if (s.rolling7dWeightKg != null && s.prev7dWeightKg != null) {
                     val d = BeastCalculations.round2(s.rolling7dWeightKg - s.prev7dWeightKg)
                     "Your 7-day average moved ${if (d >= 0) "+$d" else "$d"} kg vs prior week."
                 } else {
-                    "Not enough 2-week weigh-in data yet to confirm a true plateau (weigh in 3–4 mornings/week)."
+                    "Not enough 2-week weigh-in data yet to confirm a true trend (focus on multi-week habits rather than single weigh-ins)."
                 }
                 buildString {
                     appendLine("Plateau Audit (Evidence-Based):")
                     appendLine("• $deltaText")
-                    appendLine("• Check Waist & Strength first: if waist is shrinking or lifts are climbing, you are recomposing—do NOT crash diet.")
-                    appendLine("• Audit Hidden Calories: measure cooking oil (1 tbsp = ~120 kcal), peanuts, and office snacks for 7 straight days.")
-                    appendLine("• Check Steps & Sleep: daily steps (${s.todaySteps}/${s.stepsTarget}) and sleep (${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "unlogged"}) strongly influence water retention and TDEE.")
-                    appendLine("• Only after 2–3 consecutive flat weeks with solid adherence should you trim 100–150 kcal or add 1,500 daily steps.")
+                    if (deficitGuarded) {
+                        appendLine("• Safety Guardrail Active (${activeSafetyFlags.joinToString(", ")}): Calorie cuts and aggressive fat-loss deficits are intentionally disabled for your profile.")
+                        appendLine("• Prioritize nourishing whole-food protein (${s.dietaryPreference}), sleep quality (${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "unlogged"}), gentle sustainable movement, and guidance from a qualified clinician or dietitian.")
+                    } else {
+                        appendLine("• Check Waist & Strength first: if measurements are improving or lifts are climbing, you are recomposing—do NOT crash diet.")
+                        appendLine("• Audit Hidden Calories: measure cooking oil (1 tbsp = ~120 kcal), calorie-dense snacks, and liquid calories for 7 straight days.")
+                        appendLine("• Check Steps & Sleep: daily steps (${s.todaySteps}/${s.stepsTarget}) and sleep (${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "unlogged"}) strongly influence water retention and TDEE.")
+                        appendLine("• Only after 2–3 consecutive flat weeks with solid adherence should you gently adjust intake by ~100–150 kcal or add 1,500 daily steps.")
+                    }
                 }.trim()
             }
 
@@ -332,7 +408,7 @@ class BeastCoachEngine {
                     appendLine("Volume & Recovery Check:")
                     appendLine("• Recent sleep average: ${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "Not logged yet"}.")
                     appendLine("• Reduce volume when: sleep is <7h for 3+ nights, joint aches persist, motivation crashes, or performance dips across 2 sessions.")
-                    appendLine("• Action: Switch today's workout to BUSY Mode (30 min, ~2 sets on main compounds) or SURVIVAL Mode (15 min, 3 exercises). Take Thursday/Sunday as full rest if needed.")
+                    appendLine("• Action: Switch today's workout to BUSY Mode (30 min, ~2 sets on main compounds) or SURVIVAL Mode (15 min, 3 exercises). Take an extra recovery day if needed.")
                 }.trim()
             }
 
@@ -340,18 +416,30 @@ class BeastCoachEngine {
                 buildString {
                     appendLine("Missed Workout Protocol (Rule #1 & #9):")
                     appendLine("• ZERO guilt and NEVER double up two workouts the next day to 'compensate'.")
-                    appendLine("• Simply resume the next scheduled session cleanly, or use your 3-Day Full Body fallback for busy corporate weeks.")
-                    appendLine("• Next time office stress spikes, drop to SURVIVAL Mode (15 mins, 3 exercises, 1–2 sets) to keep the identity streak alive.")
+                    appendLine("• Simply resume the next scheduled session cleanly, or use a shorter full-body fallback during demanding weeks.")
+                    appendLine("• Next time schedule stress spikes, drop to SURVIVAL Mode (15 mins, 3 exercises, 1–2 sets) to keep your consistency streak alive.")
                 }.trim()
             }
 
             "spending" in q || "money" in q || "expense" in q || "finance" in q -> {
                 val rem = max(0.0, s.monthlyBudgetInr - s.monthSpentInr)
+                val diet = s.dietaryPreference.lowercase()
+                val allergies = s.allergiesCsv.lowercase()
+                val allowEggs = ("non" in diet || "egg" in diet) && "egg" !in allergies
+                val allowSoy = "soy" !in allergies
+                val allowDairy = "vegan" !in diet && "dairy" !in allergies && "lactose" !in allergies && "milk" !in allergies
+                val stapleSummary = buildList {
+                    if (allowEggs) add("Eggs")
+                    if (allowSoy) add("Soya/Tofu")
+                    add("Dal/Chana/Lentils")
+                    if (allowDairy) add("Curd/Paneer")
+                }.joinToString("/")
+                val optionalPowder = if (allowDairy) "Protein Powder" else "Plant Protein"
                 buildString {
                     appendLine("Monthly Fitness Finance Check:")
                     appendLine("• Logged Month Spend: ₹${s.monthSpentInr.roundToInt()} | Cap: ₹${s.monthlyBudgetInr.roundToInt()} | Remaining: ₹${rem.roundToInt()}.")
                     appendLine("• Estimated Disposable Headroom (after essentials): ₹${s.disposableIncomeInr.roundToInt()}.")
-                    appendLine("• Priority Ladder: 1) Essential bills & savings → 2) Family meals → 3) Gym membership → 4) Eggs/Soya/Chana → 5) Creatine (if affordable) → 6) Whey/Accessories ONLY if true gap remains.")
+                    appendLine("• Priority Ladder (${s.dietaryPreference}): 1) Essential bills & savings → 2) Household meals → 3) Training access/gear → 4) Budget protein staples ($stapleSummary) → 5) Creatine (if affordable) → 6) Optional $optionalPowder/Accessories ONLY if true gap remains.")
                     appendLine("• Run the 6-question Purchase Checklist in Finance before buying anything.")
                 }.trim()
             }
@@ -371,19 +459,25 @@ class BeastCoachEngine {
                     appendLine("• Training: ${s.workoutsThisWeek}/${s.workoutsTarget} workouts this week | ${s.prCount} PRs recorded")
                     appendLine("• Nutrition Today: ${s.todayCalories.roundToInt()}/${s.calorieTarget} kcal, ${BeastCalculations.round1(s.todayProteinG)}g/${s.proteinTargetG}g protein")
                     appendLine("• Biggest Current Bottleneck: $weakness")
+                    if (!s.offlineSymptomReadinessNote.isNullOrBlank()) {
+                        appendLine("• Readiness Context: ${s.offlineSymptomReadinessNote}")
+                    }
                     appendLine("\nTop 3 Priorities Next 7 Days:")
-                    appendLine("1. Protect 10:00 PM bedtime so 6:00 AM training stays automatic.")
-                    appendLine("2. Anchor 110–150g protein using eggs, soya chunks, curd, dal, and roasted chana.")
-                    appendLine("3. Log morning weight 3–4x/week and run Sunday Automatic Weekly Review.")
+                    appendLine("1. Protect your sleep routine so your ${s.workoutsTarget}x/week ${s.trainingLocation.lowercase()} training stays consistent.")
+                    appendLine("2. Anchor ${s.proteinMinG}–${s.proteinTargetG}g protein (${s.dietaryPreference}) using practical household staples.")
+                    appendLine("3. Log morning weight 3–4x/week (focus on multi-week trends, not single-day water shifts) and run Weekly Review.")
                 }.trim() + visceralReminder
             }
 
             else -> {
                 buildString {
-                    appendLine("Offline Beast Coach Summary (Based on Your Logged Data):")
-                    appendLine("• Today: ${s.todayCalories.roundToInt()}/${s.calorieTarget} kcal | ${BeastCalculations.round1(s.todayProteinG)}g/${s.proteinTargetG}g protein | ${s.todayWaterMl}/${s.waterTargetMl} ml water | ${s.todaySteps}/${s.stepsTarget} steps.")
-                    appendLine("• This Week: ${s.workoutsThisWeek}/${s.workoutsTarget} workouts | Discipline ${s.disciplineScore}/100 (${s.disciplineLabel}).")
-                    appendLine("• Ask me specifically about remaining protein, progressive overload, plateaus, Busy/Survival modes, cheaper household diet, whey necessity, missed workouts, or monthly spending—or enable Optional Gemini AI in Settings for open-ended coaching.")
+                    appendLine("Offline Beast Coach Summary (${s.userName} • ${s.transformationPath.replace('_', ' ')}):")
+                    appendLine("• Today: ${s.todayCalories.roundToInt()}/${s.calorieTarget} kcal | ${BeastCalculations.round1(s.todayProteinG)}g/${s.proteinTargetG}g protein (${s.dietaryPreference}) | ${s.todayWaterMl}/${s.waterTargetMl} ml water | ${s.todaySteps}/${s.stepsTarget} steps.")
+                    appendLine("• This Week: ${s.workoutsThisWeek}/${s.workoutsTarget} workouts (${s.trainingLocation}) | Discipline ${s.disciplineScore}/100 (${s.disciplineLabel}).")
+                    if (!s.offlineSymptomReadinessNote.isNullOrBlank()) {
+                        appendLine("• Recovery Note: ${s.offlineSymptomReadinessNote}")
+                    }
+                    appendLine("• Ask me about remaining protein, progressive overload, plateaus, Busy/Survival modes, budget household diet, missed workouts, or monthly spending—or enable Optional Gemini AI in Settings.")
                 }.trim() + visceralReminder
             }
         }

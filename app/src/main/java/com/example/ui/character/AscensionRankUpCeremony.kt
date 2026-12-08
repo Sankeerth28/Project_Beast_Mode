@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.core.AscensionEngine
 import com.example.ui.components.AscensionPrimaryButton
 import com.example.ui.components.AscensionSecondaryButton
 import com.example.ui.components.BeastBadge
@@ -100,18 +101,27 @@ fun AscensionRankUpCeremony(
     val isStaticMode = motion.reducedMotion || graphics.quality == AscensionGraphicsQuality.PERFORMANCE
     val isUltraMode = !motion.reducedMotion && graphics.quality == AscensionGraphicsQuality.ULTRA
 
-    val prevPlan = remember(event.previousRank.index, graphics.quality, motion.reducedMotion) {
+    val style = event.appearanceStyle
+    val prevRankDisplayName = remember(event.previousRank.index, style) {
+        AscensionEngine.rankDisplayName(event.previousRank.index, style)
+    }
+    val newRankDisplayName = remember(event.newRank.index, style) {
+        AscensionEngine.rankDisplayName(event.newRank.index, style)
+    }
+    val prevPlan = remember(event.previousRank.index, graphics.quality, motion.reducedMotion, style) {
         CharacterEvolutionAssetManifest.resolvePresentation(
             rankIndex = event.previousRank.index,
             graphicsQuality = graphics.quality,
-            reducedMotion = motion.reducedMotion
+            reducedMotion = motion.reducedMotion,
+            appearanceStyle = style
         )
     }
-    val newPlan = remember(event.newRank.index, graphics.quality, motion.reducedMotion) {
+    val newPlan = remember(event.newRank.index, graphics.quality, motion.reducedMotion, style) {
         CharacterEvolutionAssetManifest.resolvePresentation(
             rankIndex = event.newRank.index,
             graphicsQuality = graphics.quality,
-            reducedMotion = motion.reducedMotion
+            reducedMotion = motion.reducedMotion,
+            appearanceStyle = style
         )
     }
     val rankAccent = Color(newPlan.spec.accentHex)
@@ -320,7 +330,7 @@ fun AscensionRankUpCeremony(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "LVL ${event.previousRank.level} ${event.previousRank.name.uppercase()}",
+                            text = "LVL ${event.previousRank.level} ${prevRankDisplayName.uppercase()}",
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFF94A3B8)
                         )
@@ -331,7 +341,7 @@ fun AscensionRankUpCeremony(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "LVL ${event.newRank.level} ${event.newRank.name.uppercase()}",
+                            text = "LVL ${event.newRank.level} ${newRankDisplayName.uppercase()}",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = rankAccent
@@ -339,7 +349,7 @@ fun AscensionRankUpCeremony(
                     }
 
                     Text(
-                        text = event.newRank.name.uppercase(),
+                        text = newRankDisplayName.uppercase(),
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFF4F4F5),
@@ -351,9 +361,16 @@ fun AscensionRankUpCeremony(
 
                     Text(
                         text = buildString {
-                            append("${event.totalXp} LIFETIME XP")
-                            if (event.isMultiRankJump) {
-                                append("  •  +${event.crossedRanks.size} RANKS ASCENDED")
+                            if (event.isPreviewOnly) {
+                                append("REQUIRES ${event.totalXp} XP • PREVIEW ONLY")
+                                if (event.isMultiRankJump) {
+                                    append("  •  +${event.crossedRanks.size} RANKS PREVIEW")
+                                }
+                            } else {
+                                append("${event.totalXp} LIFETIME XP")
+                                if (event.isMultiRankJump) {
+                                    append("  •  +${event.crossedRanks.size} RANKS ASCENDED")
+                                }
                             }
                         },
                         fontFamily = JetBrainsMonoFontFamily,
@@ -397,9 +414,9 @@ fun AscensionRankUpCeremony(
                         AsyncImage(
                             model = request,
                             contentDescription = if (showNewArtwork) {
-                                "New rank ${event.newRank.name} 2D warrior illustration"
+                                "New rank $newRankDisplayName 2D character illustration"
                             } else {
-                                "Previous rank ${event.previousRank.name} 2D warrior illustration"
+                                "Previous rank $prevRankDisplayName 2D character illustration"
                             },
                             contentScale = ContentScale.Crop,
                             alignment = Alignment.TopCenter,
@@ -423,10 +440,15 @@ fun AscensionRankUpCeremony(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = if (showNewArtwork) "COSMETIC ARTWORK EVOLVED • 2D ILLUSTRATION" else "AWAKENING NEXT STAGE…",
+                                text = when {
+                                    !showNewArtwork -> "AWAKENING NEXT STAGE…"
+                                    event.isPreviewOnly -> "CHARACTER APPEARANCE PREVIEW • 2D ILLUSTRATION"
+                                    else -> "COSMETIC ARTWORK EVOLVED • 2D ILLUSTRATION"
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = rankAccent,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.testTag("rankup_artwork_caption")
                             )
                             Text(
                                 text = newPlan.spec.equipmentTierLabel,
@@ -456,21 +478,26 @@ fun AscensionRankUpCeremony(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = "UNLOCKED REWARDS",
+                                text = if (event.isPreviewOnly) "PREVIEW REWARDS" else "UNLOCKED REWARDS",
                                 style = AscensionTextStyles.sectionKicker,
-                                color = colors.champagneGold
+                                color = colors.champagneGold,
+                                modifier = Modifier.testTag("rankup_rewards_header")
                             )
 
                             if (event.isMultiRankJump) {
                                 Text(
-                                    text = "Ranks achieved: ${event.crossedRanks.joinToString(" → ") { it.name }}",
+                                    text = if (event.isPreviewOnly) {
+                                        "Previewed ranks: ${event.crossedRanks.joinToString(" → ") { AscensionEngine.rankDisplayName(it.index, style) }}"
+                                    } else {
+                                        "Ranks achieved: ${event.crossedRanks.joinToString(" → ") { AscensionEngine.rankDisplayName(it.index, style) }}"
+                                    },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.systemBlue
                                 )
                             }
 
                             if (event.newlyUnlockedTitles.isNotEmpty()) {
-                                event.newlyUnlockedTitles.forEach { title ->
+                                event.newlyUnlockedTitles.forEachIndexed { idx, title ->
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -483,9 +510,10 @@ fun AscensionRankUpCeremony(
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Equipable Title Earned",
+                                                text = if (event.isPreviewOnly) "Unlockable Title Preview" else "Equipable Title Earned",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = colors.textMuted
+                                                color = colors.textMuted,
+                                                modifier = if (idx == 0) Modifier.testTag("rankup_title_reward_label") else Modifier
                                             )
                                             Text(
                                                 text = title,
@@ -494,13 +522,13 @@ fun AscensionRankUpCeremony(
                                                 color = colors.textPrimary
                                             )
                                         }
-                                        BeastBadge("TITLE", colors.lime)
+                                        BeastBadge(if (event.isPreviewOnly) "PREVIEW" else "TITLE", colors.lime)
                                     }
                                 }
                             }
 
                             if (unlockedThemeOptions.isNotEmpty()) {
-                                unlockedThemeOptions.forEach { theme ->
+                                unlockedThemeOptions.forEachIndexed { idx, theme ->
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -514,9 +542,10 @@ fun AscensionRankUpCeremony(
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Equipable Accent Theme Unlocked",
+                                                text = if (event.isPreviewOnly) "Unlockable Theme Preview" else "Equipable Accent Theme Unlocked",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = colors.textMuted
+                                                color = colors.textMuted,
+                                                modifier = if (idx == 0) Modifier.testTag("rankup_theme_reward_label") else Modifier
                                             )
                                             Text(
                                                 text = theme.name,
@@ -548,9 +577,14 @@ fun AscensionRankUpCeremony(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Rank portrait updated on Character Command Centre & Home Hero (cosmetic visual progression, separate from Loadout titles & themes).",
+                                    text = if (event.isPreviewOnly) {
+                                        "Character Appearance Preview — This appearance becomes active when the rank is earned through verified XP."
+                                    } else {
+                                        "Rank portrait updated on Character Command Centre & Home Hero (cosmetic visual progression, separate from Loadout titles & themes)."
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = colors.textMuted
+                                    color = colors.textMuted,
+                                    modifier = Modifier.testTag("rankup_portrait_notice")
                                 )
                             }
                         }

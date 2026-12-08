@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -177,9 +178,23 @@ fun InBodyScreen(
                                 color = beast.textMuted
                             )
                         }
-                        if ((r.visceralFatLevel ?: 0) >= 13 || (r.waistHipRatio ?: 0.0) >= 1.0) {
+                        val whrThreshold: Double? = when (state.personalizationProfile?.physiologicalSexForEquations) {
+                            com.example.core.PersonalizationEngine.SEX_EQ_FEMALE -> 0.85
+                            com.example.core.PersonalizationEngine.SEX_EQ_MALE -> 0.90
+                            else -> null // WHO WHR cutoffs are sex-specific; never classify UNSPECIFIED with an unvalidated fallback
+                        }
+                        val elevatedWhr = whrThreshold != null && (r.waistHipRatio ?: 0.0) >= whrThreshold
+                        if ((r.visceralFatLevel ?: 0) >= 13 || elevatedWhr) {
                             Spacer(Modifier.height(6.dp))
                             BeastBadge("Preventive note: discuss routine metabolic screening with a doctor", beast.recovery)
+                        } else if (whrThreshold == null && r.waistHipRatio != null) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "WHR ${r.waistHipRatio} logged — WHO clinical WHR cutoffs are sex-specific (≥0.85 female, ≥0.90 male); no clinical classification applied.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = beast.textMuted,
+                                modifier = Modifier.testTag("whr_unspecified_neutral_note")
+                            )
                         }
                     }
                 }

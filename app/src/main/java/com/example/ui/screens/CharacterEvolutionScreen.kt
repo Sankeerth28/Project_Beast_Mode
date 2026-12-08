@@ -85,11 +85,17 @@ fun CharacterEvolutionScreen(
         if (state.profile.transformationStartDate.isBlank()) null
         else DateUtils.transformationDayNumber(state.profile.transformationStartDate)
     }
-    val phaseLabel = remember(transformationDay) {
-        AscensionEngine.transformationPhase(transformationDay ?: 1)
+    val appearanceStyle = remember(state.personalizationProfile?.characterAppearanceStyle) {
+        AscensionEngine.resolveAppearanceStyle(state.personalizationProfile)
     }
-    val equippedTitle = remember(state.settings.selectedTitleOverride, rankState.currentRank.unlockedTitle) {
-        state.settings.selectedTitleOverride.ifBlank { rankState.currentRank.unlockedTitle }
+    val phaseLabel = remember(transformationDay, appearanceStyle) {
+        AscensionEngine.transformationPhase(transformationDay ?: 1, appearanceStyle)
+    }
+    val styleDefaultTitle = remember(rankState.currentRank.index, appearanceStyle) {
+        AscensionEngine.rankDisplayTitle(rankState.currentRank.index, appearanceStyle)
+    }
+    val equippedTitle = remember(state.settings.selectedTitleOverride, styleDefaultTitle) {
+        state.settings.selectedTitleOverride.ifBlank { styleDefaultTitle }
     }
     val attributes = remember(
         state.sessions, state.personalRecords, state.foodLogs, state.waterLogs,
@@ -113,11 +119,12 @@ fun CharacterEvolutionScreen(
 
     val displayedRankIndex = previewRankIndex ?: rankState.currentRank.index
     val displayedRankSpec = AscensionEngine.defaultRankSpecs.getOrElse(displayedRankIndex) { rankState.currentRank }
-    val renderPlan = remember(displayedRankIndex, graphics.quality, graphics.reducedMotion) {
+    val renderPlan = remember(displayedRankIndex, graphics.quality, graphics.reducedMotion, appearanceStyle) {
         CharacterEvolutionAssetManifest.resolvePresentation(
             rankIndex = displayedRankIndex,
             graphicsQuality = graphics.quality,
-            reducedMotion = graphics.reducedMotion
+            reducedMotion = graphics.reducedMotion,
+            appearanceStyle = appearanceStyle
         )
     }
 
@@ -155,6 +162,7 @@ fun CharacterEvolutionScreen(
                     onEditThresholds = { showThresholdEditor = true },
                     onClearPreview = { previewRankIndex = null },
                     stageHeight = expandedStageHeight,
+                    appearanceStyle = appearanceStyle,
                     modifier = Modifier
                         .weight(0.46f)
                         .clip(RoundedCornerShape(24.dp))
@@ -185,6 +193,9 @@ fun CharacterEvolutionScreen(
                             viewModel.saveSettings(state.settings.copy(selectedTitleOverride = title))
                             viewModel.notify("Character title set to $title.")
                         },
+                        onSelectAppearanceStyle = { style ->
+                            viewModel.setCharacterAppearanceStyle(style.key)
+                        },
                         onLockedNotice = { msg -> viewModel.notify(msg) },
                         onPreviewCeremony = {
                             val fromIdx = rankState.currentRank.index.coerceAtMost(AscensionEngine.defaultRankSpecs.lastIndex - 1)
@@ -193,7 +204,8 @@ fun CharacterEvolutionScreen(
                             previewCeremonyEvent = RankUpEventCoordinator.buildPreviewEvent(
                                 fromRankIndex = fromIdx,
                                 toRankIndex = toIdx,
-                                thresholds = rankState.thresholds
+                                thresholds = rankState.thresholds,
+                                appearanceStyle = appearanceStyle
                             )
                         },
                         onNavigate = onNavigate
@@ -227,6 +239,9 @@ fun CharacterEvolutionScreen(
                     viewModel.saveSettings(state.settings.copy(selectedTitleOverride = title))
                     viewModel.notify("Character title set to $title.")
                 },
+                onSelectAppearanceStyle = { style ->
+                    viewModel.setCharacterAppearanceStyle(style.key)
+                },
                 onLockedNotice = { msg -> viewModel.notify(msg) },
                 onPreviewCeremony = {
                     val fromIdx = rankState.currentRank.index.coerceAtMost(AscensionEngine.defaultRankSpecs.lastIndex - 1)
@@ -235,7 +250,8 @@ fun CharacterEvolutionScreen(
                     previewCeremonyEvent = RankUpEventCoordinator.buildPreviewEvent(
                         fromRankIndex = fromIdx,
                         toRankIndex = toIdx,
-                        thresholds = rankState.thresholds
+                        thresholds = rankState.thresholds,
+                        appearanceStyle = appearanceStyle
                     )
                 },
                 onNavigate = onNavigate
@@ -247,7 +263,8 @@ fun CharacterEvolutionScreen(
         CharacterInspectionDialog(
             rankSpec = displayedRankSpec,
             renderPlan = renderPlan,
-            onDismiss = { showInspectDialog = false }
+            onDismiss = { showInspectDialog = false },
+            appearanceStyle = appearanceStyle
         )
     }
 
@@ -292,6 +309,7 @@ private fun CharacterCommandContentColumn(
     onEditThresholds: () -> Unit,
     onSelectTheme: (String, String) -> Unit,
     onSelectTitle: (String) -> Unit,
+    onSelectAppearanceStyle: (AscensionEngine.CharacterAppearanceStyle) -> Unit,
     onLockedNotice: (String) -> Unit,
     onPreviewCeremony: () -> Unit,
     onNavigate: (BeastRoute) -> Unit
@@ -312,6 +330,9 @@ private fun CharacterCommandContentColumn(
         }
     }
 
+    val activeStyle = remember(state.personalizationProfile?.characterAppearanceStyle) {
+        AscensionEngine.resolveAppearanceStyle(state.personalizationProfile)
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -333,7 +354,8 @@ private fun CharacterCommandContentColumn(
                     onInspectCharacter = onInspectCharacter,
                     onEditThresholds = onEditThresholds,
                     onClearPreview = onClearPreview,
-                    stageHeight = stageHeight
+                    stageHeight = stageHeight,
+                    appearanceStyle = activeStyle
                 )
             }
         }
@@ -417,6 +439,7 @@ private fun CharacterCommandContentColumn(
                 item(key = "next_milestone_panel") {
                     NextRankRewardBanner(
                         rankState = rankState,
+                        appearanceStyle = activeStyle,
                         onPreviewNext = {
                             rankState.nextRank?.let { next ->
                                 previewAndFocus(next.index)
@@ -436,11 +459,59 @@ private fun CharacterCommandContentColumn(
             }
 
             1 -> {
+                // Inclusive Character Evolution Style Selector (independent of gender identity)
+                item(key = "character_appearance_style_card") {
+                    val activeStyle = AscensionEngine.resolveAppearanceStyle(state.personalizationProfile)
+                    AscensionSurfaceCard(
+                        accentColor = colors.spartanGold.copy(alpha = 0.45f),
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .testTag("character_appearance_style_card")
+                    ) {
+                        Text(
+                            text = "ASCENSION IDENTITY STYLE (ALL RANKS EQUAL XP)",
+                            style = AscensionTextStyles.sectionKicker,
+                            color = colors.champagneGold
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Choose how rank names and titles appear (e.g. ${AscensionEngine.rankDisplayName(3, activeStyle)} -> ${AscensionEngine.rankDisplayName(8, activeStyle)} -> ${AscensionEngine.rankDisplayName(9, activeStyle)}). Switching style never changes XP, unlocks, or history.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AscensionEngine.CharacterAppearanceStyle.entries.forEach { style ->
+                                val selected = style == activeStyle
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { onSelectAppearanceStyle(style) },
+                                    label = {
+                                        Text(
+                                            text = style.label.replace(" Ascension", "").replace(" Warrior", ""),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .testTag("character_style_${style.key.lowercase()}")
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // Prominent Equipped Title Showcase
                 item(key = "equipped_title_showcase") {
                     com.example.ui.character.EquippedTitleShowcaseCard(
                         equippedTitle = equippedTitle,
                         rankState = rankState,
+                        appearanceStyle = activeStyle,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -452,8 +523,11 @@ private fun CharacterCommandContentColumn(
                         equippedTitle = equippedTitle,
                         onSelectTitle = onSelectTitle,
                         onLockedTitleTap = { spec, thresholdXp ->
-                            onLockedNotice("Locked title '${spec.unlockedTitle}' unlocks at Level ${spec.level} ${spec.name} ($thresholdXp XP).")
+                            val locTitle = AscensionEngine.rankDisplayTitle(spec.index, activeStyle)
+                            val locRank = AscensionEngine.rankDisplayName(spec.index, activeStyle)
+                            onLockedNotice("Locked title '$locTitle' unlocks at Level ${spec.level} $locRank ($thresholdXp XP).")
                         },
+                        appearanceStyle = activeStyle,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -465,8 +539,13 @@ private fun CharacterCommandContentColumn(
                         selectedThemeId = state.settings.selectedThemeId,
                         onSelectTheme = onSelectTheme,
                         onLockedThemeTap = { option ->
-                            onLockedNotice("Locked theme '${option.name}' unlocks at Level ${option.requiredRankLevel} ${option.requiredRankName}.")
+                            val reqRank = AscensionEngine.rankDisplayName(
+                                (option.requiredRankLevel - 1).coerceIn(0, AscensionEngine.defaultRankSpecs.lastIndex),
+                                activeStyle
+                            )
+                            onLockedNotice("Locked theme '${option.name}' unlocks at Level ${option.requiredRankLevel} $reqRank.")
                         },
+                        appearanceStyle = activeStyle,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -477,6 +556,7 @@ private fun CharacterCommandContentColumn(
                         rankState = rankState,
                         previewRankIndex = previewRankIndex,
                         onPreviewRank = { idx -> previewAndFocus(idx) },
+                        appearanceStyle = activeStyle,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -503,7 +583,7 @@ private fun CharacterCommandContentColumn(
                                     color = colors.champagneGold
                                 )
                                 Text(
-                                    text = "Ten warrior stages from Initiate to Living Legacy. Tap any rank to preview without unlocking.",
+                                    text = "Ten evolution stages from ${AscensionEngine.rankDisplayName(0, activeStyle)} to ${AscensionEngine.rankDisplayName(9, activeStyle)}. Tap any rank to preview without unlocking.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.textMuted
                                 )
@@ -535,11 +615,12 @@ private fun CharacterCommandContentColumn(
                     val reached = rankState.totalXp >= threshold
                     val isCurrent = idx == rankState.currentRank.index
                     val isPreviewed = previewRankIndex == idx
-                    val visualSpec = CharacterEvolutionAssetManifest.specForRankIndex(idx)
+                    val visualSpec = CharacterEvolutionAssetManifest.specForRankIndex(idx, activeStyle)
 
                     AscensionPathRankCard(
                         spec = spec,
                         visualSpec = visualSpec,
+                        appearanceStyle = activeStyle,
                         thresholdXp = threshold,
                         isReached = reached,
                         isCurrent = isCurrent,
@@ -557,6 +638,7 @@ private fun CharacterCommandContentColumn(
 @Composable
 private fun NextRankRewardBanner(
     rankState: AscensionEngine.CharacterRankState,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle,
     onPreviewNext: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -568,7 +650,9 @@ private fun NextRankRewardBanner(
         accentColor = colors.spartanGold
     ) {
         if (next != null) {
-            val nextVisual = CharacterEvolutionAssetManifest.specForRankIndex(next.index)
+            val nextVisual = CharacterEvolutionAssetManifest.specForRankIndex(next.index, appearanceStyle)
+            val nextRankName = AscensionEngine.rankDisplayName(next.index, appearanceStyle)
+            val nextRankTitle = AscensionEngine.rankDisplayTitle(next.index, appearanceStyle)
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -586,7 +670,7 @@ private fun NextRankRewardBanner(
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = "NEXT ASCENSION • LVL ${next.level} ${next.name.uppercase()}",
+                            text = "NEXT ASCENSION • LVL ${next.level} ${nextRankName.uppercase()}",
                             style = AscensionTextStyles.sectionKicker,
                             color = colors.champagneGold,
                             maxLines = 2,
@@ -614,7 +698,7 @@ private fun NextRankRewardBanner(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${rankState.xpNeededForNext} XP remaining · ${next.unlockedTitle}",
+                        text = "${rankState.xpNeededForNext} XP remaining · $nextRankTitle",
                         fontFamily = JetBrainsMonoFontFamily,
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.systemBlue,
@@ -632,6 +716,7 @@ private fun NextRankRewardBanner(
                 }
             }
         } else {
+            val apexName = AscensionEngine.rankDisplayName(rankState.currentRank.index, appearanceStyle).uppercase()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -644,7 +729,7 @@ private fun NextRankRewardBanner(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "APEX RANK ACHIEVED — LIVING LEGACY",
+                        text = "APEX RANK ACHIEVED — $apexName",
                         style = AscensionTextStyles.sectionKicker,
                         color = colors.champagneGold
                     )
@@ -758,6 +843,7 @@ private fun CharacterAttributesSection(
 private fun AscensionPathRankCard(
     spec: AscensionEngine.CharacterRankSpec,
     visualSpec: com.example.ui.character.CharacterStageVisualSpec,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle,
     thresholdXp: Int,
     isReached: Boolean,
     isCurrent: Boolean,
@@ -769,6 +855,12 @@ private fun AscensionPathRankCard(
     val colors = AscensionTheme.colors
     val context = LocalContext.current
     val stageAccent = Color(visualSpec.accentHex)
+    val localizedRankName = remember(spec.index, appearanceStyle) {
+        AscensionEngine.rankDisplayName(spec.index, appearanceStyle)
+    }
+    val localizedTitle = remember(spec.index, appearanceStyle) {
+        AscensionEngine.rankDisplayTitle(spec.index, appearanceStyle)
+    }
     val themeOption = remember(spec.unlockedThemeId) {
         spec.unlockedThemeId?.let { id -> BeastThemeCatalog.firstOrNull { it.id == id } }
     }
@@ -863,7 +955,7 @@ private fun AscensionPathRankCard(
                 ) {
                     AsyncImage(
                         model = thumbRequest,
-                        contentDescription = "Level ${spec.level} ${spec.name} character thumbnail",
+                        contentDescription = "Level ${spec.level} $localizedRankName character thumbnail",
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter,
                         alpha = if (isReached || isPreviewed) 1f else 0.84f,
@@ -954,7 +1046,7 @@ private fun AscensionPathRankCard(
 
                     // Full Rank Name wraps naturally
                     Text(
-                        text = spec.name,
+                        text = localizedRankName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
@@ -973,7 +1065,7 @@ private fun AscensionPathRankCard(
                     // Real Rank Rewards: Title + Theme (if applicable)
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = "Title: ${spec.unlockedTitle}",
+                            text = "Title: $localizedTitle",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textMuted,
                             maxLines = 2

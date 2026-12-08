@@ -50,6 +50,140 @@ object AscensionEngine {
         CharacterRankSpec(9, 10, "Living Legacy", 100000, "All Themes, Emblems, Widget Themes & Legacy Crest", null, "Living Legacy")
     )
 
+    enum class CharacterAppearanceStyle(
+        val key: String,
+        val label: String,
+        val subtitle: String
+    ) {
+        GOD_ASCENSION(
+            key = "GOD_ASCENSION",
+            label = "God Ascension",
+            subtitle = "Classical Spartan & Olympian titles (Initiate -> Greek God -> Living Legacy)"
+        ),
+        GODDESS_ASCENSION(
+            key = "GODDESS_ASCENSION",
+            label = "Goddess Ascension",
+            subtitle = "Mythic Valkyrie & Goddess titles (Initiate -> Greek Goddess -> Eternal Legacy)"
+        ),
+        NEUTRAL_WARRIOR(
+            key = "NEUTRAL_WARRIOR",
+            label = "Neutral Warrior",
+            subtitle = "Gender-neutral Sovereign titles (Initiate -> Sovereign -> Eternal Legacy)"
+        );
+
+        companion object {
+            fun fromKey(key: String?): CharacterAppearanceStyle =
+                entries.firstOrNull { it.key.equals(key?.trim(), ignoreCase = true) } ?: GOD_ASCENSION
+        }
+    }
+
+    fun rankDisplayName(rankIndex: Int, style: CharacterAppearanceStyle): String {
+        val idx = rankIndex.coerceIn(0, 9)
+        return when (style) {
+            CharacterAppearanceStyle.GOD_ASCENSION -> defaultRankSpecs[idx].name
+            CharacterAppearanceStyle.GODDESS_ASCENSION -> when (idx) {
+                0 -> "Initiate"
+                1 -> "Recruit"
+                2 -> "Warrior"
+                3 -> "Valkyrie"
+                4 -> "Titaness"
+                5 -> "Olympian"
+                6 -> "Ascendant"
+                7 -> "Demigoddess"
+                8 -> "Greek Goddess"
+                else -> "Eternal Legacy"
+            }
+            CharacterAppearanceStyle.NEUTRAL_WARRIOR -> when (idx) {
+                0 -> "Initiate"
+                1 -> "Recruit"
+                2 -> "Warrior"
+                3 -> "Vanguard"
+                4 -> "Titan"
+                5 -> "Olympian"
+                6 -> "Ascendant"
+                7 -> "Paragon"
+                8 -> "Sovereign"
+                else -> "Eternal Legacy"
+            }
+        }
+    }
+
+    fun rankDisplayTitle(rankIndex: Int, style: CharacterAppearanceStyle): String {
+        val idx = rankIndex.coerceIn(0, 9)
+        return when (style) {
+            CharacterAppearanceStyle.GOD_ASCENSION -> defaultRankSpecs[idx].unlockedTitle
+            CharacterAppearanceStyle.GODDESS_ASCENSION -> when (idx) {
+                0 -> "Iron Initiate"
+                1 -> "Disciplined Recruit"
+                2 -> "Dawn Warrior"
+                3 -> "Shield Valkyrie"
+                4 -> "Unbroken Titaness"
+                5 -> "Natural Olympian"
+                6 -> "The Ascendant"
+                7 -> "Aesthetic Demigoddess"
+                8 -> "Greek Goddess Architect"
+                else -> "Eternal Legacy"
+            }
+            CharacterAppearanceStyle.NEUTRAL_WARRIOR -> when (idx) {
+                0 -> "Iron Initiate"
+                1 -> "Disciplined Recruit"
+                2 -> "Dawn Warrior"
+                3 -> "Iron Vanguard"
+                4 -> "Unbroken Titan"
+                5 -> "Natural Olympian"
+                6 -> "The Ascendant"
+                7 -> "Aesthetic Paragon"
+                8 -> "Sovereign Architect"
+                else -> "Eternal Legacy"
+            }
+        }
+    }
+
+    fun resolveAppearanceStyle(personalization: UserPersonalizationProfileEntity?): CharacterAppearanceStyle =
+        CharacterAppearanceStyle.fromKey(personalization?.characterAppearanceStyle)
+
+    fun unlockedTitlesForStyle(rankIndex: Int, style: CharacterAppearanceStyle): List<String> =
+        (0..rankIndex.coerceIn(0, 9)).map { rankDisplayTitle(it, style) }
+
+    /**
+     * Remaps a previously equipped style-specific rank title to the matching rank in [targetStyle],
+     * preserving custom non-rank titles unchanged.
+     */
+    fun remapTitleForStyle(currentOverride: String, targetStyle: CharacterAppearanceStyle): String {
+        if (currentOverride.isBlank()) return ""
+        for (style in CharacterAppearanceStyle.entries) {
+            for (rankIdx in 0..9) {
+                if (rankDisplayTitle(rankIdx, style).equals(currentOverride, ignoreCase = true)) {
+                    return rankDisplayTitle(rankIdx, targetStyle)
+                }
+            }
+        }
+        return currentOverride
+    }
+
+    /**
+     * Builds a short diet- and allergy-safe list of practical household protein staples for missions & tips.
+     */
+    fun practicalProteinExamples(
+        profile: UserProfileEntity? = null,
+        personalization: UserPersonalizationProfileEntity? = null
+    ): String {
+        val diet = profile?.dietaryPreference?.trim()?.lowercase().orEmpty()
+        val allergies = personalization?.allergiesCsv?.ifBlank { profile?.allergies.orEmpty() }
+            ?.trim()?.lowercase() ?: profile?.allergies?.trim()?.lowercase().orEmpty()
+        val allowEggs = ("non" in diet || "egg" in diet) && "egg" !in allergies
+        val allowDairy = "vegan" !in diet && "dairy" !in allergies && "lactose" !in allergies && "milk" !in allergies
+        val allowSoy = "soy" !in allergies
+        val staples = buildList {
+            if (allowEggs) add("eggs")
+            if (allowSoy) add("soya/tofu")
+            add("dal/lentils")
+            if (allowDairy) add("curd/paneer")
+            add("chana/sprouts")
+        }
+        return staples.joinToString(", ")
+    }
+
     data class CharacterRankState(
         val totalXp: Int,
         val currentRank: CharacterRankSpec,
@@ -369,7 +503,9 @@ object AscensionEngine {
         habitLogs: List<HabitLogEntity>,
         expenses: List<ExpenseEntity>,
         goals: FitnessGoalsEntity,
-        overrides: List<DailyMissionOverrideEntity>
+        overrides: List<DailyMissionOverrideEntity>,
+        personalization: UserPersonalizationProfileEntity? = null,
+        profile: UserProfileEntity? = null
     ): List<DailyMission> {
         val overrideMap = overrides.filter { it.localDate == todayIso }.associateBy { it.missionKey }
 
@@ -387,11 +523,31 @@ object AscensionEngine {
         val todayExpensesLogged = expenses.any { it.localDate == todayIso }
 
         val isRestDay = todayTemplate?.isRestDay == true || todayRecovery?.isPlannedOrMedicalRest == true
+        val safetyFlags = PersonalizationEngine.parseCsvSet(personalization?.safetyFlagsCsv.orEmpty())
+        val maternalClearanceMode = PersonalizationEngine.FLAG_PREGNANCY in safetyFlags ||
+            PersonalizationEngine.FLAG_POSTPARTUM in safetyFlags ||
+            goals.activeProgramId == "clinician_clearance_required"
+        val edSupportMode = PersonalizationEngine.FLAG_ED_SUPPORT in safetyFlags
 
         val rawMissions = mutableListOf<DailyMission>()
 
         // PRIMARY MISSIONS
-        if (!isRestDay) {
+        if (maternalClearanceMode) {
+            rawMissions.add(
+                DailyMission(
+                    key = "m_workout",
+                    category = "PRIMARY",
+                    title = "Clinician-Cleared Movement or Rest",
+                    subtitle = "Follow obstetric/postpartum medical guidance — gentle walking or full rest both count.",
+                    xpReward = 25,
+                    isCompleted = todayWorkouts.isNotEmpty() || todayRecovery != null || todaySteps >= 3500,
+                    isSkipped = false,
+                    isRescheduled = false,
+                    actionRoute = "recovery",
+                    progressText = if (todayWorkouts.isNotEmpty() || todayRecovery != null || todaySteps >= 3500) "Honored" else "Optional"
+                )
+            )
+        } else if (!isRestDay) {
             rawMissions.add(
                 DailyMission(
                     key = "m_workout",
@@ -423,27 +579,45 @@ object AscensionEngine {
             )
         }
 
-        rawMissions.add(
-            DailyMission(
-                key = "m_protein",
-                category = "PRIMARY",
-                title = "Hit Practical Protein Floor (${goals.proteinMinG}g+)",
-                subtitle = "Target ${goals.proteinTargetG}g using household eggs, soya, dal, curd & chana.",
-                xpReward = 25,
-                isCompleted = todayProtein >= goals.proteinMinG,
-                isSkipped = false,
-                isRescheduled = false,
-                actionRoute = "nutrition",
-                progressText = "${todayProtein.roundToInt()} / ${goals.proteinMinG}g"
+        val proteinHint = practicalProteinExamples(profile, personalization)
+        if (edSupportMode) {
+            rawMissions.add(
+                DailyMission(
+                    key = "m_protein",
+                    category = "PRIMARY",
+                    title = "Nourish Yourself with Balanced Meals",
+                    subtitle = "Focus on regular meals and energy ($proteinHint) — no strict number pressure.",
+                    xpReward = 25,
+                    isCompleted = todayFood.isNotEmpty() || todayRecovery != null,
+                    isSkipped = false,
+                    isRescheduled = false,
+                    actionRoute = "nutrition",
+                    progressText = if (todayFood.isNotEmpty()) "Logged" else "Optional"
+                )
             )
-        )
+        } else {
+            rawMissions.add(
+                DailyMission(
+                    key = "m_protein",
+                    category = "PRIMARY",
+                    title = "Hit Practical Protein Floor (${goals.proteinMinG}g+)",
+                    subtitle = "Target ${goals.proteinTargetG}g using preferred household staples ($proteinHint).",
+                    xpReward = 25,
+                    isCompleted = todayProtein >= goals.proteinMinG,
+                    isSkipped = false,
+                    isRescheduled = false,
+                    actionRoute = "nutrition",
+                    progressText = "${todayProtein.roundToInt()} / ${goals.proteinMinG}g"
+                )
+            )
+        }
 
         rawMissions.add(
             DailyMission(
                 key = "m_hydration",
                 category = "PRIMARY",
                 title = "Reach Hydration Target (${"%.1f".format(goals.waterTargetMl / 1000.0)}L)",
-                subtitle = "Steady fluid intake across morning gym and office hours.",
+                subtitle = "Steady fluid intake across training and your daily routine.",
                 xpReward = 15,
                 isCompleted = todayWater >= goals.waterTargetMl,
                 isSkipped = false,
@@ -473,10 +647,14 @@ object AscensionEngine {
             DailyMission(
                 key = "sq_log_meals",
                 category = "SIDE_QUEST",
-                title = "Log Honest Full-Day Nutrition",
-                subtitle = "Track at least 2 meals (kcal ${todayKcal.roundToInt()} / ${goals.dailyCalories}).",
+                title = if (edSupportMode) "Mindful Nourishment Check-In" else "Log Honest Full-Day Nutrition",
+                subtitle = if (edSupportMode) {
+                    "Optional gentle check-in with your energy and meals — zero calorie countdowns."
+                } else {
+                    "Track at least 2 meals (kcal ${todayKcal.roundToInt()} / ${goals.dailyCalories})."
+                },
                 xpReward = 15,
-                isCompleted = todayFood.size >= 2,
+                isCompleted = if (edSupportMode) todayFood.isNotEmpty() else todayFood.size >= 2,
                 isSkipped = false,
                 isRescheduled = false,
                 actionRoute = "nutrition",
@@ -505,8 +683,8 @@ object AscensionEngine {
             DailyMission(
                 key = "sq_prep_tomorrow",
                 category = "SIDE_QUEST",
-                title = "Lay Out Gym Clothes & Pack Office Tiffin",
-                subtitle = "Eliminate 5:30 AM decision friction tonight.",
+                title = "Lay Out Workout Clothes & Prep Tomorrow's Meals",
+                subtitle = "Remove decision friction before tomorrow's session and routine.",
                 xpReward = 10,
                 isCompleted = prepHabitDone,
                 isSkipped = false,
@@ -537,7 +715,7 @@ object AscensionEngine {
                 key = "rec_sleep",
                 category = "RECOVERY",
                 title = "Log Sleep & Protect ${"%.1f".format(goals.sleepHoursTarget)}h Target",
-                subtitle = "Quality sleep preserves muscle and accelerates fat loss.",
+                subtitle = "Quality sleep powers muscle recovery, hormones, and training focus.",
                 xpReward = 20,
                 isCompleted = todaySleep >= 7.0,
                 isSkipped = false,
@@ -1017,20 +1195,20 @@ object AscensionEngine {
 
         val priorities = mutableListOf<String>()
         if (avgProtein != null && avgProtein < goals.proteinMinG) {
-            priorities.add("Lift average protein from ${avgProtein.roundToInt()}g toward ${goals.proteinTargetG}g via eggs, soya, dal & curd.")
+            priorities.add("Lift average protein from ${avgProtein.roundToInt()}g toward ${goals.proteinTargetG}g via preferred household staples.")
         }
         if (avgSleep != null && avgSleep < 7.0) {
             priorities.add("Protect lights-out earlier to push average sleep (${"%.1f".format(avgSleep)}h) above 7.0h.")
         }
         if (avgSteps != null && avgSteps < goals.stepsTarget) {
-            priorities.add("Add a 15-min post-lunch walk to climb from $avgSteps toward ${goals.stepsTarget} daily steps.")
+            priorities.add("Add a 15-min post-meal walk to climb from $avgSteps toward ${goals.stepsTarget} daily steps.")
         }
         if (pSessions.size < goals.weeklyLiftingDaysTarget * 2 && periodType == "MONTHLY") {
-            priorities.add("Use 30-min Busy Mode or 15-min Survival Mode on heavy office weeks to keep attendance steady.")
+            priorities.add("Use 30-min Busy Mode or 15-min Survival Mode on demanding weeks to keep attendance steady.")
         }
         if (priorities.isEmpty()) {
             priorities.add("Keep progressive overload steady at 1–2 RIR and stay consistent with Sunday weekly reviews.")
-            priorities.add("Take consistent monthly front/side/back photos and waist measurements.")
+            priorities.add("Take consistent monthly progress photos and body measurements.")
         }
 
         return WrappedRecap(
@@ -1118,17 +1296,25 @@ object AscensionEngine {
         } else {
             "Beast (45–60m) · Busy (30m) · Survival (15m)"
         }
+        val scheduleLine = buildString {
+            if (profile.officeDepartureTime.isNotBlank() && profile.officeReturnTime.isNotBlank()) {
+                append("Work/Day ${profile.officeDepartureTime} – ${profile.officeReturnTime}")
+                if (profile.commuteMinutes > 0) append(" · Travel ${profile.commuteMinutes}m")
+                append(" · ")
+            }
+            append("Training ${profile.preferredWorkoutTime.ifBlank { "Flexible" }}")
+        }
         return MorningBriefing(
             dateIso = todayIso,
             transformationDay = transformationDay,
             motivationalTitle = motivation.title,
-            workoutTitle = todayTemplate?.title ?: "Greek God Session",
+            workoutTitle = todayTemplate?.title ?: "Scheduled Training Session",
             workoutModesSummary = modesSummary,
             sleepRecoveryStatus = sleepText,
             proteinTargetG = goals.proteinTargetG,
             calorieTarget = goals.dailyCalories,
             primaryMissions = missions.filter { it.category == "PRIMARY" && !it.isSkipped },
-            officeScheduleSummary = "Office ${profile.officeDepartureTime} – ${profile.officeReturnTime} · Commute ${profile.commuteMinutes}m · Gym ${profile.preferredWorkoutTime}"
+            officeScheduleSummary = scheduleLine
         )
     }
 
@@ -1140,11 +1326,14 @@ object AscensionEngine {
         todayKcal: Double,
         todaySpendInr: Double,
         goals: FitnessGoalsEntity,
-        tomorrowTemplate: WorkoutTemplateEntity?
+        tomorrowTemplate: WorkoutTemplateEntity?,
+        personalization: UserPersonalizationProfileEntity? = null,
+        profile: UserProfileEntity? = null
     ): EveningBriefing {
         val activeMissions = missions.filter { !it.isSkipped }
         val doneCount = activeMissions.count { it.isCompleted }
         val remainingProtein = max(0, goals.proteinTargetG - todayProteinG.roundToInt())
+        val proteinHint = practicalProteinExamples(profile, personalization)
         return EveningBriefing(
             dateIso = todayIso,
             missionsDone = doneCount,
@@ -1157,10 +1346,10 @@ object AscensionEngine {
             sleepWindDownTip = "Target ${"%.1f".format(goals.sleepHoursTarget)}h sleep. Dim screens 30 min before bed and avoid heavy late caffeine.",
             tomorrowWorkoutTitle = tomorrowTemplate?.title ?: "Next Scheduled Session",
             prepChecklist = listOf(
-                "Lay out tomorrow's gym clothes & shoes",
-                "Pack office lunch box + roasted chana/curd snack",
+                "Lay out tomorrow's workout clothes & shoes",
+                "Prep tomorrow's lunch box & high-protein snack",
                 "Fill morning water bottle (500 ml+)",
-                if (remainingProtein > 20) "Close ${remainingProtein}g protein gap at dinner (eggs / soya / curd / dal)" else "Protein target on track for today"
+                if (remainingProtein > 20) "Close ${remainingProtein}g protein gap at dinner ($proteinHint)" else "Protein target on track for today"
             )
         )
     }
@@ -1180,11 +1369,18 @@ object AscensionEngine {
         }
     }
 
-    /** Computes current transformation phase label from day number. */
-    fun transformationPhase(dayNumber: Int): String = when {
+    /** Computes current transformation phase label from day number and character style. */
+    fun transformationPhase(
+        dayNumber: Int,
+        appearanceStyle: CharacterAppearanceStyle = CharacterAppearanceStyle.GOD_ASCENSION
+    ): String = when {
         dayNumber <= 60 -> "Phase 1: Foundation"
-        dayNumber <= 180 -> "Phase 2: Fat Loss & Athletic Dev"
-        dayNumber <= 540 -> "Phase 3: Greek God Development"
+        dayNumber <= 180 -> "Phase 2: Athletic Development"
+        dayNumber <= 540 -> when (appearanceStyle) {
+            CharacterAppearanceStyle.GOD_ASCENSION -> "Phase 3: Greek God Development"
+            CharacterAppearanceStyle.GODDESS_ASCENSION -> "Phase 3: Goddess Ascension"
+            CharacterAppearanceStyle.NEUTRAL_WARRIOR -> "Phase 3: Sovereign Development"
+        }
         else -> "Phase 4: Refinement & Legacy"
     }
 

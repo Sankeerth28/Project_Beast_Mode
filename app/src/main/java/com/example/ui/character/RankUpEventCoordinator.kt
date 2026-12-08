@@ -15,7 +15,8 @@ data class RankUpTransitionEvent(
     val newlyUnlockedTitles: List<String>,
     val newlyUnlockedThemeIds: List<String>,
     val totalXp: Int,
-    val isPreviewOnly: Boolean = false
+    val isPreviewOnly: Boolean = false,
+    val appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val isMultiRankJump: Boolean
         get() = crossedRanks.size > 1
@@ -44,7 +45,8 @@ class RankUpEventCoordinator {
     fun evaluate(
         totalXp: Int,
         customThresholdsCsv: String,
-        gamificationEnabled: Boolean
+        gamificationEnabled: Boolean,
+        appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
     ): RankUpTransitionEvent? {
         val rankState = AscensionEngine.computeCharacterRank(totalXp, customThresholdsCsv)
         val currentIndex = rankState.currentRank.index
@@ -78,7 +80,8 @@ class RankUpEventCoordinator {
             previousRankIndex = previousIndex,
             newRankIndex = currentIndex,
             totalXp = totalXp,
-            isPreviewOnly = false
+            isPreviewOnly = false,
+            appearanceStyle = appearanceStyle
         )
     }
 
@@ -91,14 +94,15 @@ class RankUpEventCoordinator {
     companion object {
         /**
          * Builds a read-only [RankUpTransitionEvent] from [previousRankIndex] to [newRankIndex].
-         * Collects ONLY actual newly unlocked titles and theme IDs from [AscensionEngine.defaultRankSpecs].
+         * Collects ONLY actual newly unlocked titles and theme IDs localized for [appearanceStyle].
          */
         fun buildTransitionEvent(
             eventId: String,
             previousRankIndex: Int,
             newRankIndex: Int,
             totalXp: Int,
-            isPreviewOnly: Boolean
+            isPreviewOnly: Boolean,
+            appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
         ): RankUpTransitionEvent {
             val specs = AscensionEngine.defaultRankSpecs
             val clampedPrev = previousRankIndex.coerceIn(0, specs.lastIndex)
@@ -112,8 +116,13 @@ class RankUpEventCoordinator {
                 listOf(newSpec)
             }
 
-            val prevTitles = specs.take(clampedPrev + 1).map { it.unlockedTitle }.toSet()
-            val newTitles = crossed.map { it.unlockedTitle }.filter { it !in prevTitles }.distinct()
+            val prevTitles = specs.take(clampedPrev + 1)
+                .map { AscensionEngine.rankDisplayTitle(it.index, appearanceStyle) }
+                .toSet()
+            val newTitles = crossed
+                .map { AscensionEngine.rankDisplayTitle(it.index, appearanceStyle) }
+                .filter { it !in prevTitles }
+                .distinct()
 
             val prevThemes = specs.take(clampedPrev + 1).mapNotNull { it.unlockedThemeId }.toSet()
             val newThemes = crossed.mapNotNull { it.unlockedThemeId }.filter { it !in prevThemes }.distinct()
@@ -126,7 +135,8 @@ class RankUpEventCoordinator {
                 newlyUnlockedTitles = newTitles,
                 newlyUnlockedThemeIds = newThemes,
                 totalXp = totalXp,
-                isPreviewOnly = isPreviewOnly
+                isPreviewOnly = isPreviewOnly,
+                appearanceStyle = appearanceStyle
             )
         }
 
@@ -136,17 +146,19 @@ class RankUpEventCoordinator {
         fun buildPreviewEvent(
             fromRankIndex: Int,
             toRankIndex: Int,
-            thresholds: List<Int> = AscensionEngine.defaultRankSpecs.map { it.defaultXp }
+            thresholds: List<Int> = AscensionEngine.defaultRankSpecs.map { it.defaultXp },
+            appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
         ): RankUpTransitionEvent {
             val safeFrom = fromRankIndex.coerceIn(0, AscensionEngine.defaultRankSpecs.lastIndex - 1)
             val safeTo = toRankIndex.coerceIn(safeFrom + 1, AscensionEngine.defaultRankSpecs.lastIndex)
             val previewXp = thresholds.getOrElse(safeTo) { AscensionEngine.defaultRankSpecs[safeTo].defaultXp }
             return buildTransitionEvent(
-                eventId = "preview_${safeFrom}_to_${safeTo}",
+                eventId = "preview_${safeFrom}_to_${safeTo}_${appearanceStyle.key}",
                 previousRankIndex = safeFrom,
                 newRankIndex = safeTo,
                 totalXp = previewXp,
-                isPreviewOnly = true
+                isPreviewOnly = true,
+                appearanceStyle = appearanceStyle
             )
         }
     }

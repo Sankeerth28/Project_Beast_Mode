@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
@@ -79,7 +81,14 @@ fun HabitsScreen(
                     containerColor = colors.background,
                     titleContentColor = colors.textPrimary
                 ),
-                title = { Text("Weekly Discipline", style = MaterialTheme.typography.headlineSmall) },
+                title = {
+                    Text(
+                        "Weekly Discipline",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = colors.textPrimary,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -547,7 +556,7 @@ fun RecoveryScreen(
                     Spacer(Modifier.height(8.dp))
                     RatingSelectorRow("Energy (1–5)", energy) { energy = it }
                     RatingSelectorRow("Soreness (1–5)", soreness) { soreness = it }
-                    RatingSelectorRow("Office Stress (1–5)", stress) { stress = it }
+                    RatingSelectorRow("Daily Stress (1–5)", stress) { stress = it }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -720,7 +729,12 @@ fun ChallengesXpScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text("BEAST RANK (NO SPENDING REQUIRED)", style = MaterialTheme.typography.labelSmall, color = beast.gold)
-                            Text("Level ${level.levelIndex} • ${level.name}", style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                "Level ${level.levelIndex} • ${level.name}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = beast.textPrimary,
+                                modifier = Modifier.semantics { heading() }
+                            )
                             Text(
                                 "${level.currentXp} XP" + (level.nextLevelXp?.let { " / $it XP to next rank" } ?: " • MAX RANK"),
                                 fontFamily = JetBrainsMonoFontFamily,

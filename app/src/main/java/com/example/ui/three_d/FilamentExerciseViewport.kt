@@ -83,6 +83,7 @@ internal class AscensionFilamentSession(
     var playbackSpeed: PlaybackSpeed = PlaybackSpeed.NORMAL
     var highlightMode: MuscleHighlightMode = MuscleHighlightMode.PRIMARY_AND_SECONDARY
     var graphicsQuality: AscensionGraphicsQuality = AscensionGraphicsQuality.BALANCED
+    var anatomicalProfile: AnatomicalModelProfile = AnatomicalModelProfile.NEUTRAL
 
     private val choreographer: Choreographer = Choreographer.getInstance()
 
@@ -291,6 +292,7 @@ internal class AscensionFilamentSession(
             val animator = asset.instance.animator
             if (animator.animationCount > 0) {
                 animator.applyAnimation(0, 0f)
+                applyAnatomicalProfileTransforms(eng, asset, anatomicalProfile)
                 animator.updateBoneMatrices()
             }
 
@@ -345,6 +347,9 @@ internal class AscensionFilamentSession(
                         animTimeSec = (animTimeSec + dtSec * playbackSpeed.multiplier) % clipDur
                     }
                     animator.applyAnimation(0, animTimeSec)
+                    engine?.let { eng ->
+                        applyAnatomicalProfileTransforms(eng, asset, anatomicalProfile)
+                    }
                     animator.updateBoneMatrices()
                 }
             }
@@ -588,7 +593,8 @@ fun FilamentExerciseViewport(
     onRenderStateChange: (ViewerRenderState) -> Unit,
     modifier: Modifier = Modifier,
     sessionScopeTag: String = "inline",
-    reloadNonce: Int = 0
+    reloadNonce: Int = 0,
+    anatomicalProfile: AnatomicalModelProfile = AnatomicalModelProfile.NEUTRAL
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -604,6 +610,7 @@ fun FilamentExerciseViewport(
             s.isPlaying = isPlaying
             s.playbackSpeed = playbackSpeed
             s.graphicsQuality = graphicsQuality
+            s.anatomicalProfile = anatomicalProfile
         }
     }
 
@@ -755,6 +762,7 @@ fun FilamentExerciseViewport(
                     session.playbackSpeed = playbackSpeed
                     session.highlightMode = highlightMode
                     session.graphicsQuality = graphicsQuality
+                    session.anatomicalProfile = anatomicalProfile
                     if (session.initialize()) {
                         activeSession = session
                     } else {
@@ -806,6 +814,36 @@ private fun applyMuscleHighlighting(
                     mat.setParameter("emissiveFactor", e[0], e[1], e[2])
                 }
             }
+        }
+    }
+}
+
+/**
+ * Applies idempotent, non-destructive shoulder/pelvis frame proportion scaling on the shared
+ * 21-joint rig immediately after `animator.applyAnimation(...)` and before
+ * `animator.updateBoneMatrices()`.
+ *
+ * Uses [AnatomicalFrameTransformMath.applyScaleXNormalized] so static/un-animated joints never
+ * compound scale across 60 FPS frames and switching back to [AnatomicalModelProfile.NEUTRAL]
+ * always restores exact `1.0f` unit X-basis scale across all 8 joints.
+ */
+private fun applyAnatomicalProfileTransforms(
+    engine: Engine,
+    asset: FilamentAsset,
+    profile: AnatomicalModelProfile
+) {
+    val tm = engine.transformManager
+    val scratch = FloatArray(16)
+
+    runCatching {
+        for (rule in AnatomicalFrameTransformMath.ALL_JOINT_RULES) {
+            val entity = asset.getFirstEntityByName(rule.jointName)
+            if (entity == 0) continue
+            val inst = tm.getInstance(entity)
+            if (inst == 0) continue
+            tm.getTransform(inst, scratch)
+            AnatomicalFrameTransformMath.applyRuleForJoint(scratch, rule.jointName, profile)
+            tm.setTransform(inst, scratch)
         }
     }
 }

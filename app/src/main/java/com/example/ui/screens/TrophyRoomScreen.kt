@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -46,6 +47,7 @@ import com.example.ui.BeastViewModel
 import com.example.ui.character.AchievementUnlockCoordinator
 import com.example.ui.character.HallOfLegendsItem
 import com.example.ui.character.TrophyHallCatalog
+import com.example.ui.character.TrophyHallSortOption
 import com.example.ui.components.AscensionPrimaryButton
 import com.example.ui.components.AscensionSecondaryButton
 import com.example.ui.components.AscensionSurfaceCard
@@ -131,6 +133,7 @@ fun TrophyRoomScreen(
 
     var selectedStatus by remember { mutableStateOf("All") } // All, Earned, Locked
     var selectedCategory by remember { mutableStateOf("All") }
+    var selectedSort by remember { mutableStateOf(TrophyHallSortOption.EARNED_FIRST) }
     var inspectedItem by remember { mutableStateOf<HallOfLegendsItem?>(null) }
 
     val statusFilters = remember { listOf("All", "Earned", "Locked") }
@@ -146,24 +149,21 @@ fun TrophyRoomScreen(
         unlockedItems.maxByOrNull { it.progress.entity.unlockedDate }
     }
 
-    val filtered = remember(hallItems, selectedStatus, selectedCategory) {
-        hallItems
-            .filter { item ->
-                val matchesStatus = when (selectedStatus) {
-                    "Earned" -> item.progress.entity.isUnlocked
-                    "Locked" -> !item.progress.entity.isUnlocked
-                    else -> true
-                }
-                val matchesCat = selectedCategory == "All" ||
-                    item.progress.entity.category.equals(selectedCategory, ignoreCase = true)
-                matchesStatus && matchesCat
+    val filtered = remember(hallItems, selectedStatus, selectedCategory, selectedSort) {
+        val base = hallItems.filter { item ->
+            val matchesStatus = when (selectedStatus) {
+                "Earned" -> item.progress.entity.isUnlocked
+                "Locked" -> !item.progress.entity.isUnlocked
+                else -> true
             }
-            .sortedWith(
-                compareByDescending<HallOfLegendsItem> { it.progress.entity.isUnlocked }
-                    .thenByDescending { it.progress.progressFraction }
-                    .thenByDescending { AchievementUnlockCoordinator.rarityPriority(it.progress.entity.rarity) }
-            )
+            val matchesCat = selectedCategory == "All" ||
+                item.progress.entity.category.equals(selectedCategory, ignoreCase = true)
+            matchesStatus && matchesCat
+        }
+        TrophyHallCatalog.sortItems(base, selectedSort)
     }
+
+    val fontScale = LocalDensity.current.fontScale
 
     BoxWithConstraints(
         modifier = Modifier
@@ -174,6 +174,7 @@ fun TrophyRoomScreen(
         val columnCount = when {
             maxWidth >= 900.dp -> 4
             maxWidth >= 600.dp -> 3
+            fontScale >= 1.3f -> 1
             else -> 2
         }
         val rows = remember(filtered, columnCount) { filtered.chunked(columnCount) }
@@ -225,7 +226,7 @@ fun TrophyRoomScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .defaultMinSize(minHeight = 44.dp)
+                                .defaultMinSize(minHeight = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (active) colors.spartanGold.copy(alpha = 0.20f) else Color.Transparent)
                                 .border(
@@ -278,8 +279,38 @@ fun TrophyRoomScreen(
                                 selectedBorderColor = colors.spartanGold.copy(alpha = 0.72f)
                             ),
                             modifier = Modifier
-                                .defaultMinSize(minHeight = 44.dp)
+                                .defaultMinSize(minHeight = 48.dp)
                                 .testTag("hall_category_${category.lowercase()}")
+                        )
+                    }
+                }
+            }
+
+            // 3B. Presentation-only Sort Chips (Catalog / Earned First / Closest / Rarity)
+            item(key = "hall_sort_chips") {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.testTag("hall_sort_row")
+                ) {
+                    items(TrophyHallSortOption.entries, key = { it.name }) { option ->
+                        val active = selectedSort == option
+                        FilterChip(
+                            selected = active,
+                            onClick = { selectedSort = option },
+                            label = {
+                                Text(
+                                    text = "Sort: ${option.label}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.systemBlue.copy(alpha = 0.22f),
+                                selectedLabelColor = colors.systemBlue
+                            ),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("hall_sort_${option.name.lowercase()}")
                         )
                     }
                 }
@@ -515,7 +546,7 @@ private fun HallOfLegendsSummaryBanner(
                     color = colors.spartanGold.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, colors.spartanGold.copy(alpha = 0.48f)),
                     modifier = Modifier
-                        .defaultMinSize(minHeight = 40.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .testTag("preview_achievement_reveal_btn")
                 ) {
                     Row(
@@ -599,7 +630,7 @@ private fun HallOfLegendsTrophyCard(
                         IconButton(
                             onClick = onShare,
                             modifier = Modifier
-                                .size(32.dp)
+                                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 .testTag("share_trophy_${ach.key}")
                         ) {
                             Icon(
@@ -619,10 +650,11 @@ private fun HallOfLegendsTrophyCard(
                     }
                 }
 
-                // Studio Metallic Medallion + Achievement Emblem
+                // Studio Metallic Medallion + Achievement Emblem + Milestone Sigil
                 TrophyMedallionArtwork(
                     drawableRes = item.raritySpec.drawableRes,
                     icon = item.icon,
+                    sigil = item.milestoneSigil,
                     accentColor = rarityAccent,
                     unlocked = unlocked,
                     size = 86.dp
@@ -694,6 +726,7 @@ private fun HallOfLegendsTrophyCard(
 private fun TrophyMedallionArtwork(
     drawableRes: Int,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    sigil: String,
     accentColor: Color,
     unlocked: Boolean,
     size: Dp
@@ -722,12 +755,33 @@ private fun TrophyMedallionArtwork(
             alpha = if (unlocked) 1f else 0.78f,
             modifier = Modifier.fillMaxSize()
         )
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (unlocked) accentColor else Color(0xFFA1A1AA),
-            modifier = Modifier.size(size * 0.34f)
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (unlocked) accentColor else Color(0xFFA1A1AA),
+                modifier = Modifier.size(size * 0.30f)
+            )
+            if (sigil.isNotBlank()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xCC08090D))
+                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                ) {
+                    Text(
+                        text = sigil,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (unlocked) accentColor else Color(0xFFD4D8E1)
+                    )
+                }
+            }
+        }
         if (unlocked) {
             Box(
                 modifier = Modifier
@@ -774,6 +828,7 @@ private fun AchievementDetailSheetContent(
         TrophyMedallionArtwork(
             drawableRes = item.raritySpec.drawableRes,
             icon = item.icon,
+            sigil = item.milestoneSigil,
             accentColor = rarityAccent,
             unlocked = unlocked,
             size = 132.dp

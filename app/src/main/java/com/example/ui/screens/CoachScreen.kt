@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,7 +83,11 @@ fun CoachScreen(
                 Text("BEAST COACH", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                 Text(
                     if (useGeminiMode) "Gemini AI (Optional)" else "Offline Rule-Based Coach",
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier
+                        .semantics { heading() }
+                        .testTag("coach_heading")
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -252,7 +258,7 @@ fun CoachScreen(
                         "• Core tracking & Offline Coach always work without AI.\n" +
                             "• Gemini runs securely via Firebase AI Logic (App Check) with zero API key needed.\n" +
                             "• Cost protection: client-side cap of ${state.settings.aiDailyCap} requests/day and 5s cooldown.\n" +
-                            "• Progress photos and raw InBody images are NEVER sent automatically.\n" +
+                            "• Progress photos, raw InBody images, and menstrual/reproductive wellness data are NEVER sent automatically (wellness sharing requires a separate opt-in inside Goddess Health Privacy).\n" +
                             "• No automatic background AI calls or automatic target changes.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted

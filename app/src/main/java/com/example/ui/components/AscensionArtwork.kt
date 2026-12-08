@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
 import com.example.core.AscensionEngine
 import java.io.File
 import java.io.FileOutputStream
@@ -280,7 +281,7 @@ object ShareCardExporter {
         return runCatching {
             val width = 1080
             val height = 1080
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = AndroidCanvas(bitmap)
 
             // Charcoal background

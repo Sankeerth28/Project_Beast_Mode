@@ -89,14 +89,18 @@ fun TrainExerciseDetailSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            val exMeta = remember(exercise.id) { com.example.data.db.UniversalExerciseCatalog.metadataFor(exercise) }
+            val vizLabel = remember(exercise.id) { com.example.data.db.UniversalExerciseCatalog.visualizationModeLabel(exercise.id) }
+            val has3D = remember(exercise.id) { com.example.data.db.UniversalExerciseCatalog.hasAnimated3DModel(exercise.id) }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        text = if (exercise.isCompound) "COMPOUND MOVEMENT" else "ISOLATION MOVEMENT",
+                        text = "${if (exercise.isCompound) "COMPOUND" else "ISOLATION"} • ${exMeta.difficultyLevel} • ${exMeta.movementPattern.replace('_', ' ')}",
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.primary,
                         fontWeight = FontWeight.Bold
@@ -111,6 +115,13 @@ fun TrainExerciseDetailSheet(
                         text = "${exercise.primaryMuscle} • ${exercise.equipment}",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant
+                    )
+                    Text(
+                        text = vizLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (has3D) colors.spartanGold else cs.tertiary,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.testTag("exercise_detail_viz_mode_badge")
                     )
                 }
                 IconButton(

@@ -103,13 +103,18 @@ fun CharacterHeroStage(
     onEditThresholds: () -> Unit,
     onClearPreview: () -> Unit,
     modifier: Modifier = Modifier,
-    stageHeight: Dp = 456.dp
+    stageHeight: Dp = 456.dp,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
     val motion = AscensionTheme.motion
     val context = LocalContext.current
     val displayedRankIndex = previewRankIndex ?: rankState.currentRank.index
     val displayedRankSpec = AscensionEngine.defaultRankSpecs.getOrElse(displayedRankIndex) { rankState.currentRank }
+    val displayedRankName = AscensionEngine.rankDisplayName(displayedRankSpec.index, appearanceStyle)
+    val displayedRankTitle = AscensionEngine.rankDisplayTitle(displayedRankSpec.index, appearanceStyle)
+    val currentRankName = AscensionEngine.rankDisplayName(rankState.currentRank.index, appearanceStyle)
+    val nextRankName = rankState.nextRank?.let { AscensionEngine.rankDisplayName(it.index, appearanceStyle) }
     val isPreviewingOther = previewRankIndex != null && previewRankIndex != rankState.currentRank.index
     val isPreviewingLocked = isPreviewingOther && displayedRankIndex > rankState.currentRank.index
     val stageAccent = Color(renderPlan.spec.accentHex)
@@ -216,7 +221,7 @@ fun CharacterHeroStage(
             }
             AsyncImage(
                 model = imageRequest,
-                contentDescription = "Level ${displayedRankSpec.level} ${displayedRankSpec.name} warrior character illustration",
+                contentDescription = "Level ${displayedRankSpec.level} $displayedRankName character illustration",
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.TopCenter,
                 modifier = Modifier
@@ -321,7 +326,7 @@ fun CharacterHeroStage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = playerName.ifBlank { "SPARTAN" }.uppercase(),
+                            text = playerName.ifBlank { "ATHLETE" }.uppercase(),
                             style = AscensionTextStyles.sectionKicker,
                             color = colors.champagneGold,
                             maxLines = 1,
@@ -447,7 +452,7 @@ fun CharacterHeroStage(
                             text = if (isPreviewingLocked) {
                                 "LOCKED PREVIEW · Requires $requiredXp XP ($xpGap XP away)"
                             } else {
-                                "PREVIEWING EARNED RANK · Level ${displayedRankSpec.level} ${displayedRankSpec.name}"
+                                "PREVIEWING EARNED RANK · Level ${displayedRankSpec.level} $displayedRankName"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
@@ -523,7 +528,7 @@ fun CharacterHeroStage(
                             color = colors.border
                         )
                         Text(
-                            text = if (isPreviewingOther) displayedRankSpec.unlockedTitle else equippedTitle,
+                            text = if (isPreviewingOther) displayedRankTitle else equippedTitle,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isPreviewingLocked) Color(0xFFD4D8E1) else colors.lime,
                             maxLines = 1,
@@ -531,7 +536,7 @@ fun CharacterHeroStage(
                         )
                     }
                     Text(
-                        text = displayedRankSpec.name.uppercase(),
+                        text = displayedRankName.uppercase(),
                         style = MaterialTheme.typography.displaySmall,
                         color = Color(0xFFF4F4F5),
                         maxLines = 2,
@@ -608,7 +613,7 @@ fun CharacterHeroStage(
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "Lvl ${rankState.currentRank.level} ${rankState.currentRank.name} · ",
+                                    text = "Lvl ${rankState.currentRank.level} $currentRankName · ",
                                     fontFamily = JetBrainsMonoFontFamily,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.champagneGold,
@@ -631,9 +636,9 @@ fun CharacterHeroStage(
                                 )
                             }
                         }
-                        if (rankState.nextRank != null) {
+                        if (rankState.nextRank != null && nextRankName != null) {
                             Text(
-                                text = "${rankState.xpNeededForNext} XP to ${rankState.nextRank.name}",
+                                text = "${rankState.xpNeededForNext} XP to $nextRankName",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.lime,
                                 fontWeight = FontWeight.SemiBold
@@ -646,16 +651,16 @@ fun CharacterHeroStage(
                     currentXp = rankState.totalXp,
                     nextThresholdXp = rankState.nextThresholdXp,
                     progressFraction = rankState.progressFraction,
-                    currentRankName = rankState.currentRank.name,
-                    nextRankName = rankState.nextRank?.name,
+                    currentRankName = currentRankName,
+                    nextRankName = nextRankName,
                     modifier = Modifier.testTag("character_xp_progress_bar")
                 )
 
                 Text(
-                    text = if (rankState.nextRank != null) {
-                        "${rankState.xpNeededForNext} XP to ${rankState.nextRank.name} (Lvl ${rankState.nextRank.level})"
+                    text = if (rankState.nextRank != null && nextRankName != null) {
+                        "${rankState.xpNeededForNext} XP to $nextRankName (Lvl ${rankState.nextRank.level})"
                     } else {
-                        "Maximum Rank Reached — Living Legacy"
+                        "Maximum Rank Reached — $currentRankName"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = Color(0xFFE2E8F0),
@@ -847,11 +852,15 @@ private fun RadarAxisBadge(
 fun CharacterInspectionDialog(
     rankSpec: AscensionEngine.CharacterRankSpec,
     renderPlan: CharacterStageRenderPlan,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
     val graphics = AscensionTheme.graphics
     val context = LocalContext.current
+    val localizedRankName = remember(rankSpec.index, appearanceStyle) {
+        AscensionEngine.rankDisplayName(rankSpec.index, appearanceStyle)
+    }
     var scale by remember { mutableFloatStateOf(1f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
@@ -919,7 +928,7 @@ fun CharacterInspectionDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "LVL ${rankSpec.level} • ${rankSpec.name.uppercase()}",
+                            text = "LVL ${rankSpec.level} • ${localizedRankName.uppercase()}",
                             style = AscensionTextStyles.sectionKicker,
                             color = colors.champagneGold
                         )
@@ -973,7 +982,7 @@ fun CharacterInspectionDialog(
                 ) {
                     AsyncImage(
                         model = imageRequest,
-                        contentDescription = "Full-figure Level ${rankSpec.level} ${rankSpec.name} warrior 2D illustration",
+                        contentDescription = "Full-figure Level ${rankSpec.level} $localizedRankName 2D character illustration",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()

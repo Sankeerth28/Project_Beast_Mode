@@ -21,28 +21,33 @@ class AscensionPhase4UnitTest {
     }
 
     @Test
-    fun manifestCoverageAudit_matchesExact6StageABPilotsAnd21HonestFallbacksAcross27Exercises() {
+    fun manifestCoverageAudit_matchesExact27StageABModelsAnd69HonestFallbacksAcross96Exercises() {
         val seededExercises = BeastSeedData.exercises()
-        assertEquals("Expected all 27 seeded exercises preserved", 27, seededExercises.size)
+        assertEquals("Expected all 96 seeded universal exercises (27 original + 69 Phase 5.6)", 96, seededExercises.size)
 
         val seededIds = seededExercises.map { it.id }.toSet()
-        val pilotAssets = Exercise3DAssetManifest.allAssets()
-        assertEquals("Phase 4 Stage A/B checkpoint must register exactly 6 major-group pilots", 6, pilotAssets.size)
+        val animatedAssets = Exercise3DAssetManifest.allAssets()
+        assertEquals("Phase 5.8 Stage C checkpoint must register 50 animated exercises (6 pilots + 21 Stage B + 23 Stage C)", 50, animatedAssets.size)
+        assertTrue(
+            "All 6 original pilot exercises must remain preserved in manifest",
+            Exercise3DAssetManifest.originalPilotIds.all { Exercise3DAssetManifest.hasAsset(it) }
+        )
 
         val expectedGroups = setOf("Chest", "Back", "Shoulders", "Arms", "Legs", "Core")
-        assertEquals(expectedGroups, pilotAssets.map { it.majorGroup }.toSet())
+        assertEquals(expectedGroups, animatedAssets.map { it.majorGroup }.toSet())
 
-        pilotAssets.forEach { spec ->
-            assertTrue("Pilot ID ${spec.exerciseId} must exist in BeastSeedData", spec.exerciseId in seededIds)
+        animatedAssets.forEach { spec ->
+            assertTrue("Animated ID ${spec.exerciseId} must exist in BeastSeedData", spec.exerciseId in seededIds)
             assertEquals(Exercise3DAssetTier.PROCEDURAL_SKINNED_ANATOMICAL, spec.assetTier)
             assertEquals(21, spec.skinnedJointCount)
+            assertTrue("Structural validation must be true for bundled GLB", spec.structurallyValidated)
             assertFalse("Device render verification must remain false until hardware review", spec.deviceRenderedVerified)
             assertFalse("Technique validation must remain false until coach/human sign-off", spec.techniqueValidated)
-            assertNotNull("Pilot ${spec.exerciseId} must map to a model-derived thumbnail drawable", Exercise3DAssetManifest.thumbnailResIdFor(spec.exerciseId))
+            assertNotNull("Asset ${spec.exerciseId} must map to a model-derived thumbnail drawable", Exercise3DAssetManifest.thumbnailResIdFor(spec.exerciseId))
         }
 
-        val unmappedIds = seededIds - pilotAssets.map { it.exerciseId }.toSet()
-        assertEquals("Exactly 21 exercises must honestly remain static fallback at checkpoint", 21, unmappedIds.size)
+        val unmappedIds = seededIds - animatedAssets.map { it.exerciseId }.toSet()
+        assertEquals("Exactly 46 remaining universal exercises must honestly remain static instructional fallback (Stages D-E)", 46, unmappedIds.size)
         unmappedIds.forEach { id ->
             assertFalse(Exercise3DAssetManifest.hasAsset(id))
             assertNull(Exercise3DAssetManifest.specFor(id))
@@ -90,7 +95,7 @@ class AscensionPhase4UnitTest {
         Exercise3DAssetManifest.allAssets().forEach { spec ->
             val drawableName = spec.thumbnailDrawableName
             assertNotNull("Expected thumbnailDrawableName for ${spec.exerciseId}", drawableName)
-            val pngFile = resolveProjectFile("src/main/res/drawable/${drawableName}.png")
+            val pngFile = resolveProjectFile("src/main/res/drawable-nodpi/${drawableName}.png")
             val bytes = pngFile.readBytes()
             assertEquals("Thumbnail byte size mismatch for $drawableName", spec.thumbnailSizeBytes, bytes.size)
             assertArrayEquals("Invalid PNG signature for $drawableName", pngMagic, bytes.copyOfRange(0, 8))

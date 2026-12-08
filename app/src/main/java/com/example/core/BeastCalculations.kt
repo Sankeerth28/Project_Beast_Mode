@@ -438,13 +438,73 @@ object BeastCalculations {
         proteinTargetG: Double,
         avgSleepHours: Double?,
         monthlySpentInr: Double,
-        monthlyBudgetInr: Double
+        monthlyBudgetInr: Double,
+        primaryGoal: String = PersonalizationEngine.GOAL_FAT_LOSS,
+        safetyFlagsCsv: String = "",
+        dietaryPreference: String = "",
+        allergiesCsv: String = ""
     ): List<WeeklyReviewRecommendation> {
         val recs = mutableListOf<WeeklyReviewRecommendation>()
+        val hasSafetyGuardrail = PersonalizationEngine.parseCsvSet(safetyFlagsCsv).isNotEmpty()
+        val proteinStaples = AscensionEngine.practicalProteinExamples(
+            profile = com.example.data.db.UserProfileEntity(
+                dietaryPreference = dietaryPreference.ifBlank { "Vegetarian" },
+                allergies = allergiesCsv
+            ),
+            personalization = com.example.data.db.UserPersonalizationProfileEntity(
+                allergiesCsv = allergiesCsv
+            )
+        )
 
         if (currentAvgWeightKg != null && previousAvgWeightKg != null) {
             val delta = round2(currentAvgWeightKg - previousAvgWeightKg)
             when {
+                hasSafetyGuardrail -> recs.add(
+                    WeeklyReviewRecommendation(
+                        "Weight Trend",
+                        "Weekly trend logged (${if (delta >= 0) "+$delta" else "$delta"} kg/wk)",
+                        "Safety guardrail active — never cut calories automatically. Focus on nourishing meals, hydration, sleep, and clinician-cleared targets."
+                    )
+                )
+                primaryGoal.equals(PersonalizationEngine.GOAL_MUSCLE_GAIN, ignoreCase = true) -> when {
+                    delta in 0.10..0.45 -> recs.add(
+                        WeeklyReviewRecommendation(
+                            "Weight Trend",
+                            "Steady lean-gain pace (+${delta} kg/wk)",
+                            "Stay the course. Keep current surplus, protein consistency, and progressive overload steady."
+                        )
+                    )
+                    delta < 0.0 -> recs.add(
+                        WeeklyReviewRecommendation(
+                            "Weight Trend",
+                            "Unintended weight drop (${delta} kg/wk)",
+                            "Weight dipped during a muscle-gain goal. Check meal consistency and consider +100–150 kcal if recovery or strength stalls."
+                        )
+                    )
+                    delta > 0.55 -> recs.add(
+                        WeeklyReviewRecommendation(
+                            "Weight Trend",
+                            "Fast weight gain (+${delta} kg/wk)",
+                            "Review sodium, hydration, and surplus size over 2–3 weeks before adjusting so gains stay lean."
+                        )
+                    )
+                    else -> recs.add(
+                        WeeklyReviewRecommendation(
+                            "Weight Trend",
+                            "Weight trend steady (${if (delta >= 0) "+$delta" else "$delta"} kg)",
+                            "If scale and strength stay flat for 2–3 weeks during a gain goal, review meal adherence before adding +100–150 kcal."
+                        )
+                    )
+                }
+                primaryGoal.equals(PersonalizationEngine.GOAL_MAINTENANCE, ignoreCase = true) ||
+                    primaryGoal.equals(PersonalizationEngine.GOAL_GENERAL, ignoreCase = true) -> recs.add(
+                    WeeklyReviewRecommendation(
+                        "Weight Trend",
+                        if (delta in -0.35..0.35) "Weight stable (${if (delta >= 0) "+$delta" else "$delta"} kg/wk)"
+                        else "Weight shifted (${if (delta >= 0) "+$delta" else "$delta"} kg/wk)",
+                        "Stay focused on performance, sleep, daily steps, and consistent meal quality over multi-week averages."
+                    )
+                )
                 delta in -0.75..-0.25 -> recs.add(
                     WeeklyReviewRecommendation(
                         "Weight Trend",
@@ -489,7 +549,7 @@ object BeastCalculations {
                 WeeklyReviewRecommendation(
                     "Recovery",
                     "Sleep averaged ${round1(avgSleepHours)}h (< 7h target)",
-                    "Prioritize a 10:00 PM lights-out routine. Use Busy Mode (30 min) on low-sleep days and hold weights steady."
+                    "Prioritize a consistent lights-out routine. Use Busy Mode (30 min) on low-sleep days and hold weights steady."
                 )
             )
         }
@@ -499,7 +559,7 @@ object BeastCalculations {
                 WeeklyReviewRecommendation(
                     "Protein",
                     "Protein averaged ${round1(avgProteinG)}g (below ${proteinMinG.roundToInt()}g floor)",
-                    "Close the gap with household soya chunks, boiled eggs, curd, dal, or roasted chana before buying supplements."
+                    "Close the gap with preferred household staples ($proteinStaples) before buying supplements."
                 )
             )
         } else if (avgProteinG != null && avgProteinG < proteinTargetG) {
@@ -507,7 +567,7 @@ object BeastCalculations {
                 WeeklyReviewRecommendation(
                     "Protein",
                     "Solid base (${round1(avgProteinG)}g), room toward ${proteinTargetG.roundToInt()}g",
-                    "Add 1 easy office snack (curd + roasted chana or 3 boiled eggs) to lift daily average."
+                    "Add 1 easy portable protein snack ($proteinStaples) to lift your daily average."
                 )
             )
         }
@@ -517,7 +577,7 @@ object BeastCalculations {
                 WeeklyReviewRecommendation(
                     "Training Consistency",
                     "$workoutsCompleted/$workoutsTarget sessions completed",
-                    "Switch to Busy (30 min) or Survival (15 min) mode on hectic office days instead of skipping. Never double up missed sessions."
+                    "Switch to Busy (30 min) or Survival (15 min) mode on hectic days instead of skipping. Never double up missed sessions."
                 )
             )
         }

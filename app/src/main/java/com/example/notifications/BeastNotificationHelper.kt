@@ -85,6 +85,7 @@ object BeastNotificationHelper {
         "monthly_photos" -> "photos"
         "milestone_alert" -> "trophies"
         "data_backup" -> "backup"
+        "private_wellness_checkin" -> "womens_health"
         else -> "home"
     }
 

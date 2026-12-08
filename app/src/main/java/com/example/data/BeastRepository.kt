@@ -81,6 +81,12 @@ class BeastRepository(
     val gymEquipmentProfiles: Flow<List<GymEquipmentProfileEntity>> = dao.observeGymEquipmentProfiles()
     val gymBagItems: Flow<List<GymBagItemEntity>> = dao.observeGymBagItems()
     val trainerFeedback: Flow<List<TrainerFeedbackEntity>> = dao.observeTrainerFeedback()
+    // Phase 5.5 Universal Personalization & Opt-In Women's Health streams
+    val personalizationProfile: Flow<UserPersonalizationProfileEntity?> = dao.observePersonalizationProfile()
+    val nutritionTargetHistory: Flow<List<NutritionTargetHistoryEntity>> = dao.observeNutritionTargetHistory()
+    val menstrualCycles: Flow<List<MenstrualCycleEntity>> = dao.observeMenstrualCycles()
+    val wellnessSymptomLogs: Flow<List<WellnessSymptomLogEntity>> = dao.observeWellnessSymptomLogs()
+    val womensWellnessPreferences: Flow<WomensWellnessPreferencesEntity?> = dao.observeWomensWellnessPreferences()
 
     suspend fun ensureSeeded() {
         BeastSeedData.seedReferenceDataIfNeeded(dao)
@@ -681,6 +687,7 @@ class BeastRepository(
 
         val prsThisWeek = dao.getPersonalRecordsOnce().count { it.localDate in weekStart..weekEnd }
 
+        val pers = dao.getPersonalizationProfileOnce()
         val recs = BeastCalculations.generateWeeklyReviewRecommendations(
             currentAvgWeightKg = avgWeight,
             previousAvgWeightKg = prevAvgWeight,
@@ -693,7 +700,11 @@ class BeastRepository(
             proteinTargetG = goals.proteinTargetG.toDouble(),
             avgSleepHours = avgSleep,
             monthlySpentInr = monthSpent,
-            monthlyBudgetInr = profile.monthlyFitnessBudgetInr
+            monthlyBudgetInr = profile.monthlyFitnessBudgetInr,
+            primaryGoal = pers?.primaryGoal ?: com.example.core.PersonalizationEngine.GOAL_FAT_LOSS,
+            safetyFlagsCsv = pers?.safetyFlagsCsv.orEmpty(),
+            dietaryPreference = profile.dietaryPreference,
+            allergiesCsv = pers?.allergiesCsv?.ifBlank { profile.allergies } ?: profile.allergies
         )
 
         val recsJson = JSONArray().apply {

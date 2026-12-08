@@ -3,6 +3,7 @@
     <!-- Exclude private local database and private progress/vision photos from unintended cloud Auto Backup.
          Users can perform explicit user-controlled JSON/ZIP backups via Android Storage Access Framework. -->
     <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
     <exclude domain="file" path="progress_photos" />
     <exclude domain="file" path="vision_board" />
     <exclude domain="file" path="inbody_photos" />

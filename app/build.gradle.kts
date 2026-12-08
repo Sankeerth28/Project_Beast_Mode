@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.beastmode.gkpxqv"
     minSdk = 24
     targetSdk = 36
-    versionCode = 3
-    versionName = "2.1"
+    versionCode = 9
+    versionName = "2.1.6-beta"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

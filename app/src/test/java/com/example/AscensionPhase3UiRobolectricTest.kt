@@ -48,12 +48,12 @@ class AscensionPhase3UiRobolectricTest {
                         techniqueCues = "Set bench 25-30 deg."
                     )
                     AscensionExercise3DCard(
-                        exerciseId = "cable_chest_fly",
-                        exerciseName = "Cable Chest Fly",
-                        primaryMuscle = "Chest",
-                        secondaryMuscles = "Front Delts",
-                        equipment = "Cable Crossover",
-                        techniqueCues = "Sweep arms smoothly."
+                        exerciseId = "machine_hip_abduction",
+                        exerciseName = "Machine Hip Abduction",
+                        primaryMuscle = "Glutes",
+                        secondaryMuscles = "Hip Abductors",
+                        equipment = "Hip Abduction Machine",
+                        techniqueCues = "Press knees outward smoothly against pads."
                     )
                 }
             }
@@ -67,7 +67,7 @@ class AscensionPhase3UiRobolectricTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        composeRule.onNodeWithTag("exercise_3d_status_cable_chest_fly")
+        composeRule.onNodeWithTag("exercise_3d_status_machine_hip_abduction")
             .performScrollTo()
             .assertTextContains("NO 3D MODEL", substring = true)
     }
@@ -90,15 +90,15 @@ class AscensionPhase3UiRobolectricTest {
                 alternatives = ""
             ),
             ExerciseEntity(
-                id = "cable_chest_fly",
-                name = "Cable Chest Fly",
-                primaryMuscle = "Chest",
-                secondaryMuscles = "Front Delts",
-                equipment = "Cable Crossover",
-                loadType = "MACHINE",
+                id = "machine_hip_abduction",
+                name = "Machine Hip Abduction",
+                primaryMuscle = "Glutes",
+                secondaryMuscles = "Hip Abductors",
+                equipment = "Hip Abduction Machine",
+                loadType = "MACHINE_STACK",
                 isCompound = false,
-                defaultRestSec = 75,
-                techniqueCues = "Sweep arms.",
+                defaultRestSec = 60,
+                techniqueCues = "Press knees outward smoothly.",
                 commonMistakes = "",
                 safetyNotes = "",
                 alternatives = ""
@@ -125,14 +125,14 @@ class AscensionPhase3UiRobolectricTest {
             .assertIsDisplayed()
         composeRule.onNodeWithTag("lib_3d_badge_incline_db_press", useUnmergedTree = true)
             .assertExists()
-        composeRule.onNodeWithTag("lib_3d_badge_cable_chest_fly", useUnmergedTree = true)
+        composeRule.onNodeWithTag("lib_3d_badge_machine_hip_abduction", useUnmergedTree = true)
             .assertDoesNotExist()
 
         composeRule.onNodeWithTag("lib_cat_isolation")
             .performScrollTo()
             .performClick()
 
-        composeRule.onNodeWithTag("lib_exercise_cable_chest_fly")
+        composeRule.onNodeWithTag("lib_exercise_machine_hip_abduction")
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithTag("lib_exercise_incline_db_press")

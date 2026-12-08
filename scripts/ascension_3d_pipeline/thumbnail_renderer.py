@@ -307,4 +307,11 @@ def render_model_thumbnail_png(
             out_rgb[o_idx + 1] = int(sg * inv_ss)
             out_rgb[o_idx + 2] = int(sb * inv_ss)
 
+    if output_path is None:
+        return out_rgb
     return _write_png_rgb(output_path, width, height, out_rgb)
+
+
+def write_png_rgb_file(path: str, width: int, height: int, rgb_bytes: bytearray) -> int:
+    return _write_png_rgb(path, width, height, rgb_bytes)
+

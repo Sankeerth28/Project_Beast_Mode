@@ -56,9 +56,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CultClassPlanEntity::class,
         GymEquipmentProfileEntity::class,
         GymBagItemEntity::class,
-        TrainerFeedbackEntity::class
+        TrainerFeedbackEntity::class,
+        // Phase 5.5 — Universal Personalization & Opt-In Women's Health
+        UserPersonalizationProfileEntity::class,
+        NutritionTargetHistoryEntity::class,
+        MenstrualCycleEntity::class,
+        WellnessSymptomLogEntity::class,
+        WomensWellnessPreferencesEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class BeastDatabase : RoomDatabase() {
@@ -364,6 +370,137 @@ abstract class BeastDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Explicit non-destructive Room migration v4 -> v5 for Phase 5.5 Universal Personalization
+         * and Opt-In Women's Health & Performance Centre.
+         * Preserves 100% of existing v4 tables, records, workouts, measurements, XP, and settings.
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `user_personalization_profiles` (
+                        `id` INTEGER NOT NULL,
+                        `preferredName` TEXT NOT NULL,
+                        `dateOfBirthIso` TEXT NOT NULL,
+                        `genderIdentity` TEXT NOT NULL,
+                        `physiologicalSexForEquations` TEXT NOT NULL,
+                        `unitSystem` TEXT NOT NULL,
+                        `primaryGoal` TEXT NOT NULL,
+                        `secondaryGoalsCsv` TEXT NOT NULL,
+                        `experienceLevel` TEXT NOT NULL,
+                        `availableTrainingDays` INTEGER NOT NULL,
+                        `sessionDurationMin` INTEGER NOT NULL,
+                        `trainingLocation` TEXT NOT NULL,
+                        `availableEquipmentCsv` TEXT NOT NULL,
+                        `preferredExercisesCsv` TEXT NOT NULL,
+                        `musclePrioritiesCsv` TEXT NOT NULL,
+                        `injuriesRestrictionsCsv` TEXT NOT NULL,
+                        `occupationActivityLevel` TEXT NOT NULL,
+                        `mealPrepMinutes` INTEGER NOT NULL,
+                        `allergiesCsv` TEXT NOT NULL,
+                        `householdFoodsCsv` TEXT NOT NULL,
+                        `mealFrequency` INTEGER NOT NULL,
+                        `regionalCuisine` TEXT NOT NULL,
+                        `monthlyFoodBudgetInr` REAL NOT NULL,
+                        `monthlySupplementBudgetInr` REAL NOT NULL,
+                        `transformationPath` TEXT NOT NULL,
+                        `characterAppearanceStyle` TEXT NOT NULL,
+                        `usesManualMacroOverrides` INTEGER NOT NULL,
+                        `safetyFlagsCsv` TEXT NOT NULL,
+                        `profileCompleted` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `nutrition_target_history` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `effectiveDateIso` TEXT NOT NULL,
+                        `calories` INTEGER NOT NULL,
+                        `proteinMinG` INTEGER NOT NULL,
+                        `proteinTargetG` INTEGER NOT NULL,
+                        `proteinHighG` INTEGER NOT NULL,
+                        `carbsG` INTEGER NOT NULL,
+                        `fatG` INTEGER NOT NULL,
+                        `fibreG` INTEGER NOT NULL,
+                        `waterMl` INTEGER NOT NULL,
+                        `source` TEXT NOT NULL,
+                        `methodologySummary` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_nutrition_target_history_effectiveDateIso` ON `nutrition_target_history` (`effectiveDateIso`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `menstrual_cycles` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `startDateIso` TEXT NOT NULL,
+                        `endDateIso` TEXT,
+                        `cycleLengthDays` INTEGER,
+                        `bleedingIntensity` TEXT NOT NULL,
+                        `isIrregularFlag` INTEGER NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_menstrual_cycles_startDateIso` ON `menstrual_cycles` (`startDateIso`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `wellness_symptom_logs` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `localDate` TEXT NOT NULL,
+                        `cramps` INTEGER NOT NULL,
+                        `headache` INTEGER NOT NULL,
+                        `fatigue` INTEGER NOT NULL,
+                        `bloating` INTEGER NOT NULL,
+                        `moodScore` INTEGER NOT NULL,
+                        `cravings` INTEGER NOT NULL,
+                        `appetite` TEXT NOT NULL,
+                        `sleepQuality` INTEGER NOT NULL,
+                        `energyLevel` INTEGER NOT NULL,
+                        `stressLevel` INTEGER NOT NULL,
+                        `bleedingIntensity` TEXT NOT NULL,
+                        `customSymptomsCsv` TEXT NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_wellness_symptom_logs_localDate` ON `wellness_symptom_logs` (`localDate`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `womens_wellness_preferences` (
+                        `id` INTEGER NOT NULL,
+                        `moduleEnabled` INTEGER NOT NULL,
+                        `irregularCycleMode` INTEGER NOT NULL,
+                        `privateCycleRemindersEnabled` INTEGER NOT NULL,
+                        `showOnWidgets` INTEGER NOT NULL,
+                        `shareWithAiConsent` INTEGER NOT NULL,
+                        `trackPcos` INTEGER NOT NULL,
+                        `trackEndometriosis` INTEGER NOT NULL,
+                        `trackPerimenopause` INTEGER NOT NULL,
+                        `trackMenopause` INTEGER NOT NULL,
+                        `pregnancySafetyMode` INTEGER NOT NULL,
+                        `postpartumRecoveryMode` INTEGER NOT NULL,
+                        `breastfeedingNutritionMode` INTEGER NOT NULL,
+                        `adaptiveTrainingSuggestionsEnabled` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: BeastDatabase? = null
 
@@ -374,7 +511,7 @@ abstract class BeastDatabase : RoomDatabase() {
                     BeastDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { INSTANCE = it }
             }

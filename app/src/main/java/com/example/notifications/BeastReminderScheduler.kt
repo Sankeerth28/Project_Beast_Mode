@@ -95,6 +95,40 @@ object BeastReminderScheduler {
         wm.enqueueUniqueWork(uniqueWorkName(config.key), ExistingWorkPolicy.REPLACE, req)
     }
 
+    const val KEY_PRIVATE_WELLNESS_CHECKIN = "private_wellness_checkin"
+
+    fun syncPrivateWellnessReminder(
+        context: Context,
+        enabled: Boolean,
+        minDelayMs: Long = 10_000L
+    ) {
+        runCatching {
+            val wm = WorkManager.getInstance(context)
+            val workName = uniqueWorkName(KEY_PRIVATE_WELLNESS_CHECKIN)
+            if (!enabled) {
+                wm.cancelUniqueWork(workName)
+                return
+            }
+            BeastNotificationHelper.ensureChannel(context)
+            val delayMs = computeNextDelayMillis(
+                hourOfDay = 20,
+                minute = 0,
+                frequency = "DAILY",
+                dayOfWeekOrMonth = 1,
+                minDelayMs = minDelayMs
+            )
+            val input = Data.Builder()
+                .putString(BeastReminderWorker.KEY_REMINDER_ID, KEY_PRIVATE_WELLNESS_CHECKIN)
+                .build()
+            val req = OneTimeWorkRequestBuilder<BeastReminderWorker>()
+                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+                .setInputData(input)
+                .addTag("beast_reminders")
+                .build()
+            wm.enqueueUniqueWork(workName, ExistingWorkPolicy.REPLACE, req)
+        }
+    }
+
     fun syncAllReminders(
         context: Context,
         masterEnabled: Boolean,

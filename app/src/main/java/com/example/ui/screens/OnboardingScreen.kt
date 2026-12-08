@@ -14,21 +14,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.core.AscensionEngine
 import com.example.core.DateUtils
+import com.example.core.PersonalizationEngine
+import com.example.core.PersonalizedWorkoutGenerator
 import com.example.data.db.AppSettingsEntity
 import com.example.data.db.FitnessGoalsEntity
 import com.example.data.db.InBodyReportEntity
+import com.example.data.db.UserPersonalizationProfileEntity
 import com.example.data.db.UserProfileEntity
 import com.example.ui.components.BeastBadge
 import com.example.ui.components.BeastCard
 import com.example.ui.theme.LocalBeastColors
 
 /**
- * Private editable onboarding (Sections 3, 4, 34, 37).
- * Personal health data is collected privately here and stored locally in Room — never embedded in public bundles.
+ * Universal Personalization Onboarding (Phase 5.5).
+ *
+ * - Zero hardcoded personal owner metrics (no 190 cm / 97 kg / 2500 kcal / 110–150 g presets).
+ * - Strictly separates gender identity from optional physiological BMR equation input.
+ * - Enforces adult-only & clinical safety guardrails before prescribing calorie deficits.
+ * - Goddess Health & Performance Centre is strictly opt-in (OFF by default).
+ * - Every step is skippable via Quick Start and editable anytime in Personalization Centre.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OnboardingScreen(
     onComplete: (
@@ -38,103 +50,249 @@ fun OnboardingScreen(
         Double?,
         Double?,
         InBodyReportEntity?
-    ) -> Unit
+    ) -> Unit,
+    onCompleteUniversal: ((
+        UserProfileEntity,
+        UserPersonalizationProfileEntity,
+        FitnessGoalsEntity,
+        AppSettingsEntity,
+        Double?,
+        Double?,
+        InBodyReportEntity?,
+        Boolean
+    ) -> Unit)? = null
 ) {
     val beast = LocalBeastColors.current
     var step by remember { mutableIntStateOf(0) }
     val totalSteps = 5
 
-    // Step 1/2: Profile
+    // Step 0: Identity, Path & Inclusive Character Style
     var name by remember { mutableStateOf("") }
     var ageText by remember { mutableStateOf("") }
-    var heightText by remember { mutableStateOf("190") }
-    var city by remember { mutableStateOf("") }
-    var dietaryPref by remember { mutableStateOf("Eggetarian") }
-    var livesWithFamily by remember { mutableStateOf(true) }
-    var officeDepart by remember { mutableStateOf("08:00") }
-    var officeReturn by remember { mutableStateOf("20:30") }
+    var genderIdentity by remember { mutableStateOf("PREFER_NOT_TO_SAY") }
+    var physiologicalSex by remember { mutableStateOf(PersonalizationEngine.SEX_EQ_UNSPECIFIED) }
+    var transformationPath by remember { mutableStateOf(PersonalizationEngine.PATH_FOUNDATION) }
+    var appearanceStyle by remember { mutableStateOf(AscensionEngine.CharacterAppearanceStyle.NEUTRAL_WARRIOR.name) }
+    var enableGoddessHealthOptIn by remember { mutableStateOf(false) }
+
+    // Step 1: Body Metrics & Safety Guardrails (intentionally blank by default!)
+    var heightText by remember { mutableStateOf("") }
+    var freshWeightText by remember { mutableStateOf("") }
+    var targetWeightText by remember { mutableStateOf("") }
+    var waistText by remember { mutableStateOf("") }
+    var selectedSafetyFlags by remember { mutableStateOf<Set<String>>(emptySet()) }
     var medicalNotes by remember { mutableStateOf("") }
 
-    // Step 3: Fresh weight, targets & optional budget
-    var freshWeightText by remember { mutableStateOf("") }
-    var waistText by remember { mutableStateOf("") }
-    var targetWeightText by remember { mutableStateOf("97") }
-    var caloriesText by remember { mutableStateOf("2500") }
-    var proteinMinText by remember { mutableStateOf("110") }
-    var proteinTargetText by remember { mutableStateOf("150") }
-    var stepsTargetText by remember { mutableStateOf("7500") }
-    var sleepTargetText by remember { mutableStateOf("7.5") }
-    var availableInrText by remember { mutableStateOf("") }
-    var essentialInrText by remember { mutableStateOf("") }
-    var fitnessBudgetText by remember { mutableStateOf("") }
-    var budgetUndecided by remember { mutableStateOf(true) }
+    // Step 2: Goals, Experience & Training Blueprint
+    var primaryGoal by remember { mutableStateOf(PersonalizationEngine.GOAL_GENERAL) }
+    var experienceLevel by remember { mutableStateOf("BEGINNER") }
+    var availableTrainingDays by remember { mutableIntStateOf(4) }
+    var trainingLocation by remember { mutableStateOf("GYM") }
+    var selectedEquipment by remember { mutableStateOf(setOf("GYM_FULL")) }
+    var musclePriority by remember { mutableStateOf("BALANCED") }
+    var occupationActivity by remember { mutableStateOf("MODERATE") }
+    var selectedInjuries by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var firstTwoWeeksRampUp by remember { mutableStateOf(true) }
 
-    // Step 4: Optional Historical InBody Baseline Confirmation
+    // Step 3: Nutrition, Allergies, Budget & Dynamic Targets Preview
+    var dietaryPref by remember { mutableStateOf("Vegetarian") }
+    var livesWithFamily by remember { mutableStateOf(true) }
+    var selectedAllergies by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var regionalCuisine by remember { mutableStateOf("Indian") }
+    var monthlyFoodBudgetText by remember { mutableStateOf("") }
+    var manualOverrideEnabled by remember { mutableStateOf(false) }
+    var caloriesOverrideText by remember { mutableStateOf("") }
+    var proteinMinOverrideText by remember { mutableStateOf("") }
+    var proteinTargetOverrideText by remember { mutableStateOf("") }
+
+    // Optional InBody Scan (collapsible)
     var includeInBody by remember { mutableStateOf(false) }
     var inBodyConfirmed by remember { mutableStateOf(false) }
     var inBodyDate by remember { mutableStateOf(DateUtils.todayIso()) }
     var inBodyWeight by remember { mutableStateOf("") }
     var inBodyBf by remember { mutableStateOf("") }
     var inBodySmm by remember { mutableStateOf("") }
-    var inBodyFatMass by remember { mutableStateOf("") }
-    var inBodyFfm by remember { mutableStateOf("") }
-    var inBodyVisceral by remember { mutableStateOf("") }
-    var inBodyBmr by remember { mutableStateOf("") }
-    var inBodyWhr by remember { mutableStateOf("") }
 
-    // Step 5: Program, Ramp-Up & AI Privacy (AI OFF by default!)
-    var activeProgramId by remember { mutableStateOf("greek_god_5day") }
-    var firstTwoWeeksRampUp by remember { mutableStateOf(true) }
-    var includeOptionalCardioDay by remember { mutableStateOf(true) }
+    // Step 4: Privacy & Optional Gemini AI (OFF by default!)
     var enableAiCoach by remember { mutableStateOf(false) }
     var shareLogsWithAi by remember { mutableStateOf(false) }
 
-    Column(
+    // Live deterministic target calculation (never uses owner presets)
+    val liveCalc = remember(
+        ageText, heightText, freshWeightText, targetWeightText,
+        physiologicalSex, genderIdentity, occupationActivity,
+        availableTrainingDays, experienceLevel, primaryGoal, selectedSafetyFlags
+    ) {
+        PersonalizationEngine.calculateTargets(
+            PersonalizationEngine.PersonalizationInput(
+                ageYears = ageText.toIntOrNull(),
+                heightCm = heightText.toDoubleOrNull(),
+                currentWeightKg = freshWeightText.toDoubleOrNull(),
+                targetWeightKg = targetWeightText.toDoubleOrNull(),
+                physiologicalSexForEquations = physiologicalSex,
+                genderIdentity = genderIdentity,
+                occupationActivityLevel = occupationActivity,
+                trainingDaysPerWeek = availableTrainingDays,
+                experienceLevel = experienceLevel,
+                primaryGoal = primaryGoal,
+                safetyFlags = selectedSafetyFlags
+            )
+        )
+    }
+
+    fun finishSetup(quickStart: Boolean) {
+        val today = DateUtils.todayIso()
+        val finalCalories = if (!quickStart && manualOverrideEnabled) {
+            caloriesOverrideText.toIntOrNull() ?: liveCalc.recommendedCalories
+        } else {
+            liveCalc.recommendedCalories
+        }
+        val finalProtMin = if (!quickStart && manualOverrideEnabled) {
+            proteinMinOverrideText.toIntOrNull() ?: liveCalc.proteinMinG
+        } else {
+            liveCalc.proteinMinG
+        }
+        val finalProtTarget = if (!quickStart && manualOverrideEnabled) {
+            proteinTargetOverrideText.toIntOrNull() ?: liveCalc.proteinTargetG
+        } else {
+            liveCalc.proteinTargetG
+        }
+
+        val parsedCurrentWeight = freshWeightText.toDoubleOrNull()
+        val parsedTargetWeight = targetWeightText.toDoubleOrNull() ?: parsedCurrentWeight ?: 0.0
+
+        val profileEntity = UserProfileEntity(
+            name = name.trim(),
+            age = ageText.toIntOrNull(),
+            heightCm = heightText.toDoubleOrNull(),
+            dietaryPreference = dietaryPref,
+            livesWithFamily = livesWithFamily,
+            medicalConditions = medicalNotes.trim(),
+            monthlyFitnessBudgetInr = monthlyFoodBudgetText.toDoubleOrNull() ?: 0.0,
+            onboardingCompleted = true,
+            transformationStartDate = today
+        )
+
+        val personalizationEntity = UserPersonalizationProfileEntity(
+            id = 1,
+            preferredName = name.trim(),
+            genderIdentity = genderIdentity,
+            physiologicalSexForEquations = physiologicalSex,
+            primaryGoal = primaryGoal,
+            experienceLevel = experienceLevel,
+            availableTrainingDays = availableTrainingDays,
+            trainingLocation = trainingLocation,
+            availableEquipmentCsv = selectedEquipment.joinToString(","),
+            musclePrioritiesCsv = musclePriority,
+            injuriesRestrictionsCsv = selectedInjuries.joinToString(","),
+            occupationActivityLevel = occupationActivity,
+            allergiesCsv = selectedAllergies.joinToString(","),
+            regionalCuisine = regionalCuisine.trim().ifBlank { "Indian" },
+            monthlyFoodBudgetInr = monthlyFoodBudgetText.toDoubleOrNull() ?: 0.0,
+            transformationPath = transformationPath,
+            characterAppearanceStyle = appearanceStyle,
+            usesManualMacroOverrides = !quickStart && manualOverrideEnabled,
+            safetyFlagsCsv = selectedSafetyFlags.joinToString(","),
+            profileCompleted = !quickStart,
+            updatedAt = System.currentTimeMillis()
+        )
+
+        val programId = PersonalizedWorkoutGenerator.PERSONALIZED_PROGRAM_ID
+        val goalsEntity = FitnessGoalsEntity(
+            baselineWeightKg = parsedCurrentWeight,
+            targetWeightKg = parsedTargetWeight,
+            dailyCalories = finalCalories,
+            proteinMinG = finalProtMin,
+            proteinTargetG = finalProtTarget,
+            proteinHighG = liveCalc.proteinHighG.coerceAtLeast(finalProtTarget),
+            carbsG = liveCalc.carbsG,
+            fatG = liveCalc.fatG,
+            fibreG = liveCalc.fibreG,
+            waterTargetMl = liveCalc.waterTargetMl,
+            stepsTarget = liveCalc.stepsTarget,
+            sleepHoursTarget = liveCalc.sleepHoursTarget,
+            weeklyLiftingDaysTarget = availableTrainingDays,
+            activeProgramId = programId,
+            firstTwoWeeksRampUp = firstTwoWeeksRampUp,
+            milestoneWeightsCsv = liveCalc.suggestedMilestonesCsv
+        )
+
+        val settingsEntity = AppSettingsEntity(
+            darkTheme = true,
+            aiCoachEnabled = !quickStart && enableAiCoach,
+            aiConsentGranted = !quickStart && enableAiCoach,
+            aiShareSummaryLogs = !quickStart && enableAiCoach && shareLogsWithAi
+        )
+
+        val inBodyObj = if (!quickStart && includeInBody && inBodyConfirmed && inBodyWeight.toDoubleOrNull() != null) {
+            InBodyReportEntity(
+                testDate = inBodyDate.ifBlank { today },
+                weightKg = inBodyWeight.toDouble(),
+                heightCm = heightText.toDoubleOrNull(),
+                bodyFatPct = inBodyBf.toDoubleOrNull(),
+                skeletalMuscleKg = inBodySmm.toDoubleOrNull(),
+                isConfirmed = true
+            )
+        } else null
+
+        if (onCompleteUniversal != null) {
+            onCompleteUniversal.invoke(
+                profileEntity,
+                personalizationEntity,
+                goalsEntity,
+                settingsEntity,
+                parsedCurrentWeight,
+                waistText.toDoubleOrNull(),
+                inBodyObj,
+                !quickStart && enableGoddessHealthOptIn
+            )
+        } else {
+            onComplete(
+                profileEntity,
+                goalsEntity,
+                settingsEntity,
+                parsedCurrentWeight,
+                waistText.toDoubleOrNull(),
+                inBodyObj
+            )
+        }
+    }
+
+    val headingColor = MaterialTheme.colorScheme.onBackground
+    Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface)
-                )
-            )
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .testTag("onboarding_screen"),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = headingColor
     ) {
-        // Progress Header
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surface)
+                    )
+                ),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 640.dp)
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+        // Header with Step Indicator & Skippable Quick Start
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BeastBadge("STEP ${step + 1} OF $totalSteps", beast.lime)
+            BeastBadge("STEP ${step + 1} OF $totalSteps", beast.spartanGold)
             TextButton(
-                onClick = {
-                    onComplete(
-                        UserProfileEntity(
-                            name = name.trim(),
-                            age = ageText.toIntOrNull(),
-                            heightCm = heightText.toDoubleOrNull(),
-                            city = city.trim(),
-                            dietaryPreference = dietaryPref,
-                            livesWithFamily = livesWithFamily,
-                            transformationStartDate = DateUtils.todayIso(),
-                            onboardingCompleted = true
-                        ),
-                        FitnessGoalsEntity(
-                            targetWeightKg = targetWeightText.toDoubleOrNull() ?: 97.0,
-                            dailyCalories = caloriesText.toIntOrNull() ?: 2500,
-                            proteinMinG = proteinMinText.toIntOrNull() ?: 110,
-                            proteinTargetG = proteinTargetText.toIntOrNull() ?: 150,
-                            activeProgramId = activeProgramId,
-                            firstTwoWeeksRampUp = firstTwoWeeksRampUp
-                        ),
-                        AppSettingsEntity(aiCoachEnabled = false, aiConsentGranted = false),
-                        freshWeightText.toDoubleOrNull(),
-                        waistText.toDoubleOrNull(),
-                        null
-                    )
-                },
+                onClick = { finishSetup(quickStart = true) },
                 modifier = Modifier.testTag("onboarding_skip_button")
             ) {
                 Text("Quick Start", color = beast.textMuted)
@@ -144,286 +302,284 @@ fun OnboardingScreen(
         LinearProgressIndicator(
             progress = { (step + 1).toFloat() / totalSteps },
             modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-            color = beast.lime,
+            color = beast.spartanGold,
             trackColor = beast.border
         )
         Spacer(Modifier.height(16.dp))
 
+        val scrollState = rememberScrollState()
+        LaunchedEffect(step) {
+            scrollState.scrollTo(0)
+        }
+
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             when (step) {
                 0 -> {
-                    Spacer(Modifier.height(8.dp))
-                    BeastBadge("THE GREEK GOD PROJECT", beast.gold)
+                    BeastBadge("ASCENSION 3.0 • UNIVERSAL EDITION", beast.spartanGold)
                     Text(
                         "PROJECT BEAST MODE",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        style = MaterialTheme.typography.displaySmall,
+                        color = headingColor,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("onboarding_step_heading")
                     )
                     Text(
-                        "TRAIN. FUEL. RECOVER. EVOLVE.",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = beast.lime,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Build Your Legacy. A private, offline-first personal fitness operating system built for a sustainable 12–24-month natural transformation alongside corporate work and Indian household nutrition.",
-                        style = MaterialTheme.typography.bodyLarge,
+                        "A private, offline-first personal fitness operating system tailored to your body, goals, equipment, diet, and schedule.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = beast.textMuted
                     )
-                    BeastCard(accentBorder = beast.lime.copy(alpha = 0.4f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Icon(Icons.Default.Lock, contentDescription = "Private", tint = beast.lime)
-                            Text("Private & Offline-First by Design", style = MaterialTheme.typography.titleMedium)
+
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Preferred Name / Alias (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("onboarding_name_input")
+                    )
+
+                    OutlinedTextField(
+                        value = ageText,
+                        onValueChange = { ageText = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("Age in years (optional — used for adult guardrails & BMR)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Text("Transformation Path", style = MaterialTheme.typography.labelLarge, color = beast.spartanGold)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        PersonalizationEngine.allTransformationPaths.forEach { (id, label) ->
+                            FilterChip(
+                                selected = transformationPath == id,
+                                onClick = {
+                                    transformationPath = id
+                                    when (id) {
+                                        PersonalizationEngine.PATH_GREEK_GOD -> {
+                                            appearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION.name
+                                        }
+                                        PersonalizationEngine.PATH_GODDESS -> {
+                                            appearanceStyle = AscensionEngine.CharacterAppearanceStyle.GODDESS_ASCENSION.name
+                                        }
+                                        else -> Unit
+                                    }
+                                },
+                                label = { Text(label) }
+                            )
                         }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "• All health metrics, logs, and progress photos stay stored privately on your device.\n" +
-                                "• Zero forced login, zero ads, zero trackers, zero automatic paid services.\n" +
-                                "• Gemini AI Coach is strictly optional and OFF by default.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = beast.textMuted
-                        )
                     }
-                    BeastCard {
-                        Text("Built For Real Life", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "• 5-Day Greek God Hybrid + Beast/Busy/Survival workout modes\n" +
-                                "• Household-first Indian protein & budget planner (INR)\n" +
-                                "• Honest 7-day rolling trends, InBody history & Sunday reviews",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = beast.textMuted
-                        )
+
+                    Text("Character Evolution Style (Equal XP & Ranks)", style = MaterialTheme.typography.labelLarge, color = beast.spartanGold)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AscensionEngine.CharacterAppearanceStyle.entries.forEach { style ->
+                            FilterChip(
+                                selected = appearanceStyle == style.name,
+                                onClick = { appearanceStyle = style.name },
+                                label = { Text(style.label) }
+                            )
+                        }
+                    }
+
+                    Text(
+                        "Gender Identity (Optional — never forces a path or BMR formula)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = headingColor
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "PREFER_NOT_TO_SAY" to "Prefer not to say",
+                            "FEMALE" to "Female",
+                            "MALE" to "Male",
+                            "NON_BINARY" to "Non-Binary"
+                        ).forEach { (key, label) ->
+                            FilterChip(
+                                selected = genderIdentity == key,
+                                onClick = { genderIdentity = key },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Text(
+                        "Physiological Equation Reference (Optional for Mifflin-St Jeor BMR)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = headingColor
+                    )
+                    Text(
+                        "Separate from gender identity. Choose Unspecified to use the safe midpoint estimate.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = beast.textMuted
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            PersonalizationEngine.SEX_EQ_UNSPECIFIED to "Unspecified (Midpoint)",
+                            PersonalizationEngine.SEX_EQ_FEMALE to "Female Reference",
+                            PersonalizationEngine.SEX_EQ_MALE to "Male Reference"
+                        ).forEach { (key, label) ->
+                            FilterChip(
+                                selected = physiologicalSex == key,
+                                onClick = { physiologicalSex = key },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    BeastCard(accentBorder = beast.spartanGold.copy(alpha = 0.35f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "Goddess Health & Performance Centre (Opt-In)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = beast.textPrimary
+                                )
+                                Text(
+                                    "OFF by default. Enables private cycle & symptom logging, symptom-driven workout adaptation, and women's nutrition guidance. Strictly excluded from widgets & Gemini AI.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = beast.textMuted
+                                )
+                            }
+                            Switch(
+                                checked = enableGoddessHealthOptIn,
+                                onCheckedChange = { enableGoddessHealthOptIn = it },
+                                modifier = Modifier.testTag("onboarding_goddess_optin_switch")
+                            )
+                        }
                     }
                 }
 
                 1 -> {
-                    Text("Private Profile", style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        "All fields are editable anytime in Settings. Skip optional medical details if you prefer.",
+                        "Body Baseline & Safety Guardrails",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = headingColor,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("onboarding_step_heading")
+                    )
+                    Text(
+                        "Leave any field blank if you prefer to fill it later in Personalization Centre. Nothing is prefilled with another person's measurements.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text("Your Name / Alias") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("onboarding_name_input")
-                    )
+
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = ageText,
-                            onValueChange = { ageText = it },
-                            label = { Text("Age (optional)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
                         OutlinedTextField(
                             value = heightText,
                             onValueChange = { heightText = it },
                             label = { Text("Height (cm)") },
+                            placeholder = { Text("e.g. 168") },
                             singleLine = true,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).testTag("onboarding_height_input")
                         )
-                    }
-                    OutlinedTextField(
-                        value = city,
-                        onValueChange = { city = it },
-                        label = { Text("City (optional, Asia/Kolkata IST)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text("Dietary Preference", style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Eggetarian", "Vegetarian", "Non-Veg").forEach { pref ->
-                            FilterChip(
-                                selected = dietaryPref == pref,
-                                onClick = { dietaryPref = pref },
-                                label = { Text(pref) }
-                            )
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Family cooks & buys base groceries", style = MaterialTheme.typography.titleSmall)
-                            Text("Prioritizes household rice, dal, curd, soya, eggs, milk & chana.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                        }
-                        Switch(checked = livesWithFamily, onCheckedChange = { livesWithFamily = it })
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = officeDepart,
-                            onValueChange = { officeDepart = it },
-                            label = { Text("Office Leave") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = officeReturn,
-                            onValueChange = { officeReturn = it },
-                            label = { Text("Office Return") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    OutlinedTextField(
-                        value = medicalNotes,
-                        onValueChange = { medicalNotes = it },
-                        label = { Text("Optional Injuries / Medical Notes") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                2 -> {
-                    Text("Fresh Baseline & Editable Targets", style = MaterialTheme.typography.headlineMedium)
-                    Text(
-                        "Enter today's fresh weight (not an old scan). Target defaults are evidence-based starting estimates you can edit anytime.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = beast.textMuted
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedTextField(
                             value = freshWeightText,
                             onValueChange = { freshWeightText = it },
                             label = { Text("Current Weight (kg)") },
+                            placeholder = { Text("e.g. 68") },
                             singleLine = true,
                             modifier = Modifier.weight(1f).testTag("onboarding_weight_input")
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = targetWeightText,
+                            onValueChange = { targetWeightText = it },
+                            label = { Text("Goal Weight (kg, opt)") },
+                            placeholder = { Text("Optional") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("onboarding_target_weight_input")
                         )
                         OutlinedTextField(
                             value = waistText,
                             onValueChange = { waistText = it },
                             label = { Text("Waist (cm, opt)") },
+                            placeholder = { Text("Optional") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = targetWeightText,
-                            onValueChange = { targetWeightText = it },
-                            label = { Text("Long-Term Goal (kg)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = caloriesText,
-                            onValueChange = { caloriesText = it },
-                            label = { Text("Start kcal/day") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = proteinMinText,
-                            onValueChange = { proteinMinText = it },
-                            label = { Text("Protein Floor (g)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = proteinTargetText,
-                            onValueChange = { proteinTargetText = it },
-                            label = { Text("Protein Target (g)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = stepsTargetText,
-                            onValueChange = { stepsTargetText = it },
-                            label = { Text("Daily Steps") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = sleepTargetText,
-                            onValueChange = { sleepTargetText = it },
-                            label = { Text("Sleep Target (h)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    HorizontalDivider(color = beast.border)
-                    Text("Optional Monthly Finance Guardrails (₹ INR)", style = MaterialTheme.typography.titleSmall, color = beast.gold)
-                    Text("Essentials are ALWAYS protected before fitness purchases. Household food comes first.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Undecided / Household-Only (₹0 cap)", style = MaterialTheme.typography.titleSmall)
-                            Text("Keep extra fitness budget at ₹0 until you decide later in Finance.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                        }
-                        Switch(
-                            checked = budgetUndecided,
-                            onCheckedChange = {
-                                budgetUndecided = it
-                                if (it) fitnessBudgetText = ""
-                            }
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = availableInrText,
-                            onValueChange = { availableInrText = it },
-                            label = { Text("Available ₹/mo (opt)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = essentialInrText,
-                            onValueChange = { essentialInrText = it },
-                            label = { Text("Essentials ₹/mo (opt)") },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    if (!budgetUndecided) {
-                        OutlinedTextField(
-                            value = fitnessBudgetText,
-                            onValueChange = { fitnessBudgetText = it },
-                            label = { Text("Monthly Extra Fitness Cap (₹ INR)") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
 
-                3 -> {
-                    Text("Optional InBody Report Entry", style = MaterialTheme.typography.headlineMedium)
+                    Text("Optional Safety & Clinical Context Flags", style = MaterialTheme.typography.labelLarge, color = beast.spartanGold)
                     Text(
-                        "If you have a confirmed InBody scan printout, enter verified values privately here. You can also skip and add/edit InBody reports later.",
+                        "Selecting any flag automatically disables aggressive calorie deficits and adapts workout safety.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )
-                    BeastCard(accentBorder = beast.recovery.copy(alpha = 0.4f)) {
-                        Text("Bioelectrical Impedance Note", style = MaterialTheme.typography.titleSmall, color = beast.recovery)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "BIA readings vary with hydration, recent meals, sodium, and exercise. Historical scans are reference baselines—not today's measurement, and never judge physique by BMI alone.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = beast.textMuted
-                        )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            PersonalizationEngine.FLAG_PREGNANCY to "Pregnancy",
+                            PersonalizationEngine.FLAG_BREASTFEEDING to "Breastfeeding",
+                            PersonalizationEngine.FLAG_POSTPARTUM to "Postpartum",
+                            PersonalizationEngine.FLAG_ED_SUPPORT to "ED Recovery Support",
+                            PersonalizationEngine.FLAG_MEDICAL_SUPERVISION to "Medical Supervision"
+                        ).forEach { (flag, label) ->
+                            val selected = flag in selectedSafetyFlags
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    selectedSafetyFlags = if (selected) selectedSafetyFlags - flag else selectedSafetyFlags + flag
+                                },
+                                label = { Text(label) }
+                            )
+                        }
                     }
+
+                    if (liveCalc.safety.banners.isNotEmpty()) {
+                        BeastCard(
+                            accentBorder = beast.warning,
+                            modifier = Modifier.testTag("onboarding_safety_banner")
+                        ) {
+                            Text("SAFETY GUARDRAIL ACTIVE", style = MaterialTheme.typography.labelSmall, color = beast.warning)
+                            Spacer(Modifier.height(4.dp))
+                            liveCalc.safety.banners.forEach { banner ->
+                                Text("• $banner", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = medicalNotes,
+                        onValueChange = { medicalNotes = it },
+                        label = { Text("Optional Medical / Joint Notes") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Add a confirmed historical InBody scan now", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Add a confirmed InBody baseline scan (optional)",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = headingColor,
+                            modifier = Modifier.weight(1f)
+                        )
                         Switch(checked = includeInBody, onCheckedChange = { includeInBody = it })
                     }
                     if (includeInBody) {
@@ -434,11 +590,11 @@ fun OnboardingScreen(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = inBodyWeight,
                                 onValueChange = { inBodyWeight = it },
-                                label = { Text("Weight (kg)") },
+                                label = { Text("Scan Weight (kg)") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
@@ -449,66 +605,22 @@ fun OnboardingScreen(
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedTextField(
                                 value = inBodySmm,
                                 onValueChange = { inBodySmm = it },
-                                label = { Text("Skeletal Muscle (kg)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = inBodyFatMass,
-                                onValueChange = { inBodyFatMass = it },
-                                label = { Text("Fat Mass (kg)") },
+                                label = { Text("Muscle (kg)") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(
-                                value = inBodyFfm,
-                                onValueChange = { inBodyFfm = it },
-                                label = { Text("Fat-Free Mass (kg)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = inBodyVisceral,
-                                onValueChange = { inBodyVisceral = it },
-                                label = { Text("Visceral Fat Level") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(
-                                value = inBodyBmr,
-                                onValueChange = { inBodyBmr = it },
-                                label = { Text("BMR (kcal)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = inBodyWhr,
-                                onValueChange = { inBodyWhr = it },
-                                label = { Text("Waist-Hip Ratio") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = inBodyConfirmed,
                                 onCheckedChange = { inBodyConfirmed = it },
                                 modifier = Modifier.testTag("onboarding_inbody_confirm_cb")
                             )
                             Text(
-                                "I confirm these values match my original InBody printout and understand historical scans are baselines, not today's weight.",
+                                "I confirm these values match my original InBody printout.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = beast.textMuted
                             )
@@ -516,59 +628,325 @@ fun OnboardingScreen(
                     }
                 }
 
-                4 -> {
-                    Text("Training Blueprint & AI Privacy", style = MaterialTheme.typography.headlineMedium)
-                    BeastCard {
-                        Text("Select Starting Program", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(8.dp))
-                        listOf(
-                            "greek_god_5day" to "Greek God 5-Day Hybrid (Recommended)",
-                            "full_body_3day" to "3-Day Full Body Fallback",
-                            "upper_lower_4day" to "4-Day Upper / Lower",
-                            "ppl_6day" to "6-Day Push / Pull / Legs"
-                        ).forEach { (id, label) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(selected = activeProgramId == id, onClick = { activeProgramId = id })
-                                Text(label, style = MaterialTheme.typography.bodyMedium)
-                            }
+                2 -> {
+                    Text(
+                        "Goals & Training Blueprint",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = headingColor,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("onboarding_step_heading")
+                    )
+
+                    Text("Primary Goal", style = MaterialTheme.typography.labelLarge, color = beast.spartanGold)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        PersonalizationEngine.allPrimaryGoals.forEach { (id, label) ->
+                            FilterChip(
+                                selected = primaryGoal == id,
+                                onClick = { primaryGoal = id },
+                                label = { Text(label) }
+                            )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("First 2 Weeks: Max 2 Working Sets", style = MaterialTheme.typography.titleSmall)
-                                Text("Prevents early burnout & extreme soreness while building habit.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                            }
-                            Switch(checked = firstTwoWeeksRampUp, onCheckedChange = { firstTwoWeeksRampUp = it })
+                    }
+
+                    Text("Experience Level", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("BEGINNER" to "Beginner", "INTERMEDIATE" to "Intermediate", "ADVANCED" to "Advanced").forEach { (id, label) ->
+                            FilterChip(
+                                selected = experienceLevel == id,
+                                onClick = { experienceLevel = id },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Text("Training Days / Week: $availableTrainingDays", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (2..6).forEach { days ->
+                            FilterChip(
+                                selected = availableTrainingDays == days,
+                                onClick = { availableTrainingDays = days },
+                                label = { Text("${days}d") }
+                            )
+                        }
+                    }
+
+                    Text("Training Location & Equipment", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("GYM" to "Gym", "HOME" to "Home", "HYBRID" to "Hybrid").forEach { (id, label) ->
+                            FilterChip(
+                                selected = trainingLocation == id,
+                                onClick = {
+                                    trainingLocation = id
+                                    selectedEquipment = when (id) {
+                                        "HOME" -> setOf("BODYWEIGHT", "DUMBBELLS")
+                                        "HYBRID" -> setOf("GYM_FULL", "DUMBBELLS")
+                                        else -> setOf("GYM_FULL")
+                                    }
+                                },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "GYM_FULL" to "Full Gym",
+                            "DUMBBELLS" to "Dumbbells",
+                            "BODYWEIGHT" to "Bodyweight",
+                            "BARBELL" to "Barbell",
+                            "BANDS" to "Resistance Bands"
+                        ).forEach { (eq, label) ->
+                            val selected = eq in selectedEquipment
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    val next = if (selected) selectedEquipment - eq else selectedEquipment + eq
+                                    selectedEquipment = next.ifEmpty { setOf("BODYWEIGHT") }
+                                },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Text("Muscle Focus Priority", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "BALANCED" to "Balanced",
+                            "LOWER_GLUTES" to "Lower Body & Glutes",
+                            "UPPER_BODY" to "Upper Body & V-Taper",
+                            "STRENGTH_COMPOUNDS" to "Strength Compounds"
+                        ).forEach { (id, label) ->
+                            FilterChip(
+                                selected = musclePriority == id,
+                                onClick = { musclePriority = id },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Text("Daily Activity Level", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        PersonalizationEngine.allActivityLevels.forEach { (id, label) ->
+                            FilterChip(
+                                selected = occupationActivity == id,
+                                onClick = { occupationActivity = id },
+                                label = { Text(label.substringBefore(" (")) }
+                            )
+                        }
+                    }
+
+                    Text("Injuries / Joint Restrictions (Optional)", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("KNEE" to "Knee", "LOWER_BACK" to "Lower Back", "SHOULDER" to "Shoulder", "WRIST" to "Wrist").forEach { (id, label) ->
+                            val selected = id in selectedInjuries
+                            FilterChip(
+                                selected = selected,
+                                onClick = { selectedInjuries = if (selected) selectedInjuries - id else selectedInjuries + id },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("First 2 Weeks: Ramp-Up Volume Cap", style = MaterialTheme.typography.titleSmall, color = headingColor)
+                            Text("Caps initial working sets at 2 to prevent severe soreness.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                        }
+                        Switch(checked = firstTwoWeeksRampUp, onCheckedChange = { firstTwoWeeksRampUp = it })
+                    }
+                }
+
+                3 -> {
+                    Text(
+                        "Nutrition, Allergies & Calculated Targets",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = headingColor,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("onboarding_step_heading")
+                    )
+
+                    Text("Dietary Preference", style = MaterialTheme.typography.labelLarge, color = beast.spartanGold)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("Vegetarian", "Eggetarian", "Non-Veg", "Vegan", "Other").forEach { pref ->
+                            FilterChip(
+                                selected = dietaryPref == pref,
+                                onClick = { dietaryPref = pref },
+                                label = { Text(pref) }
+                            )
+                        }
+                    }
+
+                    Text("Allergies / Intolerances (Strictly Excluded)", style = MaterialTheme.typography.labelLarge, color = headingColor)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("DAIRY" to "Dairy", "SOY" to "Soy", "NUTS" to "Nuts", "EGG" to "Egg", "GLUTEN" to "Gluten", "SEAFOOD" to "Seafood").forEach { (id, label) ->
+                            val selected = id in selectedAllergies
+                            FilterChip(
+                                selected = selected,
+                                onClick = { selectedAllergies = if (selected) selectedAllergies - id else selectedAllergies + id },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = regionalCuisine,
+                            onValueChange = { regionalCuisine = it },
+                            label = { Text("Cuisine Style") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = monthlyFoodBudgetText,
+                            onValueChange = { monthlyFoodBudgetText = it },
+                            label = { Text("Extra Budget ₹/mo (opt)") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Household / Family Base Meals", style = MaterialTheme.typography.titleSmall, color = headingColor)
+                            Text("Prioritizes home-cooked meals before paid supplements.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                        }
+                        Switch(checked = livesWithFamily, onCheckedChange = { livesWithFamily = it })
+                    }
+
+                    // Live Transparent Personalization Preview
+                    BeastCard(accentBorder = beast.spartanGold.copy(alpha = 0.5f)) {
+                        BeastBadge(
+                            if (liveCalc.isInformationalOnly) "INFORMATIONAL ESTIMATE" else "CALCULATED PERSONAL TARGETS",
+                            beast.spartanGold
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "${liveCalc.recommendedCalories} kcal • Protein ${liveCalc.proteinMinG}–${liveCalc.proteinTargetG}g • Carbs ${liveCalc.carbsG}g • Fat ${liveCalc.fatG}g",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = beast.textPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "BMR ~${liveCalc.bmrKcal} kcal (${liveCalc.equationLabel}) • TDEE ~${liveCalc.tdeeKcal} kcal • Water ${liveCalc.waterTargetMl} ml • Fibre ${liveCalc.fibreG}g",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = beast.textMuted
+                        )
+                        if (liveCalc.bmi != null) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "BMI ${"%.1f".format(liveCalc.bmi)} (${liveCalc.bmiCategory}) — ${liveCalc.bmiLimitationNote}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = beast.textMuted
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Customize calories / protein manually",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = headingColor,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(checked = manualOverrideEnabled, onCheckedChange = { manualOverrideEnabled = it })
+                    }
+                    if (manualOverrideEnabled) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = caloriesOverrideText,
+                                onValueChange = { caloriesOverrideText = it },
+                                label = { Text("kcal") },
+                                placeholder = { Text("${liveCalc.recommendedCalories}") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = proteinMinOverrideText,
+                                onValueChange = { proteinMinOverrideText = it },
+                                label = { Text("Prot Min") },
+                                placeholder = { Text("${liveCalc.proteinMinG}") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = proteinTargetOverrideText,
+                                onValueChange = { proteinTargetOverrideText = it },
+                                label = { Text("Prot Goal") },
+                                placeholder = { Text("${liveCalc.proteinTargetG}") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                4 -> {
+                    Text(
+                        "Privacy, AI Consent & Launch",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = headingColor,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("onboarding_step_heading")
+                    )
+
+                    BeastCard(accentBorder = beast.spartanGold.copy(alpha = 0.4f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Default.Lock, contentDescription = "Private Storage", tint = beast.spartanGold)
+                            Text("Local-First & Honest Privacy", style = MaterialTheme.typography.titleMedium, color = beast.textPrimary)
                         }
                         Spacer(Modifier.height(6.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Optional Thursday Conditioning / Mobility", style = MaterialTheme.typography.titleSmall)
-                                Text("Light incline walk, cycling, or mobility on mid-week recovery day.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                            }
-                            Switch(checked = includeOptionalCardioDay, onCheckedChange = { includeOptionalCardioDay = it })
-                        }
+                        Text(
+                            "• All records are stored locally on your device in Room SQLite with zero forced account, ads, or trackers.\n" +
+                                "• Menstrual & reproductive health data (if opted in) is strictly excluded from home-screen widgets, standard notifications, and Gemini AI prompts unless you explicitly consent separately.\n" +
+                                "• Optional Biometric Lock (in Settings) protects UI access; rely on Android device encryption & secure backup handling for files you export.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = beast.textMuted
+                        )
                     }
 
                     BeastCard(accentBorder = beast.hydration.copy(alpha = 0.4f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = beast.hydration)
-                            Text("Optional Gemini AI Coach (Off by Default)", style = MaterialTheme.typography.titleMedium)
+                            Text("Optional Gemini AI Coach (OFF by Default)", style = MaterialTheme.typography.titleMedium, color = beast.textPrimary)
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Your app works 100% offline with the deterministic Beast Coach. Enable Gemini AI only if you want online conversational coaching via Firebase AI Logic (no API key needed; photos are never sent).",
+                            "The deterministic Offline Coach works 100% offline. Enable Gemini AI only if you want optional online coaching via Firebase AI Logic (photos and menstrual logs are never sent automatically).",
                             style = MaterialTheme.typography.bodySmall,
                             color = beast.textMuted
                         )
@@ -578,7 +956,7 @@ fun OnboardingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Enable Optional Gemini AI", style = MaterialTheme.typography.titleSmall)
+                            Text("Enable Optional Gemini AI", style = MaterialTheme.typography.titleSmall, color = beast.textPrimary, modifier = Modifier.weight(1f))
                             Switch(checked = enableAiCoach, onCheckedChange = { enableAiCoach = it })
                         }
                         if (enableAiCoach) {
@@ -587,7 +965,7 @@ fun OnboardingScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Allow sharing summary metrics when I ask AI", style = MaterialTheme.typography.bodySmall)
+                                Text("Share numeric fitness summary when asking Gemini", style = MaterialTheme.typography.bodySmall, color = beast.textPrimary, modifier = Modifier.weight(1f))
                                 Switch(checked = shareLogsWithAi, onCheckedChange = { shareLogsWithAi = it })
                             }
                         }
@@ -614,68 +992,7 @@ fun OnboardingScreen(
                     if (step < totalSteps - 1) {
                         step++
                     } else {
-                        val today = DateUtils.todayIso()
-                        val inBodyObj = if (includeInBody && inBodyConfirmed && inBodyWeight.toDoubleOrNull() != null) {
-                            InBodyReportEntity(
-                                testDate = inBodyDate.ifBlank { today },
-                                weightKg = inBodyWeight.toDouble(),
-                                heightCm = heightText.toDoubleOrNull(),
-                                bodyFatPct = inBodyBf.toDoubleOrNull(),
-                                skeletalMuscleKg = inBodySmm.toDoubleOrNull(),
-                                fatMassKg = inBodyFatMass.toDoubleOrNull(),
-                                fatFreeMassKg = inBodyFfm.toDoubleOrNull(),
-                                visceralFatLevel = inBodyVisceral.toIntOrNull(),
-                                bmrKcal = inBodyBmr.toIntOrNull(),
-                                waistHipRatio = inBodyWhr.toDoubleOrNull(),
-                                isConfirmed = true
-                            )
-                        } else null
-
-                        val effectiveBudget = if (budgetUndecided) 0.0 else (fitnessBudgetText.toDoubleOrNull() ?: 0.0)
-                        onComplete(
-                            UserProfileEntity(
-                                name = name.trim(),
-                                age = ageText.toIntOrNull(),
-                                heightCm = heightText.toDoubleOrNull(),
-                                city = city.trim(),
-                                dietaryPreference = dietaryPref,
-                                livesWithFamily = livesWithFamily,
-                                officeDepartureTime = officeDepart,
-                                officeReturnTime = officeReturn,
-                                medicalConditions = medicalNotes.trim(),
-                                totalAvailableMonthlyInr = availableInrText.toDoubleOrNull() ?: 0.0,
-                                essentialExpensesMonthlyInr = essentialInrText.toDoubleOrNull() ?: 0.0,
-                                monthlyFitnessBudgetInr = effectiveBudget,
-                                onboardingCompleted = true,
-                                transformationStartDate = today
-                            ),
-                            FitnessGoalsEntity(
-                                baselineWeightKg = freshWeightText.toDoubleOrNull(),
-                                targetWeightKg = targetWeightText.toDoubleOrNull() ?: 97.0,
-                                dailyCalories = caloriesText.toIntOrNull() ?: 2500,
-                                proteinMinG = proteinMinText.toIntOrNull() ?: 110,
-                                proteinTargetG = proteinTargetText.toIntOrNull() ?: 150,
-                                stepsTarget = stepsTargetText.toIntOrNull() ?: 7500,
-                                sleepHoursTarget = sleepTargetText.toDoubleOrNull() ?: 7.5,
-                                weeklyLiftingDaysTarget = when (activeProgramId) {
-                                    "full_body_3day" -> 3
-                                    "upper_lower_4day" -> 4
-                                    "ppl_6day" -> 6
-                                    else -> 5
-                                },
-                                activeProgramId = activeProgramId,
-                                firstTwoWeeksRampUp = firstTwoWeeksRampUp
-                            ),
-                            AppSettingsEntity(
-                                darkTheme = true,
-                                aiCoachEnabled = enableAiCoach,
-                                aiConsentGranted = enableAiCoach,
-                                aiShareSummaryLogs = shareLogsWithAi
-                            ),
-                            freshWeightText.toDoubleOrNull(),
-                            waistText.toDoubleOrNull(),
-                            inBodyObj
-                        )
+                        finishSetup(quickStart = false)
                     }
                 },
                 modifier = Modifier
@@ -687,6 +1004,8 @@ fun OnboardingScreen(
                     if (step < totalSteps - 1) "Continue" else "Launch Project Beast Mode",
                     fontWeight = FontWeight.Bold
                 )
+            }
+        }
             }
         }
     }

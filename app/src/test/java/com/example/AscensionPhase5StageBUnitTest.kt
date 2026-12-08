@@ -38,7 +38,7 @@ class AscensionPhase5StageBUnitTest {
             assertTrue("Stage $idx must record positive byte size", spec.fileSizeBytes > 100_000L)
             assertFalse("Stage $idx must never falsely claim real-time 3D", spec.basePresentationType.isRealtime3D)
             assertFalse("Stage $idx must not be marked deviceVerified before hardware testing", spec.deviceVerified)
-            assertTrue("Stage $idx assetPath must reside in res/drawable", spec.assetPath?.startsWith("app/src/main/res/drawable/") == true)
+            assertTrue("Stage $idx assetPath must reside in res/drawable-nodpi", spec.assetPath?.startsWith("app/src/main/res/drawable-nodpi/") == true)
             assertTrue("Stage $idx must include licensing attribution", spec.assetLicense.isNotBlank())
             assertTrue("Stage $idx must include equipment tier description", spec.equipmentTierLabel.isNotBlank())
         }

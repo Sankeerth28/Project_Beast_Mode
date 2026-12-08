@@ -2,6 +2,7 @@ package com.example.ui.three_d
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -512,11 +513,11 @@ object Ascension3DCrashGuard {
             if (wasOpen) {
                 val updatedCount = prevCount + 1
                 val lastEx = prefs.getString(KEY_LAST_EXERCISE_ID, "unknown").orEmpty()
-                prefs.edit()
-                    .putBoolean(KEY_ACTIVE_SESSION, false)
-                    .putInt(KEY_ABNORMAL_EXIT_COUNT, updatedCount)
-                    .putLong(KEY_LAST_ABNORMAL_EXIT_MS, System.currentTimeMillis())
-                    .apply()
+                prefs.edit {
+                    putBoolean(KEY_ACTIVE_SESSION, false)
+                    putInt(KEY_ABNORMAL_EXIT_COUNT, updatedCount)
+                    putLong(KEY_LAST_ABNORMAL_EXIT_MS, System.currentTimeMillis())
+                }
                 _abnormalExitCount.value = updatedCount
                 _abnormalExitDetected.value = true
                 Ascension3DDiagnostics.logWarning(
@@ -533,19 +534,19 @@ object Ascension3DCrashGuard {
     fun markNativeSessionActive(context: Context, exerciseId: String) {
         runCatching {
             context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_ACTIVE_SESSION, true)
-                .putString(KEY_LAST_EXERCISE_ID, exerciseId)
-                .commit() // commit synchronously before native Engine.create()
+                .edit(commit = true) {
+                    putBoolean(KEY_ACTIVE_SESSION, true)
+                    putString(KEY_LAST_EXERCISE_ID, exerciseId)
+                } // commit synchronously before native Engine.create()
         }
     }
 
     fun markNativeSessionInactive(context: Context) {
         runCatching {
             context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_ACTIVE_SESSION, false)
-                .apply()
+                .edit {
+                    putBoolean(KEY_ACTIVE_SESSION, false)
+                }
         }
     }
 

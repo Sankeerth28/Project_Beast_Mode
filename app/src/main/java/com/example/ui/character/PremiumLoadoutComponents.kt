@@ -64,12 +64,18 @@ import com.example.ui.theme.resolveThemeSpec
 fun EquippedTitleShowcaseCard(
     equippedTitle: String,
     rankState: AscensionEngine.CharacterRankState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
-    val originSpec = remember(equippedTitle, rankState.currentRank) {
-        AscensionEngine.defaultRankSpecs.firstOrNull { it.unlockedTitle == equippedTitle }
-            ?: rankState.currentRank
+    val originSpec = remember(equippedTitle, rankState.currentRank, appearanceStyle) {
+        AscensionEngine.defaultRankSpecs.firstOrNull { spec ->
+            spec.unlockedTitle == equippedTitle ||
+                AscensionEngine.rankDisplayTitle(spec.index, appearanceStyle) == equippedTitle
+        } ?: rankState.currentRank
+    }
+    val originRankName = remember(originSpec.index, appearanceStyle) {
+        AscensionEngine.rankDisplayName(originSpec.index, appearanceStyle)
     }
 
     Surface(
@@ -114,7 +120,7 @@ fun EquippedTitleShowcaseCard(
                     modifier = Modifier.testTag("equipped_title_value")
                 )
                 Text(
-                    text = "Origin: Lvl ${originSpec.level} ${originSpec.name} · Shown on Command Centre & Home Hero",
+                    text = "Origin: Lvl ${originSpec.level} $originRankName · Shown on Command Centre & Home Hero",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textMuted,
                     maxLines = 2
@@ -131,10 +137,10 @@ fun CollectibleTitlesGridSection(
     equippedTitle: String,
     onSelectTitle: (String) -> Unit,
     onLockedTitleTap: (AscensionEngine.CharacterRankSpec, Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
-    val unlockedSet = remember(rankState.unlockedTitles) { rankState.unlockedTitles.toSet() }
     val allSpecs = AscensionEngine.defaultRankSpecs
 
     AscensionSurfaceCard(
@@ -178,14 +184,16 @@ fun CollectibleTitlesGridSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     pair.forEach { spec ->
-                        val unlocked = spec.unlockedTitle in unlockedSet
-                        val active = equippedTitle == spec.unlockedTitle
+                        val localizedTitle = AscensionEngine.rankDisplayTitle(spec.index, appearanceStyle)
+                        val localizedRankName = AscensionEngine.rankDisplayName(spec.index, appearanceStyle)
+                        val unlocked = spec.index <= rankState.currentRank.index
+                        val active = equippedTitle == localizedTitle || equippedTitle == spec.unlockedTitle
                         val thresholdXp = rankState.thresholds.getOrElse(spec.index) { spec.defaultXp }
-                        val tagKey = spec.unlockedTitle.lowercase().replace(" ", "_")
+                        val tagKey = localizedTitle.lowercase().replace(" ", "_")
 
                         Surface(
                             onClick = {
-                                if (unlocked) onSelectTitle(spec.unlockedTitle)
+                                if (unlocked) onSelectTitle(localizedTitle)
                                 else onLockedTitleTap(spec, thresholdXp)
                             },
                             shape = RoundedCornerShape(14.dp),
@@ -247,7 +255,7 @@ fun CollectibleTitlesGridSection(
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = spec.unlockedTitle,
+                                    text = localizedTitle,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (unlocked) colors.textPrimary else colors.textMuted,
@@ -258,7 +266,7 @@ fun CollectibleTitlesGridSection(
                                     text = when {
                                         active -> "EQUIPPED"
                                         unlocked -> "Tap to equip"
-                                        else -> "${spec.name} · $thresholdXp XP"
+                                        else -> "$localizedRankName · $thresholdXp XP"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
@@ -288,7 +296,8 @@ fun MiniatureThemePreviewSection(
     selectedThemeId: String,
     onSelectTheme: (String, String) -> Unit,
     onLockedThemeTap: (BeastThemeOption) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
 
@@ -331,6 +340,10 @@ fun MiniatureThemePreviewSection(
                     option = option,
                     unlocked = unlocked,
                     selected = selected,
+                    requiredRankLabel = AscensionEngine.rankDisplayName(
+                        (option.requiredRankLevel - 1).coerceIn(0, AscensionEngine.defaultRankSpecs.lastIndex),
+                        appearanceStyle
+                    ),
                     onClick = {
                         if (unlocked) onSelectTheme(option.id, option.name)
                         else onLockedThemeTap(option)
@@ -346,6 +359,7 @@ private fun ThemeMiniaturePreviewCard(
     option: BeastThemeOption,
     unlocked: Boolean,
     selected: Boolean,
+    requiredRankLabel: String,
     onClick: () -> Unit
 ) {
     val colors = AscensionTheme.colors
@@ -510,7 +524,7 @@ private fun ThemeMiniaturePreviewCard(
                     text = when {
                         selected -> "Applied across all screens"
                         unlocked -> "Tap to apply theme"
-                        else -> "Unlocks at Level ${option.requiredRankLevel} ${option.requiredRankName}"
+                        else -> "Unlocks at Level ${option.requiredRankLevel} $requiredRankLabel"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -530,7 +544,8 @@ fun CosmeticEvolutionGalleryCard(
     rankState: AscensionEngine.CharacterRankState,
     previewRankIndex: Int?,
     onPreviewRank: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
     val context = LocalContext.current
@@ -560,7 +575,7 @@ fun CosmeticEvolutionGalleryCard(
             }
 
             Text(
-                text = "Armor evolves automatically with your real XP rank artwork across Command Centre and Home Hero. Armor tiers are visual rank art — not independently equippable inventory items. Tap any stage to preview safely.",
+                text = "Armor evolves automatically with your real XP rank artwork across Command Centre and Home Hero (${appearanceStyle.label} 10-stage progression). Armor tiers are visual rank art — not independently equippable inventory items. Tap any stage to preview safely.",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted
             )
@@ -570,7 +585,8 @@ fun CosmeticEvolutionGalleryCard(
                 modifier = Modifier.testTag("cosmetic_gallery_strip")
             ) {
                 itemsIndexed(AscensionEngine.defaultRankSpecs, key = { _, spec -> spec.index }) { idx, spec ->
-                    val visualSpec = CharacterEvolutionAssetManifest.specForRankIndex(idx)
+                    val visualSpec = CharacterEvolutionAssetManifest.specForRankIndex(idx, appearanceStyle)
+                    val localizedRankName = AscensionEngine.rankDisplayName(idx, appearanceStyle)
                     val threshold = rankState.thresholds.getOrElse(idx) { spec.defaultXp }
                     val reached = rankState.totalXp >= threshold
                     val isCurrent = idx == rankState.currentRank.index
@@ -611,7 +627,7 @@ fun CosmeticEvolutionGalleryCard(
                         ) {
                             AsyncImage(
                                 model = request,
-                                contentDescription = "Level ${spec.level} ${spec.name} cosmetic armor artwork",
+                                contentDescription = "Level ${spec.level} $localizedRankName cosmetic armor artwork",
                                 contentScale = ContentScale.Crop,
                                 alignment = Alignment.TopCenter,
                                 alpha = if (reached || isPreviewed) 1f else 0.84f,
@@ -641,7 +657,7 @@ fun CosmeticEvolutionGalleryCard(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "LVL ${spec.level} · ${spec.name}",
+                                text = "LVL ${spec.level} · $localizedRankName",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = if (reached) colors.champagneGold else colors.textPrimary.copy(alpha = 0.82f),

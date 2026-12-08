@@ -18,10 +18,13 @@ from typing import List, Tuple
 from gltf_builder import (
     MaterialSpec,
     MeshPrimitiveData,
+    Quat,
     Vec3,
     quat_from_euler_xyz,
+    quat_from_to,
     quat_rotate_vec3,
     vec3_cross,
+    vec3_len,
     vec3_norm,
     vec3_sub,
 )
@@ -249,10 +252,662 @@ def build_olympic_barbell() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]
 
 
 def build_floor_exercise_mat() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
-    """Sleek studio mat for floor core work (Reverse Crunch)."""
+    """Sleek studio mat for floor core work (Reverse Crunch / Cable Crunch)."""
     pad = MeshPrimitiveData(MAT_EQ_PAD.name)
     trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
     _append_box(pad, (0.0, 0.018, 0.0), (0.72, 0.036, 1.85))
     _append_box(trim, (0.0, 0.020, 0.92), (0.72, 0.012, 0.025))
     _append_box(trim, (0.0, 0.020, -0.92), (0.72, 0.012, 0.025))
     return [MAT_EQ_PAD, MAT_EQ_GOLD_RING], [pad, trim]
+
+
+# ---------------------------------------------------------------------------
+# Phase 5.8 Stage B — Modular PBR Gym Machines & Animated Attachments
+# ---------------------------------------------------------------------------
+
+def build_chest_press_machine_frame(recline_deg: float = 4.0) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Seated Flat or Incline Chest Press machine frame with seat, backrest, and weight stack tower behind."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Heavy H-base footprint
+    _append_box(frame, (0.0, 0.035, -0.22), (0.76, 0.06, 1.15))
+    # Rear weight stack tower at z=-0.68
+    _append_box(frame, (0.0, 0.88, -0.68), (0.48, 1.66, 0.24))
+    for k in range(6):
+        _append_box(trim if k == 3 else frame, (0.0, 0.24 + k * 0.11, -0.68), (0.36, 0.08, 0.16))
+    # Overhead pivot arch supporting press arms
+    _append_box(frame, (-0.34, 1.48, -0.34), (0.07, 0.08, 0.72))
+    _append_box(frame, (0.34, 1.48, -0.34), (0.07, 0.08, 0.72))
+    _append_cylinder(chrome, (0.0, 1.48, -0.08), 0.032, 0.78, axis="x", segs=10)
+    # Seat post + cushioned seat
+    _append_box(frame, (0.0, 0.23, 0.02), (0.09, 0.40, 0.09))
+    _append_box(pad, (0.0, 0.45, 0.04), (0.34, 0.08, 0.36))
+    # Backrest angled by recline_deg (upright for flat press, reclined ~24 deg for incline press)
+    rad = math.radians(recline_deg)
+    by = 0.48 + math.cos(rad) * 0.38
+    bz = -0.15 - math.sin(rad) * 0.38
+    _append_box(pad, (0.0, by, bz), (0.31, 0.76, 0.08), rot_deg=(-recline_deg, 0.0, 0.0))
+    _append_box(frame, (0.0, by - 0.02, bz - 0.06), (0.14, 0.72, 0.05), rot_deg=(-recline_deg, 0.0, 0.0))
+    _append_box(trim, (0.0, 0.45, 0.23), (0.34, 0.015, 0.02))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, pad, chrome, trim]
+
+
+def build_machine_press_handle() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Single converging machine press handle grip + vertical lever arm stub centered at hand grip (0,0,0)."""
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    grip = MeshPrimitiveData(MAT_EQ_PAD.name)
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Horizontal knurled grip bar
+    _append_cylinder(grip, (0.0, 0.0, 0.0), 0.018, 0.16, axis="x", segs=10)
+    _append_cylinder(trim, (-0.08, 0.0, 0.0), 0.022, 0.016, axis="x", segs=10)
+    _append_cylinder(trim, (0.08, 0.0, 0.0), 0.022, 0.016, axis="x", segs=10)
+    # Lever tube going up toward overhead pivot
+    _append_box(frame, (0.0, 0.16, -0.05), (0.042, 0.32, 0.042))
+    _append_cylinder(chrome, (0.0, 0.0, -0.03), 0.014, 0.06, axis="z", segs=8)
+    return [MAT_EQ_CHROME, MAT_EQ_PAD, MAT_EQ_FRAME, MAT_EQ_GOLD_RING], [chrome, grip, frame, trim]
+
+
+def build_dual_cable_crossover_tower() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Twin cable crossover columns positioned left/right at x = ±0.92, z = -0.18 with overhead crossbar."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    for s in (-1.0, 1.0):
+        x = s * 0.92
+        _append_box(frame, (x, 0.035, -0.18), (0.34, 0.06, 0.56))
+        _append_box(frame, (x, 1.05, -0.18), (0.14, 2.02, 0.18))
+        _append_cylinder(chrome, (x - s * 0.06, 1.05, -0.06), 0.012, 1.92, axis="y", segs=8)
+        # Mid-chest adjustable pulley carriage
+        _append_box(trim, (x - s * 0.08, 1.32, -0.06), (0.09, 0.12, 0.10))
+        _append_cylinder(chrome, (x - s * 0.11, 1.32, -0.02), 0.045, 0.03, axis="z", segs=10)
+        # Weight stack silhouette
+        for k in range(5):
+            _append_box(trim if k == 2 else frame, (x, 0.25 + k * 0.11, -0.24), (0.22, 0.08, 0.14))
+    # Overhead spanning pull-up crossbar
+    _append_box(frame, (0.0, 2.06, -0.18), (1.96, 0.08, 0.12))
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_single_cable_tower(
+    x_offset: float = 0.0,
+    z_offset: float = 0.66,
+    pulley_y: float = 1.88,
+) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Single functional cable column at (x_offset, 0, z_offset) with pulley carriage at pulley_y."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (x_offset, 0.035, z_offset), (0.44, 0.06, 0.56))
+    _append_box(frame, (x_offset, 1.04, z_offset), (0.28, 2.02, 0.22))
+    for k in range(6):
+        _append_box(trim if k == 3 else frame, (x_offset, 0.24 + k * 0.11, z_offset), (0.22, 0.08, 0.16))
+    # Chrome upright slide rail facing origin
+    rail_x = x_offset + (-0.15 if x_offset > 0.2 else (0.15 if x_offset < -0.2 else 0.0))
+    rail_z = z_offset + (-0.13 if z_offset > 0.2 else (0.13 if z_offset < -0.2 else 0.0))
+    _append_cylinder(chrome, (rail_x, 1.04, rail_z), 0.014, 1.94, axis="y", segs=8)
+    _append_box(trim, (rail_x, pulley_y, rail_z), (0.09, 0.11, 0.09))
+    _append_cylinder(chrome, (rail_x, pulley_y, rail_z), 0.045, 0.032, axis="x", segs=10)
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_cable_d_handle() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Compact chrome & rubber D-handle centered at palm grip (0,0,0)."""
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    grip = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+    _append_cylinder(grip, (0.0, 0.0, 0.0), 0.016, 0.12, axis="x", segs=8)
+    _append_box(chrome, (-0.06, 0.045, 0.0), (0.012, 0.09, 0.012))
+    _append_box(chrome, (0.06, 0.045, 0.0), (0.012, 0.09, 0.012))
+    _append_cylinder(trim, (0.0, 0.09, 0.0), 0.018, 0.035, axis="y", segs=8)
+    return [MAT_EQ_CHROME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [chrome, grip, trim]
+
+
+def build_triceps_rope_handle() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Single side of braided nylon triceps rope with flared rubber stopper centered at hand (0,0,0)."""
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+    _append_cylinder(pad, (0.0, 0.06, 0.0), 0.018, 0.22, axis="y", segs=8)
+    _append_cylinder(pad, (0.0, -0.055, 0.0), 0.030, 0.038, axis="y", segs=10)
+    _append_cylinder(trim, (0.0, 0.16, 0.0), 0.020, 0.025, axis="y", segs=8)
+    return [MAT_EQ_PAD, MAT_EQ_GOLD_RING], [pad, trim]
+
+
+def build_pec_deck_machine(reverse_facing: bool = False) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Pec Deck / Rear Delt Fly station with central upright column, seat, pad, and overhead pivot turret."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Reverse pec deck puts column & chest pad in front (+Z); standard pec deck puts backrest behind (-Z)
+    post_z = 0.20 if reverse_facing else -0.22
+    stack_z = 0.62 if reverse_facing else -0.62
+    _append_box(frame, (0.0, 0.035, stack_z * 0.45), (0.64, 0.06, 1.10))
+    _append_box(frame, (0.0, 0.94, stack_z), (0.44, 1.78, 0.24))
+    for k in range(5):
+        _append_box(trim if k == 2 else frame, (0.0, 0.24 + k * 0.11, stack_z), (0.34, 0.08, 0.16))
+    # Overhead cam boom reaching over seat
+    _append_box(frame, (0.0, 1.76, (stack_z + post_z) * 0.5), (0.12, 0.09, abs(stack_z - post_z) + 0.24))
+    _append_cylinder(chrome, (-0.18, 1.72, post_z), 0.075, 0.04, axis="y", segs=12)
+    _append_cylinder(chrome, (0.18, 1.72, post_z), 0.075, 0.04, axis="y", segs=12)
+    # Seat & torso pad
+    _append_box(frame, (0.0, 0.23, 0.0), (0.08, 0.40, 0.08))
+    _append_box(pad, (0.0, 0.45, 0.0), (0.32, 0.08, 0.36))
+    _append_box(pad, (0.0, 0.92, post_z), (0.28, 0.68, 0.08))
+    _append_box(frame, (0.0, 0.66, post_z + (0.06 if reverse_facing else -0.06)), (0.08, 1.18, 0.08))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, pad, chrome, trim]
+
+
+def build_pec_deck_handle_bar() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Vertical cylindrical pec-deck / rear-delt fly handle bar centered at hand grip (0,0,0)."""
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    grip = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+    _append_cylinder(grip, (0.0, 0.0, 0.0), 0.018, 0.20, axis="y", segs=10)
+    _append_cylinder(chrome, (0.0, 0.24, 0.0), 0.016, 0.34, axis="y", segs=10)
+    _append_cylinder(trim, (0.0, 0.11, 0.0), 0.024, 0.018, axis="y", segs=10)
+    return [MAT_EQ_CHROME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [chrome, grip, trim]
+
+
+def build_chest_supported_row_machine() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """45-degree incline Chest-Supported Row machine with footplates, angled chest pad, and front weight horn."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    iron = MeshPrimitiveData(MAT_EQ_IRON.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.035, 0.10), (0.72, 0.06, 1.45))
+    # Angled diamond footplates at z = -0.34
+    _append_box(frame, (-0.18, 0.16, -0.34), (0.18, 0.04, 0.34), rot_deg=(28.0, 0.0, 0.0))
+    _append_box(frame, (0.18, 0.16, -0.34), (0.18, 0.04, 0.34), rot_deg=(28.0, 0.0, 0.0))
+    # Diagonal torso support beam & cushioned chest pad (45 deg)
+    _append_box(frame, (0.0, 0.56, 0.06), (0.10, 0.96, 0.09), rot_deg=(-42.0, 0.0, 0.0))
+    _append_box(pad, (0.0, 0.84, 0.18), (0.30, 0.56, 0.09), rot_deg=(-42.0, 0.0, 0.0))
+    # Front lever pivot tower + weight plate
+    _append_box(frame, (0.0, 0.42, 0.68), (0.48, 0.78, 0.14))
+    _append_cylinder(iron, (-0.28, 0.44, 0.68), 0.18, 0.045, axis="x", segs=16)
+    _append_cylinder(iron, (0.28, 0.44, 0.68), 0.18, 0.045, axis="x", segs=16)
+    _append_cylinder(trim, (0.0, 0.44, 0.68), 0.036, 0.66, axis="x", segs=10)
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_IRON, MAT_EQ_GOLD_RING], [frame, pad, iron, trim]
+
+
+def build_row_lever_handle() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Neutral-grip row handle + lever arm stub centered at hand (0,0,0)."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    grip = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+    _append_cylinder(grip, (0.0, 0.0, 0.0), 0.017, 0.15, axis="y", segs=8)
+    _append_box(frame, (0.0, -0.04, 0.16), (0.038, 0.038, 0.32))
+    _append_cylinder(trim, (0.0, 0.08, 0.0), 0.022, 0.016, axis="y", segs=8)
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [frame, grip, trim]
+
+
+def build_seated_cable_row_station() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Low seated cable row bench + twin angled footplates + front cable pulley tower."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Long low base rail
+    _append_box(frame, (0.0, 0.035, 0.36), (0.56, 0.06, 1.85))
+    # Bench pad
+    _append_box(frame, (0.0, 0.22, -0.18), (0.12, 0.34, 0.62))
+    _append_box(pad, (0.0, 0.42, -0.18), (0.32, 0.08, 0.72))
+    # Angled steel footplates at z = +0.62
+    _append_box(frame, (-0.17, 0.38, 0.64), (0.18, 0.32, 0.05), rot_deg=(18.0, 0.0, 0.0))
+    _append_box(frame, (0.17, 0.38, 0.64), (0.18, 0.32, 0.05), rot_deg=(18.0, 0.0, 0.0))
+    # Front pulley housing & weight stack at z = +1.08
+    _append_box(frame, (0.0, 0.86, 1.08), (0.44, 1.66, 0.24))
+    for k in range(5):
+        _append_box(trim if k == 2 else frame, (0.0, 0.24 + k * 0.11, 1.08), (0.34, 0.08, 0.16))
+    _append_cylinder(chrome, (0.0, 0.68, 0.92), 0.05, 0.035, axis="x", segs=10)
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, pad, chrome, trim]
+
+
+def build_v_bar_handle() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Close-grip seated row V-bar attachment centered between left/right palms at (0,0,0)."""
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    grip = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+    _append_cylinder(grip, (-0.075, 0.0, 0.0), 0.017, 0.14, axis="y", segs=8)
+    _append_cylinder(grip, (0.075, 0.0, 0.0), 0.017, 0.14, axis="y", segs=8)
+    _append_box(chrome, (-0.038, 0.0, 0.06), (0.016, 0.024, 0.13), rot_deg=(0.0, 26.0, 0.0))
+    _append_box(chrome, (0.038, 0.0, 0.06), (0.016, 0.024, 0.13), rot_deg=(0.0, -26.0, 0.0))
+    _append_cylinder(trim, (0.0, 0.0, 0.12), 0.020, 0.03, axis="z", segs=8)
+    # Cable stub extending forward toward stack
+    _append_cylinder(chrome, (0.0, 0.0, 0.42), 0.005, 0.56, axis="z", segs=6)
+    return [MAT_EQ_CHROME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [chrome, grip, trim]
+
+
+def build_preacher_curl_bench() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Preacher Curl bench with padded seat, 45-deg angled arm pad, and front bar rest cradle."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.035, 0.12), (0.64, 0.06, 1.12))
+    # Seat post + pad
+    _append_box(frame, (0.0, 0.24, -0.22), (0.08, 0.42, 0.08))
+    _append_box(pad, (0.0, 0.46, -0.22), (0.32, 0.08, 0.34))
+    # Front upright column & 45-degree preacher arm pad
+    _append_box(frame, (0.0, 0.50, 0.30), (0.09, 0.92, 0.09))
+    _append_box(pad, (0.0, 0.90, 0.26), (0.58, 0.38, 0.08), rot_deg=(45.0, 0.0, 0.0))
+    _append_box(trim, (0.0, 1.03, 0.13), (0.58, 0.018, 0.02))
+    # Bar cradle hooks below pad
+    _append_box(chrome, (-0.22, 0.64, 0.44), (0.03, 0.10, 0.14))
+    _append_box(chrome, (0.22, 0.64, 0.44), (0.03, 0.10, 0.14))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, pad, chrome, trim]
+
+
+def build_ez_curl_bar() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Compact cambered EZ-curl bar with 5kg plates & gold collars centered at (0,0,0)."""
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    iron = MeshPrimitiveData(MAT_EQ_IRON.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_cylinder(chrome, (0.0, 0.0, 0.0), 0.015, 0.16, axis="x", segs=10)
+    for s in (-1.0, 1.0):
+        _append_cylinder(chrome, (s * 0.18, 0.016, 0.0), 0.015, 0.22, axis="x", segs=10, rot_deg=(0.0, 0.0, s * 14.0))
+        _append_cylinder(chrome, (s * 0.40, 0.0, 0.0), 0.022, 0.24, axis="x", segs=10)
+        _append_cylinder(iron, (s * 0.38, 0.0, 0.0), 0.125, 0.034, axis="x", segs=16)
+        _append_cylinder(trim, (s * 0.38, 0.0, 0.0), 0.095, 0.038, axis="x", segs=14)
+        _append_cylinder(chrome, (s * 0.43, 0.0, 0.0), 0.030, 0.026, axis="x", segs=10)
+    return [MAT_EQ_CHROME, MAT_EQ_IRON, MAT_EQ_GOLD_RING], [chrome, iron, trim]
+
+
+def build_leg_press_frame() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """45-degree Leg Press machine static frame, reclined backrest, side grip handles, and twin guide rails."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Heavy ground rails
+    _append_box(frame, (0.0, 0.035, 0.28), (0.88, 0.06, 2.05))
+    # Reclined seat + 42-deg angled backrest behind athlete
+    _append_box(pad, (0.0, 0.42, -0.14), (0.38, 0.08, 0.34), rot_deg=(-12.0, 0.0, 0.0))
+    _append_box(pad, (0.0, 0.72, -0.52), (0.36, 0.09, 0.74), rot_deg=(42.0, 0.0, 0.0))
+    _append_box(frame, (0.0, 0.56, -0.52), (0.14, 0.52, 0.14))
+    # Side stability handles beside hips
+    for s in (-1.0, 1.0):
+        _append_cylinder(chrome, (s * 0.30, 0.46, -0.16), 0.016, 0.28, axis="z", segs=8)
+        # 45-degree chrome guide rails rising upward/forward
+        _append_cylinder(chrome, (s * 0.36, 0.88, 0.48), 0.022, 1.56, axis="z", segs=10, rot_deg=(-45.0, 0.0, 0.0))
+    # Front upright support columns for guide rails
+    _append_box(frame, (-0.36, 0.74, 1.04), (0.08, 1.44, 0.09))
+    _append_box(frame, (0.36, 0.74, 1.04), (0.08, 1.44, 0.09))
+    _append_box(trim, (0.0, 1.42, 1.04), (0.80, 0.06, 0.08))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, pad, chrome, trim]
+
+
+def build_leg_press_sled() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Animated 45-degree Leg Press footplate sled + loaded iron weight plates centered at foot contact (0,0,0)."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    iron = MeshPrimitiveData(MAT_EQ_IRON.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Angled footplate tilted 45 deg facing athlete (-Z / -Y)
+    _append_box(frame, (0.0, 0.0, 0.0), (0.64, 0.52, 0.06), rot_deg=(-45.0, 0.0, 0.0))
+    _append_box(trim, (0.0, 0.16, 0.16), (0.64, 0.03, 0.03), rot_deg=(-45.0, 0.0, 0.0))
+    # Side weight horns + plates
+    for s in (-1.0, 1.0):
+        _append_cylinder(iron, (s * 0.42, 0.12, 0.12), 0.20, 0.048, axis="x", segs=16)
+        _append_cylinder(trim, (s * 0.42, 0.12, 0.12), 0.15, 0.052, axis="x", segs=14)
+    return [MAT_EQ_FRAME, MAT_EQ_IRON, MAT_EQ_GOLD_RING], [frame, iron, trim]
+
+
+def build_leg_extension_frame() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Leg Extension machine frame: seat, upright backrest, side handles, pivot hub at knee height, rear stack."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.035, -0.05), (0.68, 0.06, 1.18))
+    _append_box(frame, (0.0, 0.28, -0.04), (0.12, 0.48, 0.44))
+    _append_box(pad, (0.0, 0.54, 0.04), (0.38, 0.08, 0.46))
+    _append_box(pad, (0.0, 0.92, -0.24), (0.34, 0.68, 0.08), rot_deg=(-10.0, 0.0, 0.0))
+    # Side grip handles
+    for s in (-1.0, 1.0):
+        _append_cylinder(chrome, (s * 0.24, 0.56, 0.02), 0.015, 0.28, axis="z", segs=8)
+    # Knee pivot hub at (0, 0.52, 0.30)
+    _append_cylinder(trim, (0.0, 0.52, 0.30), 0.055, 0.44, axis="x", segs=12)
+    # Rear weight stack
+    _append_box(frame, (0.0, 0.72, -0.56), (0.42, 1.38, 0.22))
+    for k in range(5):
+        _append_box(trim if k == 2 else frame, (0.0, 0.22 + k * 0.11, -0.56), (0.32, 0.08, 0.15))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, pad, chrome, trim]
+
+
+def build_seated_leg_curl_frame() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Seated Leg Curl machine frame: seat, backrest, cushioned lap restraint roller over thighs, knee pivot."""
+    mats, prims = build_leg_extension_frame()
+    frame, pad, chrome, trim = prims
+    # Thigh hold-down lap roller pad above mid-thighs
+    _append_box(frame, (-0.24, 0.68, 0.14), (0.045, 0.24, 0.045))
+    _append_cylinder(pad, (0.0, 0.76, 0.14), 0.068, 0.42, axis="x", segs=12)
+    _append_cylinder(trim, (0.0, 0.76, 0.14), 0.032, 0.46, axis="x", segs=8)
+    return mats, [frame, pad, chrome, trim]
+
+
+def build_leg_roller_arm(arm_length: float = 0.42, pad_z_offset: float = 0.055) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Pivoting shin/ankle roller pad centered at knee pivot (0,0,0), extending down -Y by arm_length."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (-0.22, -arm_length * 0.5, 0.0), (0.042, arm_length, 0.042))
+    _append_cylinder(pad, (0.0, -arm_length, pad_z_offset), 0.058, 0.42, axis="x", segs=12)
+    _append_cylinder(trim, (0.0, -arm_length, pad_z_offset), 0.024, 0.46, axis="x", segs=8)
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [frame, pad, trim]
+
+
+def build_standing_calf_machine_frame() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Standing Calf Raise machine: vertical guide tower, elevated calf block at y=0.14, weight stack."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.035, 0.18), (0.68, 0.06, 0.96))
+    # Elevated diamond-plate calf block under balls of feet (top surface y = 0.14)
+    _append_box(frame, (0.0, 0.07, 0.08), (0.52, 0.14, 0.22))
+    _append_box(trim, (0.0, 0.14, 0.00), (0.52, 0.015, 0.03))
+    # Front upright guide frame & weight stack at z = +0.52
+    _append_box(frame, (0.0, 1.02, 0.52), (0.48, 1.98, 0.22))
+    for k in range(6):
+        _append_box(trim if k == 2 else frame, (0.0, 0.26 + k * 0.11, 0.52), (0.36, 0.08, 0.16))
+    for s in (-1.0, 1.0):
+        _append_cylinder(chrome, (s * 0.26, 1.02, 0.34), 0.016, 1.90, axis="y", segs=8)
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_standing_calf_yoke() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Animated twin padded shoulder yokes + front handles centered between shoulders at (0,0,0)."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+
+    _append_box(frame, (0.0, 0.07, 0.22), (0.48, 0.06, 0.12))
+    for s in (-1.0, 1.0):
+        _append_box(pad, (s * 0.165, 0.04, 0.0), (0.11, 0.08, 0.28))
+        _append_box(frame, (s * 0.165, 0.07, 0.11), (0.06, 0.05, 0.28))
+        _append_cylinder(chrome, (s * 0.24, -0.02, 0.22), 0.015, 0.18, axis="y", segs=8)
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_CHROME], [frame, pad, chrome]
+
+
+def build_seated_calf_machine_frame() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Seated Calf Raise station: compact base, low seat, elevated steel foot bar at z=+0.36."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.035, 0.18), (0.58, 0.06, 1.18))
+    # Seat post + pad
+    _append_box(frame, (0.0, 0.24, -0.14), (0.08, 0.42, 0.08))
+    _append_box(pad, (0.0, 0.46, -0.14), (0.30, 0.08, 0.34))
+    # Elevated foot bar under balls of feet (y = 0.14, z = +0.36)
+    _append_box(frame, (0.0, 0.07, 0.38), (0.48, 0.14, 0.14))
+    _append_box(trim, (0.0, 0.14, 0.32), (0.48, 0.016, 0.025))
+    # Front lever pivot stanchion
+    _append_box(frame, (0.0, 0.30, 0.64), (0.10, 0.56, 0.10))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [frame, pad, trim]
+
+
+def build_seated_calf_yoke() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Animated Seated Calf Raise knee yoke + weight horn centered between knees at (0,0,0)."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    iron = MeshPrimitiveData(MAT_EQ_IRON.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.06, 0.16), (0.44, 0.05, 0.06))
+    for s in (-1.0, 1.0):
+        _append_cylinder(pad, (s * 0.13, 0.0, 0.0), 0.055, 0.16, axis="x", segs=10)
+        _append_box(frame, (s * 0.18, 0.06, 0.16), (0.04, 0.05, 0.34))
+    # Weight plate stacked at front horn
+    _append_cylinder(iron, (0.0, 0.08, 0.30), 0.16, 0.045, axis="y", segs=16)
+    _append_cylinder(trim, (0.0, 0.11, 0.30), 0.04, 0.05, axis="y", segs=8)
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_IRON, MAT_EQ_GOLD_RING], [frame, pad, iron, trim]
+
+
+def build_hip_thrust_bench() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Low heavy Hip Thrust bench (height 0.42m) positioned transversely behind athlete's upper back at z=-0.42."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.03, -0.44), (0.86, 0.05, 0.48))
+    _append_box(frame, (-0.34, 0.21, -0.44), (0.08, 0.34, 0.08))
+    _append_box(frame, (0.34, 0.21, -0.44), (0.08, 0.34, 0.08))
+    _append_box(pad, (0.0, 0.40, -0.44), (0.82, 0.10, 0.34))
+    _append_box(trim, (0.0, 0.40, -0.26), (0.82, 0.02, 0.02))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [frame, pad, trim]
+
+
+def build_padded_hip_thrust_barbell() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Olympic barbell with thick black foam hip pad centered at (0,0,0)."""
+    mats, prims = build_olympic_barbell()
+    chrome, iron, trim = prims
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    _append_cylinder(pad, (0.0, 0.0, 0.0), 0.046, 0.42, axis="x", segs=12)
+    return [MAT_EQ_CHROME, MAT_EQ_IRON, MAT_EQ_GOLD_RING, MAT_EQ_PAD], [chrome, iron, trim, pad]
+
+
+# ---------------------------------------------------------------------------
+# Phase 5.8 Stage C — Modular Equipment Builders (23 Priority Exercises)
+# ---------------------------------------------------------------------------
+
+MAT_EQ_BAND = MaterialSpec(
+    "mat_eq_resistance_band",
+    (0.88, 0.62, 0.16, 1.0),
+    metallic=0.04,
+    roughness=0.58,
+    emissive=(0.06, 0.035, 0.005),
+)
+MAT_EQ_CABLE = MaterialSpec(
+    "mat_eq_steel_cable",
+    (0.42, 0.46, 0.52, 1.0),
+    metallic=0.78,
+    roughness=0.30,
+)
+
+
+def align_segment_transform(
+    p_start: Vec3,
+    p_end: Vec3,
+    cross_scale: float = 1.0,
+) -> Tuple[Vec3, Quat, Vec3]:
+    """
+    Computes (translation, rotation, scale) to place a unit-length +Z segment
+    (extending from z=0 to z=1) exactly between world points `p_start` and `p_end`.
+    """
+    delta = vec3_sub(p_end, p_start)
+    length = max(0.04, vec3_len(delta))
+    q = quat_from_to((0.0, 0.0, 1.0), delta)
+    return p_start, q, (cross_scale, cross_scale, length)
+
+
+def build_flat_bench(
+    z_offset: float = 0.0,
+    length: float = 1.18,
+    top_y: float = 0.45,
+) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Horizontal flat training bench (pad top at `top_y`, centered around `z_offset`)."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    pad_h = 0.075
+    pad_cy = top_y - pad_h * 0.5
+    spine_y = top_y - pad_h - 0.035
+    leg_h = spine_y - 0.03
+
+    # Main floor base + cross feet
+    _append_box(frame, (0.0, 0.025, z_offset - length * 0.42), (0.50, 0.05, 0.07))
+    _append_box(frame, (0.0, 0.025, z_offset + length * 0.42), (0.50, 0.05, 0.07))
+    # Vertical support posts
+    _append_box(frame, (0.0, 0.05 + leg_h * 0.5, z_offset - length * 0.36), (0.07, leg_h, 0.07))
+    _append_box(frame, (0.0, 0.05 + leg_h * 0.5, z_offset + length * 0.36), (0.07, leg_h, 0.07))
+    # Longitudinal spine beam
+    _append_box(frame, (0.0, spine_y, z_offset), (0.07, 0.06, length * 0.86))
+    # Flat leather pad
+    _append_box(pad, (0.0, pad_cy, z_offset), (0.31, pad_h, length))
+    # Side gold trim stripe
+    for s in (-1.0, 1.0):
+        _append_box(trim, (s * 0.158, pad_cy, z_offset), (0.008, 0.016, length * 0.92))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [frame, pad, trim]
+
+
+def build_bench_press_rack_with_bench() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Flat bench integrated with twin upright J-hook barbell rack posts behind head."""
+    mats, prims = build_flat_bench(z_offset=-0.04, length=1.22, top_y=0.45)
+    frame, pad, trim = prims
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+
+    # Rear twin rack uprights at x=±0.58, z=-0.56 (clear of shoulders and elbows)
+    for s in (-1.0, 1.0):
+        _append_box(frame, (s * 0.58, 0.03, -0.52), (0.10, 0.06, 0.62))
+        _append_box(frame, (s * 0.58, 0.64, -0.58), (0.07, 1.20, 0.07))
+        # J-hook catch brackets at y=0.96
+        _append_box(chrome, (s * 0.58, 0.95, -0.50), (0.05, 0.04, 0.14))
+        _append_box(chrome, (s * 0.58, 0.98, -0.44), (0.05, 0.06, 0.025))
+    # Lower rear cross-brace connecting uprights
+    _append_box(frame, (0.0, 0.12, -0.58), (1.16, 0.06, 0.06))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING, MAT_EQ_CHROME], [frame, pad, trim, chrome]
+
+
+def build_parallel_dip_station() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Heavy studio parallel dip bar station: grip rails at x=±0.29, y=1.20."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    # Ground H-base
+    _append_box(frame, (0.0, 0.03, -0.34), (0.86, 0.06, 0.08))
+    for s in (-1.0, 1.0):
+        _append_box(frame, (s * 0.39, 0.03, 0.04), (0.08, 0.06, 0.96))
+        # Rear angled vertical uprights rising to rail height
+        _append_box(frame, (s * 0.34, 0.62, -0.34), (0.075, 1.18, 0.075))
+        # Subtle cross-gusset
+        _append_box(frame, (s * 0.34, 0.32, -0.18), (0.05, 0.05, 0.36), rot_deg=(-40.0, 0.0, 0.0))
+        # Parallel cylindrical dip rails extending forward at x=±0.29, y=1.20
+        _append_cylinder(chrome, (s * 0.29, 1.20, 0.02), 0.022, 0.72, axis="z", segs=10)
+        # End caps & horizontal bracket back to upright
+        _append_box(frame, (s * 0.315, 1.20, -0.34), (0.09, 0.05, 0.06))
+        _append_cylinder(trim, (s * 0.29, 1.20, 0.37), 0.025, 0.025, axis="z", segs=10)
+    # Rear upper stabilizer bar well behind athlete legs
+    _append_box(frame, (0.0, 0.96, -0.34), (0.68, 0.055, 0.055))
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_pull_up_rig(bar_y: float = 2.18) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Freestanding twin-post studio pull-up rig with knurled overhead bar at y=bar_y."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    for s in (-1.0, 1.0):
+        _append_box(frame, (s * 0.64, 0.03, 0.0), (0.08, 0.06, 1.08))
+        _append_box(frame, (s * 0.64, bar_y * 0.52, -0.08), (0.075, bar_y + 0.06, 0.075))
+        # Top forward cantilever arm holding the pull-up bar at z=0.04
+        _append_box(frame, (s * 0.64, bar_y, -0.02), (0.075, 0.07, 0.22))
+        _append_cylinder(trim, (s * 0.56, bar_y, 0.04), 0.026, 0.03, axis="x", segs=10)
+    # Rear lower floor tie-beam
+    _append_box(frame, (0.0, 0.03, -0.46), (1.30, 0.06, 0.08))
+    # Overhead straight pull-up bar
+    _append_cylinder(chrome, (0.0, bar_y, 0.04), 0.019, 1.26, axis="x", segs=12)
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_assisted_pull_up_frame(bar_y: float = 2.18) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Assisted Pull-Up machine: twin-post pull-up frame + rear counterweight stack & vertical guide rails."""
+    mats, prims = build_pull_up_rig(bar_y=bar_y)
+    frame, chrome, trim = prims
+    # Rear weight stack housing at z = -0.46
+    _append_box(frame, (0.0, 0.96, -0.46), (0.48, 1.88, 0.22))
+    for k in range(6):
+        _append_box(trim if k == 2 else frame, (0.0, 0.26 + k * 0.12, -0.46), (0.36, 0.085, 0.15))
+    # Twin vertical chrome guide rods for kneeling counterweight pad
+    for s in (-1.0, 1.0):
+        _append_cylinder(chrome, (s * 0.22, 0.88, -0.28), 0.014, 1.66, axis="y", segs=8)
+    return mats, [frame, chrome, trim]
+
+
+def build_assisted_knee_pad_sled() -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Counterweighted kneeling platform pad centered at local origin (0,0,0) under knees."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    pad = MeshPrimitiveData(MAT_EQ_PAD.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(pad, (0.0, -0.03, 0.0), (0.46, 0.065, 0.30))
+    _append_box(frame, (0.0, -0.075, -0.14), (0.48, 0.045, 0.36))
+    _append_box(trim, (0.0, -0.03, 0.155), (0.46, 0.016, 0.012))
+    return [MAT_EQ_FRAME, MAT_EQ_PAD, MAT_EQ_GOLD_RING], [frame, pad, trim]
+
+
+def build_inverted_row_rack(bar_y: float = 0.96, bar_z: float = -0.06) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Low rack / Smith bar positioned at y=bar_y for inverted bodyweight rows."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    for s in (-1.0, 1.0):
+        _append_box(frame, (s * 0.62, 0.03, bar_z), (0.08, 0.06, 0.92))
+        _append_box(frame, (s * 0.62, (bar_y + 0.14) * 0.5, bar_z), (0.075, bar_y + 0.14, 0.075))
+        _append_cylinder(trim, (s * 0.54, bar_y, bar_z), 0.026, 0.03, axis="x", segs=10)
+    _append_cylinder(chrome, (0.0, bar_y, bar_z), 0.019, 1.24, axis="x", segs=12)
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_band_anchor_post(
+    z_pos: float = -0.82,
+    ring_y: float = 1.24,
+) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Sleek vertical studio anchor stanchion with gold D-ring hook for resistance bands."""
+    frame = MeshPrimitiveData(MAT_EQ_FRAME.name)
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_box(frame, (0.0, 0.03, z_pos), (0.44, 0.06, 0.44))
+    _append_box(frame, (0.0, 0.96, z_pos), (0.09, 1.88, 0.09))
+    _append_box(trim, (0.0, ring_y, z_pos), (0.11, 0.04, 0.11))
+    ring_z = z_pos + (0.07 if z_pos < 0.0 else -0.07)
+    _append_cylinder(chrome, (0.0, ring_y, ring_z), 0.022, 0.045, axis="x", segs=10)
+    return [MAT_EQ_FRAME, MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [frame, chrome, trim]
+
+
+def build_elastic_band_segment(
+    radius: float = 0.011,
+    material: MaterialSpec = MAT_EQ_BAND,
+) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """
+    Unit-length (1.0 m) elastic band or cable segment extending from z=0.0 to z=1.0 along +Z.
+    Pair with `align_segment_transform(p_start, p_end)` to connect any two dynamic points cleanly.
+    """
+    seg = MeshPrimitiveData(material.name)
+    _append_cylinder(seg, (0.0, 0.0, 0.5), radius, 1.0, axis="z", segs=8)
+    return [material], [seg]
+
+
+def build_straight_cable_bar(width: float = 0.50) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
+    """Straight knurled chrome cable bar attachment centered at (0,0,0) along X."""
+    chrome = MeshPrimitiveData(MAT_EQ_CHROME.name)
+    trim = MeshPrimitiveData(MAT_EQ_GOLD_RING.name)
+
+    _append_cylinder(chrome, (0.0, 0.0, 0.0), 0.016, width, axis="x", segs=10)
+    for s in (-1.0, 1.0):
+        _append_cylinder(trim, (s * width * 0.5, 0.0, 0.0), 0.024, 0.022, axis="x", segs=10)
+    # Center carabiner eye
+    _append_cylinder(trim, (0.0, 0.026, 0.0), 0.012, 0.036, axis="z", segs=8)
+    return [MAT_EQ_CHROME, MAT_EQ_GOLD_RING], [chrome, trim]
+
+

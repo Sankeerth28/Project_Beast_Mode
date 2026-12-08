@@ -18,10 +18,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.core.AscensionEngine
 import com.example.core.BeastCalculations
 import com.example.core.DateUtils
+import com.example.core.PersonalizedNutritionEngine
 import com.example.data.ai.BeastCoachEngine
 import com.example.data.db.FoodItemEntity
 import com.example.data.db.RecipeEntity
@@ -56,6 +60,13 @@ fun NutritionScreen(
     var selectedMealCat by remember { mutableStateOf("Breakfast") }
     var foodSearch by remember { mutableStateOf("") }
     var householdOnlyFilter by remember { mutableStateOf(false) }
+    val activeDiet = remember(state.profile.dietaryPreference) {
+        state.profile.dietaryPreference.ifBlank { "Vegetarian" }
+    }
+    val activeAllergies = remember(state.personalizationProfile?.allergiesCsv, state.profile.allergies) {
+        state.personalizationProfile?.allergiesCsv?.ifBlank { state.profile.allergies } ?: state.profile.allergies
+    }
+    var matchDietAndAllergies by remember { mutableStateOf(true) }
 
     var foodToLog by remember { mutableStateOf<FoodItemEntity?>(null) }
     var foodToEdit by remember { mutableStateOf<FoodItemEntity?>(null) }
@@ -123,9 +134,16 @@ fun NutritionScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text("HOUSEHOLD NUTRITION ENGINE", style = MaterialTheme.typography.labelSmall, color = beast.gold)
-                    Text("Fuel & Indian Protein", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        "Fuel & Indian Protein",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("nutrition_heading")
+                    )
                 }
                 TextButton(onClick = { viewModel.copyYesterdayMeals(activeDate) }) {
                     Text("Copy Yesterday", color = beast.lime)
@@ -341,7 +359,8 @@ fun NutritionScreen(
             // TAB 1: INDIAN HOUSEHOLD FOOD DATABASE (With Edit Prices/Macros/Household Status!)
             1 -> {
                 val filtered = state.foods.filter { f ->
-                    (!householdOnlyFilter || f.isHouseholdStaple || f.availabilityStatus in listOf("HOME", "FAMILY")) &&
+                    (!matchDietAndAllergies || PersonalizedNutritionEngine.isFoodAllowed(f, activeDiet, activeAllergies)) &&
+                        (!householdOnlyFilter || f.isHouseholdStaple || f.availabilityStatus in listOf("HOME", "FAMILY")) &&
                         (foodSearch.isBlank() || f.name.contains(foodSearch, ignoreCase = true) || f.category.contains(foodSearch, ignoreCase = true))
                 }
                 LazyColumn(
@@ -354,7 +373,7 @@ fun NutritionScreen(
                             OutlinedTextField(
                                 value = foodSearch,
                                 onValueChange = { foodSearch = it },
-                                placeholder = { Text("Search soya, egg, dal, curd, rice...") },
+                                placeholder = { Text("Search dal, paneer, tofu, rice, chana...") },
                                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("food_search_input")
@@ -367,14 +386,33 @@ fun NutritionScreen(
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            FilterChip(
-                                selected = householdOnlyFilter,
-                                onClick = { householdOnlyFilter = !householdOnlyFilter },
-                                label = { Text("Household Staples Only") }
-                            )
-                            Text("Tap card to log • Edit icon adjusts local ₹/label", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            item {
+                                FilterChip(
+                                    selected = matchDietAndAllergies,
+                                    onClick = { matchDietAndAllergies = !matchDietAndAllergies },
+                                    label = { Text("My Diet ($activeDiet)") },
+                                    modifier = Modifier.testTag("filter_my_diet_chip")
+                                )
+                            }
+                            item {
+                                FilterChip(
+                                    selected = householdOnlyFilter,
+                                    onClick = { householdOnlyFilter = !householdOnlyFilter },
+                                    label = { Text("Household Staples Only") }
+                                )
+                            }
                         }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            if (activeAllergies.isNotBlank() && matchDietAndAllergies) {
+                                "Filtering for $activeDiet (excluding: $activeAllergies) • Tap card to log"
+                            } else {
+                                "Tap card to log • Edit icon adjusts local ₹/label"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = beast.textMuted
+                        )
                     }
                     items(filtered, key = { it.id }) { food ->
                         BeastCard(onClick = { foodToLog = food }) {
@@ -423,20 +461,44 @@ fun NutritionScreen(
 
             // TAB 2: CUSTOM RECIPE BUILDER & HOUSEHOLD RECIPES
             2 -> {
+                val partitionedRecipes = remember(state.recipes, activeDiet, activeAllergies) {
+                    PersonalizedNutritionEngine.partitionRecipesForUser(
+                        recipes = state.recipes,
+                        dietaryPreference = activeDiet,
+                        allergiesCsv = activeAllergies
+                    )
+                }
+                val hiddenStarterCount = (state.recipes.size - partitionedRecipes.size).coerceAtLeast(0)
+                val proteinHint = remember(state.profile, state.personalizationProfile) {
+                    AscensionEngine.practicalProteinExamples(state.profile, state.personalizationProfile)
+                }
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("recipes_list"),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item {
                         BeastCard(accentBorder = beast.lime.copy(alpha = 0.45f)) {
-                            Text("INDIAN RECIPE BUILDER", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                            Text("CUSTOM RECIPE BUILDER", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 "Combine household ingredients once, divide by servings, and log your exact home-cooked dish in 1 tap. Past food logs always retain historical macros.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = beast.textMuted
                             )
+                            if (hiddenStarterCount > 0 || activeAllergies.isNotBlank()) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    buildString {
+                                        append("Filtered for $activeDiet")
+                                        if (activeAllergies.isNotBlank()) append(" • Exclusions: $activeAllergies")
+                                        if (hiddenStarterCount > 0) append(" ($hiddenStarterCount incompatible starter recipe${if (hiddenStarterCount == 1) "" else "s"} hidden; your custom recipes are always preserved)")
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = beast.gold,
+                                    modifier = Modifier.testTag("recipes_filter_banner")
+                                )
+                            }
                             Spacer(Modifier.height(10.dp))
                             Button(
                                 onClick = { showRecipeBuilder = true },
@@ -448,18 +510,20 @@ fun NutritionScreen(
                             }
                         }
                     }
-                    if (state.recipes.isEmpty()) {
+                    if (partitionedRecipes.isEmpty()) {
                         item {
                             BeastEmptyState(
                                 icon = Icons.Default.MenuBook,
-                                title = "No Recipes Yet",
-                                description = "Create multi-ingredient recipes like Soya Pulao, Egg Bhurji, or Dal-Rice combos."
+                                title = "No Compatible Starter Recipes",
+                                description = "Create custom multi-ingredient recipes using your preferred staples ($proteinHint)."
                             )
                         }
                     } else {
-                        items(state.recipes, key = { it.id }) { recipe ->
+                        items(partitionedRecipes, key = { (recipe, _) -> recipe.id }) { (recipe, compat) ->
                             val srv = max(1, recipe.servings)
-                            BeastCard {
+                            BeastCard(
+                                accentBorder = if (compat.requiresUserVerification) beast.warning.copy(alpha = 0.65f) else null
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -472,6 +536,20 @@ fun NutritionScreen(
                                     IconButton(onClick = { viewModel.deleteRecipe(recipe) }) {
                                         Icon(Icons.Default.DeleteOutline, contentDescription = "Delete Recipe", tint = beast.textMuted)
                                     }
+                                }
+                                if (compat.requiresUserVerification) {
+                                    Spacer(Modifier.height(6.dp))
+                                    BeastBadge(
+                                        text = if (!compat.isCompatible) "DIET / ALLERGY CONFLICT" else "UNVERIFIED INGREDIENTS",
+                                        color = beast.warning,
+                                        modifier = Modifier.testTag("recipe_warning_badge_${recipe.id}")
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        compat.summary,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = beast.warning
+                                    )
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(
@@ -487,9 +565,12 @@ fun NutritionScreen(
                                 Spacer(Modifier.height(10.dp))
                                 Button(
                                     onClick = { viewModel.logRecipe(recipe, 1.0, recipe.mealCategory, activeDate) },
-                                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                                    modifier = Modifier.fillMaxWidth().height(48.dp)
                                 ) {
-                                    Text("Log 1 Serving to ${DateUtils.shortDate(activeDate)}")
+                                    Text(
+                                        if (!compat.isCompatible) "Log Anyway (Check Ingredients)"
+                                        else "Log 1 Serving to ${DateUtils.shortDate(activeDate)}"
+                                    )
                                 }
                             }
                         }
@@ -497,16 +578,39 @@ fun NutritionScreen(
                 }
             }
 
-            // TAB 3: AFFORDABLE GREEK GOD MEAL PLANS & TEMPLATES
+            // TAB 3: PERSONALIZED HOUSEHOLD MEAL PLANS & TEMPLATES
             3 -> {
                 var filterTag by remember { mutableStateOf("ALL") }
-                val templates = state.mealTemplates.filter { t ->
+                var respectDietTemplates by remember { mutableStateOf(true) }
+                val baseTemplates = remember(state.mealTemplates, activeDiet, activeAllergies, respectDietTemplates) {
+                    if (respectDietTemplates) {
+                        PersonalizedNutritionEngine.filterMealTemplates(state.mealTemplates, activeDiet, activeAllergies)
+                    } else {
+                        state.mealTemplates
+                    }
+                }
+                val templates = baseTemplates.filter { t ->
                     when (filterTag) {
-                        "OFFICE" -> t.isOfficeFriendly
+                        "WORKBOX" -> t.isOfficeFriendly
                         "NOCOOK" -> t.isNoCook
                         "VEG" -> t.dietType == "Veg"
                         else -> true
                     }
+                }
+                val dietBlueprint = remember(
+                    state.foods, state.goals.dailyCalories, state.goals.proteinTargetG,
+                    activeDiet, activeAllergies, state.personalizationProfile
+                ) {
+                    PersonalizedNutritionEngine.buildDailyMealBlueprint(
+                        foods = state.foods,
+                        calorieTarget = state.goals.dailyCalories,
+                        proteinTargetG = state.goals.proteinTargetG,
+                        dietaryPreference = activeDiet,
+                        allergiesCsv = activeAllergies,
+                        mealFrequency = state.personalizationProfile?.mealFrequency ?: 3,
+                        mealPrepMinutes = state.personalizationProfile?.mealPrepMinutes ?: 30,
+                        monthlyFoodBudgetInr = state.personalizationProfile?.monthlyFoodBudgetInr ?: state.profile.monthlyFitnessBudgetInr
+                    )
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -515,60 +619,139 @@ fun NutritionScreen(
                 ) {
                     item {
                         BeastCard {
-                            Text("MINIMUM VIABLE HOUSEHOLD ROTATION (~2500 KCAL)", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                            Text(
+                                "HOUSEHOLD ROTATION (~${state.goals.dailyCalories} KCAL • ${state.goals.proteinTargetG}G PROTEIN)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = beast.lime
+                            )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Rotate boiled eggs, egg bhurji, soya curry/pulao/air-fried soya, chana chaat, dal rice, curd rice, milk banana, and roasted chana. No mandatory excessive eggs or soya.",
+                                buildString {
+                                    append("Filtered for your $activeDiet preference")
+                                    if (activeAllergies.isNotBlank()) append(" (excluding $activeAllergies)")
+                                    append(". Scale portions to match your personal calorie and protein targets.")
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = beast.textMuted
                             )
                             Spacer(Modifier.height(8.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(listOf("ALL" to "All", "OFFICE" to "Office Box", "NOCOOK" to "No-Cook", "VEG" to "Veg")) { (k, l) ->
+                                item {
+                                    FilterChip(
+                                        selected = respectDietTemplates,
+                                        onClick = { respectDietTemplates = !respectDietTemplates },
+                                        label = { Text("My Diet Safe") },
+                                        modifier = Modifier.testTag("meal_plan_diet_safe_chip")
+                                    )
+                                }
+                                items(listOf("ALL" to "All", "WORKBOX" to "Portable Box", "NOCOOK" to "No-Cook", "VEG" to "Veg")) { (k, l) ->
                                     FilterChip(selected = filterTag == k, onClick = { filterTag = k }, label = { Text(l) })
                                 }
                             }
                         }
                     }
-                    items(templates, key = { it.id }) { tpl ->
-                        BeastCard {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(tpl.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                BeastBadge("${tpl.prepTimeMin}m", beast.hydration)
+                    if (dietBlueprint.isNotEmpty()) {
+                        item {
+                            BeastCard(accentBorder = beast.gold.copy(alpha = 0.4f)) {
+                                Text("PERSONALIZED DAILY MEAL BLUEPRINT ($activeDiet)", style = MaterialTheme.typography.labelSmall, color = beast.gold)
+                                Spacer(Modifier.height(6.dp))
+                                dietBlueprint.forEach { slot ->
+                                    Text(
+                                        "${slot.slotTitle}: ${slot.itemsSummary}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        "~${slot.estimatedKcal} kcal • ~${slot.estimatedProteinG}g P • ~₹${slot.estimatedCostInr} • ${slot.prepNote}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = beast.textMuted
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                }
                             }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "${tpl.totalKcal.roundToInt()} kcal • ${tpl.totalProteinG}g P • ${tpl.totalCarbsG.roundToInt()}g C • ${tpl.totalFatG.roundToInt()}g F • Est Extra ₹${tpl.estExtraCostInr.roundToInt()}",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = beast.gold
+                        }
+                    }
+                    if (templates.isEmpty()) {
+                        item {
+                            BeastEmptyState(
+                                icon = Icons.Default.RestaurantMenu,
+                                title = "No Pre-Built Templates Match All Filters",
+                                description = "Your personalized daily blueprint above respects your exact diet & allergies, or toggle 'My Diet Safe' / build a custom recipe."
                             )
-                            Spacer(Modifier.height(4.dp))
-                            Text(tpl.notes, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                            Spacer(Modifier.height(10.dp))
-                            Button(
-                                onClick = { viewModel.logMealTemplate(tpl, activeDate) },
-                                modifier = Modifier.fillMaxWidth().height(44.dp).testTag("log_tpl_${tpl.id}")
-                            ) {
-                                Text("Log This Meal to ${DateUtils.shortDate(activeDate)}")
+                        }
+                    } else {
+                        items(templates, key = { it.id }) { tpl ->
+                            BeastCard {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(tpl.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    BeastBadge("${tpl.prepTimeMin}m", beast.hydration)
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "${tpl.totalKcal.roundToInt()} kcal • ${tpl.totalProteinG}g P • ${tpl.totalCarbsG.roundToInt()}g C • ${tpl.totalFatG.roundToInt()}g F • Est Extra ₹${tpl.estExtraCostInr.roundToInt()}",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = beast.gold
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(tpl.notes, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                                Spacer(Modifier.height(10.dp))
+                                Button(
+                                    onClick = { viewModel.logMealTemplate(tpl, activeDate) },
+                                    modifier = Modifier.fillMaxWidth().height(44.dp).testTag("log_tpl_${tpl.id}")
+                                ) {
+                                    Text("Log This Meal to ${DateUtils.shortDate(activeDate)}")
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // TAB 4: PROTEIN GAP CALCULATOR & ₹ BUDGET SCENARIOS (Sections 15 & 16)
+            // TAB 4: PROTEIN GAP CALCULATOR & ₹ BUDGET SCENARIOS (Diet & Allergy Safe)
             4 -> {
                 var selectedBudgetTier by remember { mutableIntStateOf(1000) }
                 var customBudgetInput by remember { mutableStateOf("") }
                 val activeBudgetInr = customBudgetInput.toIntOrNull() ?: selectedBudgetTier
                 val gapGrams = max(0.0, state.goals.proteinTargetG - totalProt)
-                val gapOptions = remember(gapGrams) { BeastCalculations.proteinGapSuggestions(if (gapGrams > 0) gapGrams else 40.0) }
-                val proteinFoods = remember(state.foods) {
-                    state.foods.filter { it.proteinPer100g >= 3.0 && it.pricePerKgInr > 0 }
+                val remainingKcal = max(250.0, state.goals.dailyCalories - totalKcal)
+                val dietSafeGapClosers = remember(state.foods, gapGrams, remainingKcal, activeDiet, activeAllergies, activeBudgetInr) {
+                    PersonalizedNutritionEngine.suggestProteinGapClosers(
+                        foods = state.foods,
+                        remainingProteinG = if (gapGrams > 2.0) gapGrams else 35.0,
+                        remainingKcal = remainingKcal,
+                        dietaryPreference = activeDiet,
+                        allergiesCsv = activeAllergies,
+                        monthlyFoodBudgetInr = activeBudgetInr.toDouble(),
+                        limit = 5
+                    )
+                }
+                val proteinFoods = remember(state.foods, activeDiet, activeAllergies) {
+                    PersonalizedNutritionEngine.filterFoods(state.foods, activeDiet, activeAllergies)
+                        .filter { it.proteinPer100g >= 3.0 && it.pricePerKgInr > 0 }
                         .map { f -> BeastCalculations.computeProteinAffordability(f.name, f.pricePerKgInr, f.proteinPer100g, f.kcalPer100g) }
                         .sortedBy { it.costPer25gProteinInr }
                 }
+
+                val dietLower = activeDiet.lowercase()
+                val allergyLower = activeAllergies.lowercase()
+                val allowEggs = ("non" in dietLower || "egg" in dietLower) && "egg" !in allergyLower
+                val allowMeat = "non" in dietLower && "veg" !in dietLower.replace("non-veg", "").replace("non veg", "")
+                val allowDairy = "vegan" !in dietLower && "dairy" !in allergyLower && "lactose" !in allergyLower && "milk" !in allergyLower
+                val allowSoy = "soy" !in allergyLower
+                val allowPeanuts = "nut" !in allergyLower && "peanut" !in allergyLower
+
+                val staplePool = buildList {
+                    add("family dal/lentils")
+                    if (allowDairy) add("curd/milk/paneer")
+                    if (allowSoy) add("soya chunks/tofu")
+                    add("roasted chana/rajma/moong")
+                    if (allowPeanuts) add("peanuts/seeds")
+                    if (allowEggs) add("eggs")
+                    if (allowMeat) add("lean poultry/fish")
+                }.joinToString(", ")
+
+                val optionalProteinSupplement = if (allowDairy) "budget whey or plant protein" else "budget plant protein (pea/rice blend)"
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -577,33 +760,49 @@ fun NutritionScreen(
                 ) {
                     item {
                         BeastCard(accentBorder = beast.lime.copy(alpha = 0.45f)) {
-                            Text("INTERACTIVE PROTEIN GAP CALCULATOR", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                            Text("INTERACTIVE PROTEIN GAP CALCULATOR ($activeDiet)", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 if (gapGrams > 1.0) "Today's Gap: ${state.goals.proteinTargetG}g − ${BeastCalculations.round1(totalProt)}g = ${BeastCalculations.round1(gapGrams)}g needed"
-                                else "Target met today! Showing sample 40g gap combinations:",
+                                else "Target met today! Showing sample 35g diet-safe combinations:",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
+                            if (activeAllergies.isNotBlank()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    "Strictly excluding: $activeAllergies",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = beast.gold
+                                )
+                            }
                             Spacer(Modifier.height(8.dp))
-                            gapOptions.forEach { opt ->
-                                Surface(
-                                    color = beast.cardElevated,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp)) {
-                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                            Text(opt.title, style = MaterialTheme.typography.labelLarge)
-                                            BeastBadge(opt.tag, beast.gold)
+                            if (dietSafeGapClosers.isEmpty()) {
+                                Text(
+                                    "Add custom foods matching your exact dietary needs in the Foods tab to generate personalized gap closers.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = beast.textMuted
+                                )
+                            } else {
+                                dietSafeGapClosers.forEach { opt ->
+                                    Surface(
+                                        color = beast.cardElevated,
+                                        shape = RoundedCornerShape(10.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp)) {
+                                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                                Text(opt.food.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                                                BeastBadge("${opt.recommendedServings}x ${opt.food.defaultUnit}", beast.gold)
+                                            }
+                                            Text(
+                                                "+${BeastCalculations.round1(opt.proteinGainG)}g P • ${opt.kcalAdded.roundToInt()} kcal • ~₹${opt.estimatedCostInr.roundToInt()}",
+                                                fontFamily = JetBrainsMonoFontFamily,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = beast.lime
+                                            )
+                                            Text(opt.reason, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
                                         }
-                                        Text(
-                                            "+${opt.proteinG}g P • ${opt.kcal.roundToInt()} kcal • ~₹${opt.extraCostInr.roundToInt()} extra • ${opt.prepMinutes}m",
-                                            fontFamily = JetBrainsMonoFontFamily,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = beast.lime
-                                        )
-                                        Text(opt.details, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
                                     }
                                 }
                             }
@@ -638,18 +837,23 @@ fun NutritionScreen(
                             Spacer(Modifier.height(8.dp))
                             val dailyBudget = (activeBudgetInr / 30.0).roundToInt()
                             val scenarioDesc = when {
-                                activeBudgetInr <= 0 -> "₹0/mo Extra (Household-Only): Maximize family dal, curd (250g+), milk (400ml+), soya chunks, chana, peanuts & eggs already bought at home. Realistic total: 100–125g protein/day."
-                                activeBudgetInr <= 1200 -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Add 1.5kg dry soya chunks (~₹270) + extra eggs or roasted chana. Adds +35–40g protein/day → 130–145g total."
-                                activeBudgetInr <= 2500 -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): 120 eggs (~₹900) + 2kg soya (~₹360) + 2kg roasted chana/sattu (~₹320) + extra curd/paneer. Hits 145–160g/day effortlessly without whey."
-                                activeBudgetInr <= 3500 -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Full egg/soya/chana base + optional chicken breast or 1 budget whey concentrate tub ONLY if office time limits meals. Hits 155–175g/day."
-                                else -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Maximum convenience — eggs, soya, chicken/paneer/tofu rotation + optional 1 scoop whey post-workout. Only use if essential bills & emergency savings are secured."
+                                activeBudgetInr <= 0 -> "₹0/mo Extra (Household-Only): Maximize $staplePool already bought at home to reach your ${state.goals.proteinMinG}–${state.goals.proteinTargetG}g protein range without extra spending."
+                                activeBudgetInr <= 1200 -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Top up your highest-value $activeDiet staples ($staplePool) for an extra +25–35g/day toward ${state.goals.proteinTargetG}g."
+                                activeBudgetInr <= 2500 -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Dedicated weekly supply of $staplePool to hit ${state.goals.proteinTargetG}g/day reliably using whole foods without supplements."
+                                activeBudgetInr <= 3500 -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Full $activeDiet whole-food base ($staplePool) + optional $optionalProteinSupplement ONLY if schedule limits whole meals."
+                                else -> "₹$activeBudgetInr/mo (~₹$dailyBudget/day): Maximum variety across $staplePool + optional 1 scoop $optionalProteinSupplement post-workout. Only spend after essential bills & savings are secured."
                             }
-                            Text(scenarioDesc, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            Text(
+                                scenarioDesc,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = beast.textMuted,
+                                modifier = Modifier.testTag("budget_scenario_description")
+                            )
                         }
                     }
 
                     item {
-                        Text("COST PER 25g PROTEIN RANKING (EDITABLE LOCAL PRICES)", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                        Text("COST PER 25g PROTEIN RANKING ($activeDiet)", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                     }
                     items(proteinFoods) { row ->
                         BeastCard {

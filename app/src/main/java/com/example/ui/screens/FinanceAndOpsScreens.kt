@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.core.AscensionEngine
 import com.example.core.BeastCalculations
 import com.example.core.DateUtils
+import com.example.core.PersonalizedNutritionEngine
 import com.example.data.db.GroceryItemEntity
 import com.example.data.db.ScheduleBlockEntity
 import com.example.data.db.SupplementEntity
@@ -239,16 +241,55 @@ fun SupplementsScreen(
     val today = remember { DateUtils.todayIso() }
     var showAddDialog by remember { mutableStateOf(false) }
 
-    val evidenceGuide = listOf(
-        Triple("Creatine Monohydrate", "Strong Evidence", "3–5g/day for healthy adults. Supports strength & lean mass retention. Affordable."),
-        Triple("Whey Concentrate / Isolate", "Optional Convenience", "Just powdered milk protein. Use ONLY if household food leaves a persistent gap."),
-        Triple("Vitamin D3", "Individual / Medical", "Test blood levels & follow clinician dosing; common in indoor corporate workers."),
-        Triple("Omega-3 / Multivitamin", "Conditional", "Only if fatty fish or micronutrients are consistently missing from whole food."),
-        Triple("Electrolytes / Pre-Workout", "Situational / Optional", "Pinch of salt + water or plain coffee replaces expensive blends for most lifters."),
-        Triple("BCAAs", "Usually Unnecessary", "Redundant when hitting daily protein from eggs, soya, dairy, dal, or chicken."),
-        Triple("Mass Gainers", "Poor Fit", "Overpriced sugar + maltodextrin calories; counter-productive during fat loss."),
-        Triple("Fat Burners", "Avoid", "Overhyped stimulants with safety risks and negligible real fat-loss benefit.")
-    )
+    val activeDiet = state.profile.dietaryPreference
+    val activeAllergies = state.personalizationProfile?.allergiesCsv ?: ""
+    val proteinHint = remember(state.profile, state.personalizationProfile) {
+        AscensionEngine.practicalProteinExamples(state.profile, state.personalizationProfile)
+    }
+    val dairyRestricted = remember(activeDiet, activeAllergies) {
+        !PersonalizedNutritionEngine.evaluateTextCompatibility("whey milk dairy", activeDiet, activeAllergies).isCompatible
+    }
+    val seafoodRestricted = remember(activeDiet, activeAllergies) {
+        !PersonalizedNutritionEngine.evaluateTextCompatibility("fish seafood", activeDiet, activeAllergies).isCompatible
+    }
+
+    val evidenceGuide = remember(activeDiet, activeAllergies, proteinHint, dairyRestricted, seafoodRestricted) {
+        listOf(
+            Triple("Creatine Monohydrate", "Strong Evidence", "3–5g/day for healthy adults (discuss with clinician if pregnant, under 18, or managing kidney/medical conditions). Supports strength & lean mass retention."),
+            if (dairyRestricted) {
+                Triple("Plant Protein Powder (Pea / Rice Blend)", "Optional Convenience", "Dairy-free alternative to whey protein. Use ONLY if whole-food meals leave a persistent protein gap; verify allergen labels.")
+            } else {
+                Triple("Whey Concentrate / Isolate", "Optional Convenience", "Just powdered milk protein. Use ONLY if whole-food meals leave a persistent protein gap.")
+            },
+            Triple("Vitamin D3", "Individual / Medical", "Test blood levels & follow clinician dosing; common when daily sunlight exposure is limited."),
+            if (seafoodRestricted) {
+                Triple("Algae-Based Omega-3 (EPA/DHA) / Multivitamin", "Conditional", "Plant-based EPA/DHA option when fish/seafood is excluded from your diet; confirm with a clinician.")
+            } else {
+                Triple("Omega-3 / Multivitamin", "Conditional", "Only if fatty fish or key micronutrients are consistently missing from whole foods.")
+            },
+            Triple("Electrolytes / Pre-Workout", "Situational / Optional", "Pinch of salt + water or plain coffee replaces expensive blends for most lifters."),
+            Triple("BCAAs", "Usually Unnecessary", "Redundant when hitting daily protein from whole-food staples ($proteinHint)."),
+            Triple("Mass Gainers", "Poor Fit", "Overpriced sugar + maltodextrin calories; counter-productive during fat loss."),
+            Triple("Fat Burners", "Avoid", "Overhyped stimulants with safety risks and negligible real fat-loss benefit.")
+        )
+    }
+
+    val visibleSupplements = remember(state.supplements, activeDiet, activeAllergies) {
+        state.supplements.mapNotNull { s ->
+            val compat = PersonalizedNutritionEngine.evaluateSupplementCompatibility(
+                name = s.name,
+                notes = s.notes,
+                dietaryPreference = activeDiet,
+                allergiesCsv = activeAllergies
+            )
+            val isUnmodifiedStarter = PersonalizedNutritionEngine.isSeededStarterSupplement(s) && !s.isActive
+            if (isUnmodifiedStarter && !compat.isCompatible) {
+                null
+            } else {
+                s to compat
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -264,19 +305,40 @@ fun SupplementsScreen(
         }
     ) { pad ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(pad),
+            modifier = Modifier.fillMaxSize().padding(pad).testTag("supplements_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { Text("YOUR SUPPLEMENT INVENTORY", style = MaterialTheme.typography.labelSmall, color = beast.lime) }
-            items(state.supplements, key = { it.id }) { s ->
+            item {
+                Text(
+                    "YOUR SUPPLEMENT INVENTORY ($activeDiet" +
+                        if (activeAllergies.isNotBlank()) " • Excludes $activeAllergies)" else ")",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = beast.lime
+                )
+            }
+            items(visibleSupplements, key = { (s, _) -> s.id }) { (s, compat) ->
                 val takenToday = state.supplementLogs.any { it.localDate == today && it.supplementId == s.id }
-                BeastCard(accentBorder = if (s.isActive) beast.lime.copy(alpha = 0.45f) else null) {
+                BeastCard(
+                    accentBorder = when {
+                        !compat.isCompatible -> beast.warning.copy(alpha = 0.65f)
+                        s.isActive -> beast.lime.copy(alpha = 0.45f)
+                        else -> null
+                    }
+                ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(s.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text("${s.doseText} • ${s.remainingServings}/${s.totalServings} servings left • ₹${s.priceInr.roundToInt()}", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                            Text(s.notes, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            if (s.notes.isNotBlank()) {
+                                Text(s.notes, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            }
+                            if (!compat.isCompatible) {
+                                Spacer(Modifier.height(4.dp))
+                                BeastBadge("DIET / ALLERGY CONFLICT", beast.warning, modifier = Modifier.testTag("supplement_warning_${s.id}"))
+                                Spacer(Modifier.height(2.dp))
+                                Text(compat.summary, style = MaterialTheme.typography.bodySmall, color = beast.warning)
+                            }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -284,11 +346,14 @@ fun SupplementsScreen(
                         Button(
                             onClick = { viewModel.logSupplementTaken(s, today) },
                             enabled = !takenToday,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).height(48.dp)
                         ) {
                             Text(if (takenToday) "Taken Today ✓" else "Log Dose Today")
                         }
-                        OutlinedButton(onClick = { viewModel.saveSupplement(s.copy(isActive = !s.isActive)) }) {
+                        OutlinedButton(
+                            onClick = { viewModel.saveSupplement(s.copy(isActive = !s.isActive)) },
+                            modifier = Modifier.height(48.dp)
+                        ) {
                             Text(if (s.isActive) "Active" else "Inactive")
                         }
                     }
@@ -299,7 +364,7 @@ fun SupplementsScreen(
             items(evidenceGuide) { (name, tier, desc) ->
                 BeastCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         BeastBadge(tier, if (tier == "Avoid" || tier == "Poor Fit") beast.warning else beast.gold)
                     }
                     Spacer(Modifier.height(4.dp))
@@ -366,6 +431,32 @@ fun GroceriesAndPrepScreen(
     val beast = LocalBeastColors.current
     var showAddGrocery by remember { mutableStateOf(false) }
 
+    val activeDiet = state.profile.dietaryPreference
+    val activeAllergies = state.personalizationProfile?.allergiesCsv ?: ""
+    val partitionedGroceries = remember(state.groceryItems, activeDiet, activeAllergies) {
+        PersonalizedNutritionEngine.partitionGroceriesForUser(
+            groceries = state.groceryItems,
+            dietaryPreference = activeDiet,
+            allergiesCsv = activeAllergies
+        )
+    }
+    val hiddenGroceryCount = (state.groceryItems.size - partitionedGroceries.size).coerceAtLeast(0)
+    val shoppingSuggestions = remember(state.foods, state.groceryItems, activeDiet, activeAllergies, state.profile.monthlyFitnessBudgetInr) {
+        val existingNames = state.groceryItems.map { it.name.trim().lowercase() }.toSet()
+        PersonalizedNutritionEngine.generatePersonalizedShoppingSuggestions(
+            foods = state.foods,
+            dietaryPreference = activeDiet,
+            allergiesCsv = activeAllergies,
+            monthlyFoodBudgetInr = state.personalizationProfile?.monthlyFoodBudgetInr ?: state.profile.monthlyFitnessBudgetInr,
+            limit = 5
+        ).filterNot { it.name.trim().lowercase() in existingNames }
+    }
+    val relevantAppliances = remember(state.kitchenAppliances, activeDiet, activeAllergies) {
+        state.kitchenAppliances.filter { app ->
+            app.isOwned || PersonalizedNutritionEngine.isKitchenApplianceRelevant(app.name, activeDiet, activeAllergies)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -380,7 +471,7 @@ fun GroceriesAndPrepScreen(
         }
     ) { pad ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(pad),
+            modifier = Modifier.fillMaxSize().padding(pad).testTag("groceries_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -389,19 +480,67 @@ fun GroceriesAndPrepScreen(
                     Text("WEEKLY MEAL PREP CADENCE & FOOD SAFETY", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "• Sunday Prep (45 min): Pressure-cook chana/dal, portion dry soya chunks, wash lunch boxes, check egg & curd stock.\n" +
-                            "• Nightly (10 min at 9 PM): Lay out gym clothes, pack tomorrow's office tiffin + roasted chana snack.\n" +
-                            "• Wednesday Replenish: Refresh boiled chana/soya & restock eggs/bananas.\n" +
-                            "• Safety: Cool rice quickly before refrigerating (consume within 24–48h); keep boiled eggs chilled (2–3 days); reheat office boxes steaming hot.",
+                        "• Sunday Prep (45 min): Batch-cook your core legumes/grains, portion your preferred dietary proteins, wash meal containers, and check fridge stock.\n" +
+                            "• Nightly (10 min): Lay out workout clothes, pack tomorrow's meal box and high-protein snack.\n" +
+                            "• Mid-Week Replenish: Refresh prepped staples, fruits, and vegetables.\n" +
+                            "• Food Safety: Cool cooked rice/grains quickly before refrigerating (consume within 24–48h); keep chilled proteins cold; reheat packed meals steaming hot.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )
+                    if (hiddenGroceryCount > 0 || activeAllergies.isNotBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            buildString {
+                                append("Personalized for $activeDiet")
+                                if (activeAllergies.isNotBlank()) append(" • Exclusions: $activeAllergies")
+                                if (hiddenGroceryCount > 0) append(" ($hiddenGroceryCount incompatible default staple${if (hiddenGroceryCount == 1) "" else "s"} hidden)")
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = beast.gold,
+                            modifier = Modifier.testTag("groceries_filter_banner")
+                        )
+                    }
+                }
+            }
+
+            if (shoppingSuggestions.isNotEmpty()) {
+                item {
+                    BeastCard(accentBorder = beast.gold.copy(alpha = 0.45f)) {
+                        Text("RECOMMENDED FOR YOUR MEAL PLAN ($activeDiet)", style = MaterialTheme.typography.labelSmall, color = beast.gold)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Diet- and allergy-checked staples matched to your protein & budget goals.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = beast.textMuted
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        shoppingSuggestions.forEach { sug ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(sug.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                    Text("${sug.quantityText} • Est ₹${sug.estimatedCostInr.roundToInt()}", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                                }
+                                OutlinedButton(
+                                    onClick = { viewModel.upsertGroceryItem(sug) },
+                                    modifier = Modifier.height(40.dp)
+                                ) {
+                                    Text("+ Add")
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
             item { Text("GROCERY STOCK & SHOPPING LIST", style = MaterialTheme.typography.labelSmall, color = beast.gold) }
-            items(state.groceryItems, key = { it.id }) { g ->
-                BeastCard {
+            items(partitionedGroceries, key = { (g, _) -> g.id }) { (g, compat) ->
+                BeastCard(
+                    accentBorder = if (compat.requiresUserVerification) beast.warning.copy(alpha = 0.65f) else null
+                ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -409,6 +548,15 @@ fun GroceriesAndPrepScreen(
                                 BeastBadge(g.availability, if (g.availability == "FAMILY") beast.lime else beast.gold)
                             }
                             Text("${g.quantityText} • Est ₹${g.estimatedCostInr.roundToInt()}", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            if (compat.requiresUserVerification) {
+                                Spacer(Modifier.height(4.dp))
+                                BeastBadge(
+                                    if (!compat.isCompatible) "DIET / ALLERGY CONFLICT" else "CHECK LABEL",
+                                    beast.warning,
+                                    modifier = Modifier.testTag("grocery_warning_${g.id}")
+                                )
+                                Text(compat.summary, style = MaterialTheme.typography.bodySmall, color = beast.warning)
+                            }
                         }
                         Row {
                             FilterChip(
@@ -422,7 +570,7 @@ fun GroceriesAndPrepScreen(
             }
 
             item { Text("OWNED KITCHEN APPLIANCES (ZERO DUPLICATES)", style = MaterialTheme.typography.labelSmall, color = beast.hydration) }
-            items(state.kitchenAppliances, key = { it.name }) { app ->
+            items(relevantAppliances, key = { it.name }) { app ->
                 BeastCard(onClick = { viewModel.toggleApplianceOwned(app) }) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -492,7 +640,7 @@ fun CorporateScheduleScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Corporate Schedule") },
+                title = { Text("Daily Schedule") },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
@@ -510,9 +658,9 @@ fun CorporateScheduleScreen(
         ) {
             item {
                 BeastCard(accentBorder = beast.recovery.copy(alpha = 0.45f)) {
-                    Text("PROTECT SLEEP & MORNING TRAINING", style = MaterialTheme.typography.labelSmall, color = beast.recovery)
+                    Text("PROTECT SLEEP & TRAINING RHYTHM", style = MaterialTheme.typography.labelSmall, color = beast.recovery)
                     Text(
-                        "Default 5:30 AM wake → 6–7 AM gym (10m travel assumed) → 8 AM office leave → 8:30 PM return → 10 PM lights out. Export .ICS to sync recurring alerts into Google Calendar.",
+                        "Customize your daily wake, workout, meal, work/study, and sleep blocks below. Export .ICS to sync recurring blocks into Google Calendar.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )

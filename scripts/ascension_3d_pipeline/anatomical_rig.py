@@ -300,9 +300,35 @@ def _build_limb_tube(
     _append_lofted_tube(prim, rings, radial_segs=radial_segs, cap_bottom=cap_ends, cap_top=cap_ends)
 
 
+ANATOMICAL_BUILD_PROFILES: Dict[str, Dict[str, float]] = {
+    "neutral": {
+        "shoulder_x": 1.00,
+        "waist_x": 1.00,
+        "hip_x": 1.00,
+        "chest_z": 1.00,
+        "limb_scale": 1.00,
+    },
+    "masculine": {
+        "shoulder_x": 1.07,
+        "waist_x": 0.99,
+        "hip_x": 0.96,
+        "chest_z": 1.04,
+        "limb_scale": 1.04,
+    },
+    "feminine": {
+        "shoulder_x": 0.91,
+        "waist_x": 0.90,
+        "hip_x": 1.07,
+        "chest_z": 0.98,
+        "limb_scale": 0.94,
+    },
+}
+
+
 def build_anatomical_character_primitives(
     primary_materials: Dict[str, str],
     secondary_materials: Dict[str, str],
+    build_profile: str = "neutral",
 ) -> Tuple[List[MaterialSpec], List[MeshPrimitiveData]]:
     """
     Builds the complete skinned athletic character:
@@ -310,7 +336,15 @@ def build_anatomical_character_primitives(
     - `mat_athletic_shorts`: Fitted matte obsidian compression shorts + gold waistband accent
     - `mat_athletic_shoes`: Sculpted training shoes on feet
     - Dedicated flush sculpted muscle-group primitives for Primary (Warm Amber) & Secondary (System Blue)
+    - Supports `build_profile` (`neutral`, `masculine`, `feminine`) using the identical 21-joint rig
+      so animations remain 100% shared without duplicating animation data.
     """
+    prof = ANATOMICAL_BUILD_PROFILES.get(build_profile, ANATOMICAL_BUILD_PROFILES["neutral"])
+    sh_x = prof["shoulder_x"]
+    wa_x = prof["waist_x"]
+    hp_x = prof["hip_x"]
+    ch_z = prof["chest_z"]
+
     materials: List[MaterialSpec] = [
         MaterialSpec("mat_body_graphite", COLOR_BODY_GRAPHITE, metallic=0.08, roughness=0.44),
         MaterialSpec("mat_athletic_shorts", COLOR_SHORTS_OBSIDIAN, metallic=0.04, roughness=0.70),
@@ -326,17 +360,17 @@ def build_anatomical_character_primitives(
     shorts_trim = make_prim("mat_shorts_trim")
     shoes = make_prim("mat_athletic_shoes")
 
-    # 1. CONTINUOUS SCULPTED ATHLETIC TORSO (Pelvis -> Tapered Waist -> V-Taper Ribcage/Chest -> Traps -> Neck)
+    # 1. CONTINUOUS SCULPTED ATHLETIC TORSO (Pelvis -> Tapered Waist -> Ribcage/Chest -> Traps -> Neck)
     torso_rings = [
-        ((0.0, 0.865, 0.000), 0.142, 0.104, -0.004, (0, 1, 0, 0), (1.00, 0.00, 0.0, 0.0), "torso_pelvis"),
-        ((0.0, 0.935, 0.000), 0.156, 0.114, -0.004, (0, 1, 0, 0), (0.90, 0.10, 0.0, 0.0), "torso_pelvis"),
-        ((0.0, 1.005, 0.000), 0.144, 0.104, 0.002, (0, 1, 0, 0), (0.60, 0.40, 0.0, 0.0), "torso_abs"),
-        ((0.0, 1.075, 0.000), 0.136, 0.098, 0.006, (0, 1, 2, 0), (0.20, 0.72, 0.08, 0.0), "torso_abs"),
-        ((0.0, 1.150, 0.000), 0.148, 0.106, 0.008, (1, 2, 0, 0), (0.50, 0.50, 0.0, 0.0), "torso_abs"),
-        ((0.0, 1.225, 0.000), 0.172, 0.118, 0.010, (1, 2, 0, 0), (0.22, 0.78, 0.0, 0.0), "torso_chest"),
-        ((0.0, 1.300, 0.000), 0.198, 0.128, 0.012, (2, 5, 9, 0), (0.88, 0.06, 0.06, 0.0), "torso_chest"),
-        ((0.0, 1.368, 0.000), 0.212, 0.126, 0.008, (2, 5, 9, 0), (0.82, 0.09, 0.09, 0.0), "torso_chest"),
-        ((0.0, 1.418, 0.000), 0.184, 0.104, 0.002, (2, 3, 5, 9), (0.60, 0.24, 0.08, 0.08), "none"),
+        ((0.0, 0.865, 0.000), 0.142 * hp_x, 0.104 * hp_x, -0.004, (0, 1, 0, 0), (1.00, 0.00, 0.0, 0.0), "torso_pelvis"),
+        ((0.0, 0.935, 0.000), 0.156 * hp_x, 0.114 * hp_x, -0.004, (0, 1, 0, 0), (0.90, 0.10, 0.0, 0.0), "torso_pelvis"),
+        ((0.0, 1.005, 0.000), 0.144 * wa_x, 0.104, 0.002, (0, 1, 0, 0), (0.60, 0.40, 0.0, 0.0), "torso_abs"),
+        ((0.0, 1.075, 0.000), 0.136 * wa_x, 0.098, 0.006, (0, 1, 2, 0), (0.20, 0.72, 0.08, 0.0), "torso_abs"),
+        ((0.0, 1.150, 0.000), 0.148 * (0.5 * wa_x + 0.5 * sh_x), 0.106, 0.008, (1, 2, 0, 0), (0.50, 0.50, 0.0, 0.0), "torso_abs"),
+        ((0.0, 1.225, 0.000), 0.172 * sh_x, 0.118 * ch_z, 0.010, (1, 2, 0, 0), (0.22, 0.78, 0.0, 0.0), "torso_chest"),
+        ((0.0, 1.300, 0.000), 0.198 * sh_x, 0.128 * ch_z, 0.012, (2, 5, 9, 0), (0.88, 0.06, 0.06, 0.0), "torso_chest"),
+        ((0.0, 1.368, 0.000), 0.212 * sh_x, 0.126 * ch_z, 0.008, (2, 5, 9, 0), (0.82, 0.09, 0.09, 0.0), "torso_chest"),
+        ((0.0, 1.418, 0.000), 0.184 * sh_x, 0.104, 0.002, (2, 3, 5, 9), (0.60, 0.24, 0.08, 0.08), "none"),
         ((0.0, 1.455, 0.000), 0.092, 0.074, 0.000, (2, 3, 0, 0), (0.26, 0.74, 0.0, 0.0), "none"),
         ((0.0, 1.495, 0.000), 0.060, 0.060, 0.002, (3, 4, 0, 0), (0.76, 0.24, 0.0, 0.0), "none"),
         ((0.0, 1.545, 0.000), 0.054, 0.056, 0.005, (3, 4, 0, 0), (0.42, 0.58, 0.0, 0.0), "none"),
@@ -402,14 +436,14 @@ def build_anatomical_character_primitives(
 
     # 4. ATHLETIC COMPRESSION SHORTS + METALLIC GOLD WAISTBAND TRIM
     shorts_torso = [
-        ((0.0, 0.855, 0.00), 0.151, 0.116, -0.004, (0, 1, 0, 0), (0.95, 0.05, 0.0, 0.0), "torso_pelvis"),
-        ((0.0, 0.935, 0.00), 0.163, 0.122, -0.004, (0, 1, 0, 0), (0.88, 0.12, 0.0, 0.0), "torso_pelvis"),
-        ((0.0, 0.992, 0.00), 0.153, 0.112, 0.002, (0, 1, 0, 0), (0.62, 0.38, 0.0, 0.0), "torso_abs"),
+        ((0.0, 0.855, 0.00), 0.151 * hp_x, 0.116 * hp_x, -0.004, (0, 1, 0, 0), (0.95, 0.05, 0.0, 0.0), "torso_pelvis"),
+        ((0.0, 0.935, 0.00), 0.163 * hp_x, 0.122 * hp_x, -0.004, (0, 1, 0, 0), (0.88, 0.12, 0.0, 0.0), "torso_pelvis"),
+        ((0.0, 0.992, 0.00), 0.153 * wa_x, 0.112, 0.002, (0, 1, 0, 0), (0.62, 0.38, 0.0, 0.0), "torso_abs"),
     ]
     _append_lofted_tube(shorts, shorts_torso, radial_segs=20, cap_bottom=True, cap_top=True)
     trim_rings = [
-        ((0.0, 0.986, 0.00), 0.156, 0.115, 0.002, (0, 1, 0, 0), (0.62, 0.38, 0.0, 0.0), "torso_abs"),
-        ((0.0, 1.008, 0.00), 0.155, 0.114, 0.002, (0, 1, 0, 0), (0.56, 0.44, 0.0, 0.0), "torso_abs"),
+        ((0.0, 0.986, 0.00), 0.156 * wa_x, 0.115, 0.002, (0, 1, 0, 0), (0.62, 0.38, 0.0, 0.0), "torso_abs"),
+        ((0.0, 1.008, 0.00), 0.155 * wa_x, 0.114, 0.002, (0, 1, 0, 0), (0.56, 0.44, 0.0, 0.0), "torso_abs"),
     ]
     _append_lofted_tube(shorts_trim, trim_rings, radial_segs=20, cap_bottom=False, cap_top=False)
     for side, hip in [(-1.0, 13), (1.0, 17)]:
@@ -477,9 +511,9 @@ def _populate_muscle_zone_geometry(prim: MeshPrimitiveData, zone: str) -> None:
     elif zone == "chest":
         for side, clav in [(-1.0, 5), (1.0, 9)]:
             _append_skinned_ellipsoid(
-                prim, (side * 0.088, 1.298, 0.106), (0.092, 0.064, 0.040),
+                prim, (side * 0.088, 1.308, 0.098), (0.094, 0.062, 0.028),
                 (2, clav, 0, 0), (0.85, 0.15, 0.0, 0.0),
-                lat_segs=9, lon_segs=14, tilt_deg=(4.0, -side * 14.0, side * 5.0), taper_y=0.08
+                lat_segs=9, lon_segs=14, tilt_deg=(4.0, -side * 15.0, side * 5.0), taper_y=0.06
             )
     elif zone == "front_delts":
         for side, clav, sh in [(-1.0, 5, 6), (1.0, 9, 10)]:
@@ -597,6 +631,13 @@ def _populate_muscle_zone_geometry(prim: MeshPrimitiveData, zone: str) -> None:
                 prim, (side * 0.094, 0.905, 0.076), (0.054, 0.068, 0.036),
                 (0, hip, 0, 0), (0.45, 0.55, 0.0, 0.0),
                 lat_segs=7, lon_segs=12
+            )
+    elif zone == "obliques":
+        for side in (-1.0, 1.0):
+            _append_skinned_ellipsoid(
+                prim, (side * 0.126, 1.090, 0.048), (0.036, 0.098, 0.056),
+                (1, 0, 2, 0), (0.64, 0.20, 0.16, 0.0),
+                lat_segs=8, lon_segs=12, taper_y=-0.12
             )
 
 

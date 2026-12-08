@@ -99,7 +99,7 @@ fun BriefingsAndMissionsScreen(
     val missions = remember(
         todayTemplate, state.sessions, state.foodLogs, state.waterLogs, state.stepLogs,
         state.sleepLogs, state.recoveryLogs, state.supplementLogs, state.supplements,
-        state.habitLogs, state.expenses, state.goals, state.missionOverrides
+        state.habitLogs, state.expenses, state.goals, state.missionOverrides, state.personalizationProfile
     ) {
         AscensionEngine.buildDailyMissions(
             todayIso = today,
@@ -115,7 +115,9 @@ fun BriefingsAndMissionsScreen(
             habitLogs = state.habitLogs,
             expenses = state.expenses,
             goals = state.goals,
-            overrides = state.missionOverrides
+            overrides = state.missionOverrides,
+            personalization = state.personalizationProfile,
+            profile = state.profile
         )
     }
 
@@ -186,7 +188,7 @@ fun BriefingsAndMissionsScreen(
     }
 
     val eveningBriefing = remember(
-        missions, state.sessions, state.foodLogs, state.expenses, state.goals, programTemplates, today
+        missions, state.sessions, state.foodLogs, state.expenses, state.goals, programTemplates, state.personalizationProfile, today
     ) {
         val todayFood = state.foodLogs.filter { it.localDate == today }
         val todaySpend = state.expenses.filter { it.localDate == today }.sumOf { it.amountInr }
@@ -200,7 +202,9 @@ fun BriefingsAndMissionsScreen(
             todayKcal = todayFood.sumOf { it.kcal },
             todaySpendInr = todaySpend,
             goals = state.goals,
-            tomorrowTemplate = programTemplates.firstOrNull { it.dayOfWeek == tomorrowDow }
+            tomorrowTemplate = programTemplates.firstOrNull { it.dayOfWeek == tomorrowDow },
+            personalization = state.personalizationProfile,
+            profile = state.profile
         )
     }
 
@@ -457,7 +461,7 @@ fun BriefingsAndMissionsScreen(
                             color = colors.spartanGold.copy(alpha = 0.16f),
                             border = BorderStroke(1.dp, colors.spartanGold.copy(alpha = 0.55f)),
                             modifier = Modifier
-                                .defaultMinSize(minHeight = 44.dp)
+                                .defaultMinSize(minHeight = 48.dp)
                                 .testTag("add_custom_mission_btn")
                         ) {
                             Row(

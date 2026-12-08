@@ -131,6 +131,7 @@ fun AscensionSystemNotification(
         shadowElevation = 8.dp,
         modifier = modifier
             .fillMaxWidth()
+            .imePadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag("ascension_system_notification")
@@ -202,7 +203,7 @@ fun AscensionSystemNotification(
                 IconButton(
                     onClick = { snackbarData.dismiss() },
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .testTag("ascension_notification_dismiss_btn")
                 ) {
                     Icon(
@@ -368,7 +369,7 @@ fun AscensionAchievementReveal(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFF4F4F5),
-                            maxLines = 2,
+                            maxLines = 3,
                             overflow = TextOverflow.Ellipsis
                         )
                         Row(

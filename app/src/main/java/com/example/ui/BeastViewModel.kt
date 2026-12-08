@@ -10,6 +10,9 @@ import com.example.core.AscensionEngine
 import com.example.core.BeastCalculations
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
+import com.example.core.PersonalizationEngine
+import com.example.core.PersonalizedWorkoutGenerator
+import com.example.core.WomensHealthEngine
 import com.example.data.BeastRepository
 import com.example.data.ai.BeastCoachEngine
 import com.example.data.ai.CoachContextSnapshot
@@ -53,7 +56,7 @@ enum class BeastRoute(val label: String) {
     FINANCE("Fitness Finance & Budget"),
     SUPPLEMENTS("Supplements"),
     GROCERIES("Groceries & Meal Prep"),
-    SCHEDULE("Corporate Schedule"),
+    SCHEDULE("Daily Schedule"),
     REPORTS("Weekly & Monthly Reports"),
     ACTION_PLAN("Start Here & Golden Rules"),
     SETTINGS("Settings"),
@@ -69,7 +72,10 @@ enum class BeastRoute(val label: String) {
     JOURNAL("Future-Self Journal"),
     // 2.1 Cult Command Centre modules
     CULT_HUB("Cult Command Centre"),
-    GYM_PREP("Gym Preparation")
+    GYM_PREP("Gym Preparation"),
+    // 5.5 Universal Personalization & Opt-In Women's Health
+    PERSONALIZATION("Personalization Engine"),
+    WOMENS_HEALTH("Goddess Health & Performance")
 }
 
 data class BeastAppState(
@@ -124,7 +130,13 @@ data class BeastAppState(
     val gymEquipmentProfiles: List<GymEquipmentProfileEntity> = emptyList(),
     val gymBagItems: List<GymBagItemEntity> = emptyList(),
     val trainerFeedback: List<TrainerFeedbackEntity> = emptyList(),
-    val pendingAttendanceSuggestion: WorkoutSessionEntity? = null
+    val pendingAttendanceSuggestion: WorkoutSessionEntity? = null,
+    // 5.5 Universal Personalization & Opt-In Women's Health state
+    val personalizationProfile: UserPersonalizationProfileEntity? = null,
+    val nutritionTargetHistory: List<NutritionTargetHistoryEntity> = emptyList(),
+    val menstrualCycles: List<MenstrualCycleEntity> = emptyList(),
+    val wellnessSymptomLogs: List<WellnessSymptomLogEntity> = emptyList(),
+    val womensWellnessPreferences: WomensWellnessPreferencesEntity? = null
 )
 
 class BeastViewModel(application: Application) : AndroidViewModel(application) {
@@ -233,7 +245,8 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                 val transition = rankUpCoordinator.evaluate(
                     totalXp = totalXp,
                     customThresholdsCsv = _state.value.settings.customRankThresholdsCsv,
-                    gamificationEnabled = _state.value.settings.gamificationEnabled
+                    gamificationEnabled = _state.value.settings.gamificationEnabled,
+                    appearanceStyle = AscensionEngine.resolveAppearanceStyle(_state.value.personalizationProfile)
                 )
                 if (transition != null) {
                     _pendingRankUpTransition.value = transition
@@ -258,6 +271,11 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.gymEquipmentProfiles.collect { v -> _state.update { it.copy(gymEquipmentProfiles = v) } } }
         viewModelScope.launch { repository.gymBagItems.collect { v -> _state.update { it.copy(gymBagItems = v) } } }
         viewModelScope.launch { repository.trainerFeedback.collect { v -> _state.update { it.copy(trainerFeedback = v) } } }
+        viewModelScope.launch { repository.personalizationProfile.collect { v -> _state.update { it.copy(personalizationProfile = v) } } }
+        viewModelScope.launch { repository.nutritionTargetHistory.collect { v -> _state.update { it.copy(nutritionTargetHistory = v) } } }
+        viewModelScope.launch { repository.menstrualCycles.collect { v -> _state.update { it.copy(menstrualCycles = v) } } }
+        viewModelScope.launch { repository.wellnessSymptomLogs.collect { v -> _state.update { it.copy(wellnessSymptomLogs = v) } } }
+        viewModelScope.launch { repository.womensWellnessPreferences.collect { v -> _state.update { it.copy(womensWellnessPreferences = v) } } }
     }
 
     private fun refreshWidgets() {
@@ -334,9 +352,419 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         notify("Targets updated.")
     }
 
+    fun saveManualNutritionGoals(goals: FitnessGoalsEntity) = viewModelScope.launch {
+        val today = DateUtils.todayIso()
+        repository.runInTransaction {
+            repository.dao.upsertGoals(goals.copy(updatedAt = System.currentTimeMillis()))
+            val currentPers = repository.dao.getPersonalizationProfileOnce()
+                ?: UserPersonalizationProfileEntity(preferredName = _state.value.profile.name)
+            repository.dao.upsertPersonalizationProfile(
+                currentPers.copy(
+                    id = 1,
+                    usesManualMacroOverrides = true,
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
+            repository.dao.insertNutritionTargetHistory(
+                NutritionTargetHistoryEntity(
+                    effectiveDateIso = today,
+                    calories = goals.dailyCalories,
+                    proteinMinG = goals.proteinMinG,
+                    proteinTargetG = goals.proteinTargetG,
+                    proteinHighG = goals.proteinHighG,
+                    carbsG = goals.carbsG,
+                    fatG = goals.fatG,
+                    fibreG = goals.fibreG,
+                    waterMl = goals.waterTargetMl,
+                    source = "MANUAL",
+                    methodologySummary = "Manual target override saved in Settings (protected from silent recalculation)"
+                )
+            )
+        }
+        refreshWidgets()
+        notify("Manual targets saved and protected from silent recalculation.")
+    }
+
     fun saveSettings(settings: AppSettingsEntity) = viewModelScope.launch {
         repository.dao.upsertSettings(settings.copy(updatedAt = System.currentTimeMillis()))
         refreshWidgets()
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 5.5 — UNIVERSAL PERSONALIZATION, WORKOUT GENERATOR & WOMEN'S HEALTH
+    // -------------------------------------------------------------------------
+
+    fun completeUniversalOnboarding(
+        profile: UserProfileEntity,
+        personalization: UserPersonalizationProfileEntity,
+        goals: FitnessGoalsEntity,
+        settings: AppSettingsEntity,
+        freshWeightKg: Double?,
+        waistCm: Double?,
+        optionalInBody: InBodyReportEntity?,
+        enableGoddessHealthModule: Boolean
+    ) {
+        viewModelScope.launch {
+            val today = DateUtils.todayIso()
+            val generatedPlan = PersonalizedWorkoutGenerator.generatePlan(
+                request = PersonalizedWorkoutGenerator.WorkoutGenerationRequest(
+                    transformationPath = personalization.transformationPath,
+                    primaryGoal = personalization.primaryGoal,
+                    experienceLevel = personalization.experienceLevel,
+                    daysPerWeek = personalization.availableTrainingDays,
+                    sessionDurationMin = personalization.sessionDurationMin,
+                    trainingLocation = personalization.trainingLocation,
+                    availableEquipmentCsv = personalization.availableEquipmentCsv,
+                    musclePrioritiesCsv = personalization.musclePrioritiesCsv,
+                    injuriesRestrictionsCsv = personalization.injuriesRestrictionsCsv,
+                    safetyFlagsCsv = personalization.safetyFlagsCsv
+                ),
+                catalog = repository.dao.getExercisesOnce().ifEmpty { BeastSeedData.exercises() }
+            )
+
+            val calc = PersonalizationEngine.calculateTargetsForProfile(
+                profile = profile,
+                personalization = personalization,
+                currentWeightKg = freshWeightKg ?: goals.baselineWeightKg,
+                targetWeightKg = goals.targetWeightKg,
+                todayIso = today
+            )
+            val safeActivation = PersonalizationEngine.resolveSafeGoalsForActivation(
+                baseGoals = goals,
+                personalization = personalization,
+                calc = calc,
+                currentWeightKg = freshWeightKg ?: goals.baselineWeightKg,
+                requestedTargetWeightKg = goals.targetWeightKg,
+                keepManual = personalization.usesManualMacroOverrides
+            )
+            val workoutAutoActivationBlocked = generatedPlan.requiresClinicianClearance
+
+            repository.runInTransaction {
+                repository.dao.upsertProfile(
+                    profile.copy(
+                        onboardingCompleted = true,
+                        transformationStartDate = profile.transformationStartDate.ifBlank { today },
+                        trainingDaysPerWeek = personalization.availableTrainingDays,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+                repository.dao.upsertPersonalizationProfile(
+                    personalization.copy(
+                        id = 1,
+                        profileCompleted = true,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+                repository.dao.upsertProgram(generatedPlan.program)
+                repository.dao.deleteTemplatesForProgram(generatedPlan.program.id)
+                repository.dao.upsertTemplates(generatedPlan.templates)
+
+                val finalGoals = safeActivation.goals.copy(
+                    activeProgramId = if (workoutAutoActivationBlocked) {
+                        "clinician_clearance_required"
+                    } else {
+                        generatedPlan.program.id
+                    },
+                    updatedAt = System.currentTimeMillis()
+                )
+                repository.dao.upsertGoals(finalGoals)
+                repository.dao.insertNutritionTargetHistory(
+                    NutritionTargetHistoryEntity(
+                        effectiveDateIso = today,
+                        calories = finalGoals.dailyCalories,
+                        proteinMinG = finalGoals.proteinMinG,
+                        proteinTargetG = finalGoals.proteinTargetG,
+                        proteinHighG = finalGoals.proteinHighG,
+                        carbsG = finalGoals.carbsG,
+                        fatG = finalGoals.fatG,
+                        fibreG = finalGoals.fibreG,
+                        waterMl = finalGoals.waterTargetMl,
+                        source = safeActivation.sourceTag,
+                        methodologySummary = "${safeActivation.methodologySummary} (${personalization.transformationPath})"
+                    )
+                )
+                repository.dao.upsertSettings(settings.copy(updatedAt = System.currentTimeMillis()))
+
+                val safetySet = PersonalizationEngine.parseCsvSet(personalization.safetyFlagsCsv)
+                repository.dao.upsertWomensWellnessPreferences(
+                    WomensWellnessPreferencesEntity(
+                        id = 1,
+                        moduleEnabled = enableGoddessHealthModule,
+                        pregnancySafetyMode = PersonalizationEngine.FLAG_PREGNANCY in safetySet,
+                        postpartumRecoveryMode = PersonalizationEngine.FLAG_POSTPARTUM in safetySet,
+                        breastfeedingNutritionMode = PersonalizationEngine.FLAG_BREASTFEEDING in safetySet,
+                        showOnWidgets = false,
+                        shareWithAiConsent = false,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+
+                if (freshWeightKg != null || waistCm != null) {
+                    repository.dao.insertMeasurement(
+                        BodyMeasurementEntity(
+                            localDate = today,
+                            weightKg = freshWeightKg,
+                            waistCm = waistCm,
+                            notes = "Onboarding baseline check-in"
+                        )
+                    )
+                }
+                if (optionalInBody != null) {
+                    repository.dao.insertInBodyReport(optionalInBody)
+                }
+                if (profile.monthlyFitnessBudgetInr > 0 || profile.totalAvailableMonthlyInr > 0) {
+                    repository.dao.upsertBudget(
+                        BudgetEntity(
+                            monthKey = DateUtils.monthKey(today),
+                            monthlyFitnessBudgetInr = profile.monthlyFitnessBudgetInr,
+                            totalAvailableInr = profile.totalAvailableMonthlyInr,
+                            essentialExpensesInr = profile.essentialExpensesMonthlyInr
+                        )
+                    )
+                }
+            }
+            refreshWidgets()
+            notify(
+                when {
+                    workoutAutoActivationBlocked ->
+                        "Profile saved in Clinical Safety Mode: auto calorie deficits and prenatal/postpartum workout activation are paused pending clinician clearance."
+                    safeActivation.blockedAutoDeficit ->
+                        "Profile saved in Clinical Safety Mode: automatic calorie deficits and weight-loss milestones are paused."
+                    else ->
+                        "Welcome to Project Beast Mode. Your personalized plan is ready."
+                }
+            )
+        }
+    }
+
+    fun savePersonalizationAndRecalculate(
+        profile: UserProfileEntity,
+        personalization: UserPersonalizationProfileEntity,
+        currentWeightKg: Double?,
+        targetWeightKg: Double?,
+        regenerateWorkoutPlan: Boolean,
+        preserveManualTargets: Boolean = personalization.usesManualMacroOverrides
+    ) = viewModelScope.launch {
+        val today = DateUtils.todayIso()
+        val calc = PersonalizationEngine.calculateTargetsForProfile(
+            profile = profile,
+            personalization = personalization,
+            currentWeightKg = currentWeightKg,
+            targetWeightKg = targetWeightKg,
+            todayIso = today
+        )
+        val curGoals = _state.value.goals
+        val keepManual = preserveManualTargets && personalization.usesManualMacroOverrides
+        val safeActivation = PersonalizationEngine.resolveSafeGoalsForActivation(
+            baseGoals = curGoals,
+            personalization = personalization,
+            calc = calc,
+            currentWeightKg = currentWeightKg,
+            requestedTargetWeightKg = targetWeightKg,
+            keepManual = keepManual
+        )
+        val updatedGoals = safeActivation.goals
+        var workoutAutoActivationBlocked = false
+
+        repository.runInTransaction {
+            repository.dao.upsertProfile(profile.copy(updatedAt = System.currentTimeMillis()))
+            repository.dao.upsertPersonalizationProfile(personalization.copy(id = 1, profileCompleted = true, updatedAt = System.currentTimeMillis()))
+            if (regenerateWorkoutPlan) {
+                val plan = PersonalizedWorkoutGenerator.generatePlan(
+                    request = PersonalizedWorkoutGenerator.WorkoutGenerationRequest(
+                        transformationPath = personalization.transformationPath,
+                        primaryGoal = personalization.primaryGoal,
+                        experienceLevel = personalization.experienceLevel,
+                        daysPerWeek = personalization.availableTrainingDays,
+                        sessionDurationMin = personalization.sessionDurationMin,
+                        trainingLocation = personalization.trainingLocation,
+                        availableEquipmentCsv = personalization.availableEquipmentCsv,
+                        musclePrioritiesCsv = personalization.musclePrioritiesCsv,
+                        injuriesRestrictionsCsv = personalization.injuriesRestrictionsCsv,
+                        safetyFlagsCsv = personalization.safetyFlagsCsv
+                    ),
+                    catalog = repository.dao.getExercisesOnce().ifEmpty { BeastSeedData.exercises() }
+                )
+                repository.dao.upsertProgram(plan.program)
+                repository.dao.deleteTemplatesForProgram(plan.program.id)
+                repository.dao.upsertTemplates(plan.templates)
+                workoutAutoActivationBlocked = plan.requiresClinicianClearance
+                repository.dao.upsertGoals(
+                    updatedGoals.copy(
+                        activeProgramId = if (plan.requiresClinicianClearance) {
+                            "clinician_clearance_required"
+                        } else {
+                            plan.program.id
+                        }
+                    )
+                )
+            } else {
+                repository.dao.upsertGoals(updatedGoals)
+            }
+            repository.dao.insertNutritionTargetHistory(
+                NutritionTargetHistoryEntity(
+                    effectiveDateIso = today,
+                    calories = updatedGoals.dailyCalories,
+                    proteinMinG = updatedGoals.proteinMinG,
+                    proteinTargetG = updatedGoals.proteinTargetG,
+                    proteinHighG = updatedGoals.proteinHighG,
+                    carbsG = updatedGoals.carbsG,
+                    fatG = updatedGoals.fatG,
+                    fibreG = updatedGoals.fibreG,
+                    waterMl = updatedGoals.waterTargetMl,
+                    source = safeActivation.sourceTag,
+                    methodologySummary = safeActivation.methodologySummary
+                )
+            )
+        }
+        refreshWidgets()
+        notify(
+            when {
+                workoutAutoActivationBlocked ->
+                    "Personalization saved in Clinical Safety Mode: prenatal/postpartum workout activation requires clinician clearance."
+                safeActivation.blockedAutoDeficit ->
+                    "Personalization saved in Clinical Safety Mode: automatic calorie deficits paused."
+                keepManual && regenerateWorkoutPlan -> "Personalization saved, manual nutrition targets preserved, and workout plan updated."
+                keepManual -> "Personalization saved (manual nutrition targets preserved)."
+                regenerateWorkoutPlan -> "Personalization saved, targets logged to history, and workout plan updated."
+                else -> "Personalization and targets updated (history logged)."
+            }
+        )
+    }
+
+    fun applyProgressTargetAdjustment(suggestion: PersonalizationEngine.ProgressAdjustmentSuggestion) = viewModelScope.launch {
+        if (!suggestion.shouldSuggestAdjustment) return@launch
+        val today = DateUtils.todayIso()
+        val cur = _state.value.goals
+        val updated = cur.copy(
+            dailyCalories = suggestion.suggestedCalories,
+            carbsG = max(90, cur.carbsG + (suggestion.deltaKcal / 4)),
+            updatedAt = System.currentTimeMillis()
+        )
+        repository.runInTransaction {
+            repository.dao.upsertGoals(updated)
+            repository.dao.insertNutritionTargetHistory(
+                NutritionTargetHistoryEntity(
+                    effectiveDateIso = today,
+                    calories = updated.dailyCalories,
+                    proteinMinG = updated.proteinMinG,
+                    proteinTargetG = updated.proteinTargetG,
+                    proteinHighG = updated.proteinHighG,
+                    carbsG = updated.carbsG,
+                    fatG = updated.fatG,
+                    fibreG = updated.fibreG,
+                    waterMl = updated.waterTargetMl,
+                    source = "PROGRESS_ADJUSTMENT",
+                    methodologySummary = suggestion.headline
+                )
+            )
+        }
+        refreshWidgets()
+        notify("Applied confirmed calibration (${updated.dailyCalories} kcal) and recorded in Target History.")
+    }
+
+    fun setCharacterAppearanceStyle(styleKey: String) = viewModelScope.launch {
+        val current = _state.value.personalizationProfile ?: UserPersonalizationProfileEntity(
+            preferredName = _state.value.profile.name
+        )
+        val style = AscensionEngine.CharacterAppearanceStyle.fromKey(styleKey)
+        val currentSettings = _state.value.settings
+        val remappedTitle = AscensionEngine.remapTitleForStyle(currentSettings.selectedTitleOverride, style)
+        repository.runInTransaction {
+            repository.dao.upsertPersonalizationProfile(
+                current.copy(
+                    id = 1,
+                    characterAppearanceStyle = style.key,
+                    updatedAt = System.currentTimeMillis()
+                )
+            )
+            if (remappedTitle != currentSettings.selectedTitleOverride) {
+                repository.dao.upsertSettings(
+                    currentSettings.copy(
+                        selectedTitleOverride = remappedTitle,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+            }
+        }
+        refreshWidgets()
+        notify("Character style set to ${style.label}. XP and unlocked rewards unchanged.")
+    }
+
+    fun saveWomensWellnessPreferences(prefs: WomensWellnessPreferencesEntity) = viewModelScope.launch {
+        val sanitized = prefs.copy(
+            id = 1,
+            showOnWidgets = false, // Strict privacy invariant: never expose sensitive health data on widgets
+            updatedAt = System.currentTimeMillis()
+        )
+        repository.runInTransaction {
+            repository.dao.upsertWomensWellnessPreferences(sanitized)
+            // Keep safety flags synchronized if pregnancy/postpartum/breastfeeding toggled
+            val currentPers = repository.dao.getPersonalizationProfileOnce()
+            if (currentPers != null) {
+                val flags = PersonalizationEngine.parseCsvSet(currentPers.safetyFlagsCsv).toMutableSet()
+                if (sanitized.pregnancySafetyMode) flags.add(PersonalizationEngine.FLAG_PREGNANCY) else flags.remove(PersonalizationEngine.FLAG_PREGNANCY)
+                if (sanitized.postpartumRecoveryMode) flags.add(PersonalizationEngine.FLAG_POSTPARTUM) else flags.remove(PersonalizationEngine.FLAG_POSTPARTUM)
+                if (sanitized.breastfeedingNutritionMode) flags.add(PersonalizationEngine.FLAG_BREASTFEEDING) else flags.remove(PersonalizationEngine.FLAG_BREASTFEEDING)
+                repository.dao.upsertPersonalizationProfile(
+                    currentPers.copy(safetyFlagsCsv = flags.sorted().joinToString(","), updatedAt = System.currentTimeMillis())
+                )
+            }
+        }
+        BeastReminderScheduler.syncPrivateWellnessReminder(
+            context = getApplication(),
+            enabled = sanitized.moduleEnabled && sanitized.privateCycleRemindersEnabled
+        )
+        notify("Goddess Health preferences saved privately on-device.")
+    }
+
+    fun logMenstrualCycle(cycle: MenstrualCycleEntity) = viewModelScope.launch {
+        repository.dao.upsertMenstrualCycle(cycle)
+        notify("Cycle entry saved privately on this device.")
+    }
+
+    fun deleteMenstrualCycle(cycle: MenstrualCycleEntity) = viewModelScope.launch {
+        repository.dao.deleteMenstrualCycle(cycle)
+        notify("Cycle entry deleted.")
+    }
+
+    fun logWellnessSymptoms(log: WellnessSymptomLogEntity) = viewModelScope.launch {
+        repository.dao.upsertWellnessSymptomLog(log)
+        notify("Symptom check-in saved privately on this device.")
+    }
+
+    fun deleteWellnessSymptomLog(log: WellnessSymptomLogEntity) = viewModelScope.launch {
+        repository.dao.deleteWellnessSymptomLog(log)
+        notify("Symptom entry deleted.")
+    }
+
+    fun logSymptomRecoveryRestDay(notes: String) = viewModelScope.launch {
+        val today = DateUtils.todayIso()
+        repository.dao.upsertRecoveryLog(
+            RecoveryLogEntity(
+                localDate = today,
+                energyRating = 2,
+                sorenessRating = 3,
+                stressRating = 3,
+                readinessNote = notes,
+                isPlannedOrMedicalRest = true
+            )
+        )
+        refreshWidgets()
+        notify("Logged penalty-free symptom recovery rest day. Your consistency streak is protected.")
+    }
+
+    fun deleteAllSensitiveWomensHealthData() = viewModelScope.launch {
+        repository.runInTransaction {
+            repository.dao.clearMenstrualCycles()
+            repository.dao.clearWellnessSymptomLogs()
+            repository.dao.clearWomensWellnessPreferences()
+        }
+        BeastReminderScheduler.syncPrivateWellnessReminder(
+            context = getApplication(),
+            enabled = false
+        )
+        notify("All menstrual cycles, symptom logs, and Goddess Health preferences permanently deleted.")
     }
 
     // -------------------------------------------------------------------------
@@ -854,6 +1282,26 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateWeeklyReviewDecision(review: WeeklyReviewEntity, status: String) = viewModelScope.launch {
+        if (status == "ACCEPTED") {
+            val s = _state.value
+            val activeDiet = s.profile.dietaryPreference
+            val activeAllergies = s.personalizationProfile?.allergiesCsv ?: ""
+            val activeSafety = s.personalizationProfile?.safetyFlagsCsv ?: ""
+            val effectiveAge = s.personalizationProfile?.dateOfBirthIso?.let {
+                PersonalizationEngine.computeAgeFromDob(it)
+            } ?: s.profile.age
+            val audit = LegacyDataReconciler.auditHistoricalWeeklyReview(
+                review = review,
+                ageYears = effectiveAge,
+                activeSafetyFlagsCsv = activeSafety,
+                dietaryPreference = activeDiet,
+                allergiesCsv = activeAllergies
+            )
+            if (audit.blocksPlanAcceptance) {
+                notify("Blocked: historical weekly review conflicts with your active safety or dietary settings.")
+                return@launch
+            }
+        }
         repository.dao.upsertWeeklyReview(review.copy(decisionStatus = status))
         notify("Review marked as $status.")
     }
@@ -890,9 +1338,20 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
 
         val discipline = computeCurrentWeekDiscipline(s)
         val latestInBody = s.inBodyReports.firstOrNull()
+        val pers = s.personalizationProfile
+        val womensPrefs = s.womensWellnessPreferences
+        val latestSymptom = s.wellnessSymptomLogs.firstOrNull { it.localDate == today }
+            ?: s.wellnessSymptomLogs.firstOrNull()
+        val offlineReadiness = if (womensPrefs?.moduleEnabled == true && latestSymptom != null) {
+            WomensHealthEngine.buildAdaptiveTrainingRecommendation(latestSymptom, womensPrefs).headline
+        } else null
+        // Privacy gate: NEVER attach menstrual/reproductive summary to Gemini unless user separately enabled shareWithAiConsent
+        val consentedAiWellness = if (womensPrefs?.moduleEnabled == true && womensPrefs.shareWithAiConsent) {
+            offlineReadiness
+        } else null
 
         return CoachContextSnapshot(
-            userName = s.profile.name.ifBlank { "Athlete" },
+            userName = pers?.preferredName?.ifBlank { s.profile.name }?.ifBlank { "Athlete" } ?: s.profile.name.ifBlank { "Athlete" },
             todayCalories = todayCal,
             calorieTarget = s.goals.dailyCalories,
             todayProteinG = todayProt,
@@ -920,7 +1379,18 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             latestVisceralFat = latestInBody?.visceralFatLevel,
             latestWhr = latestInBody?.waistHipRatio,
             prCount = s.personalRecords.size,
-            isFirstTwoWeeksRampUp = s.goals.firstTwoWeeksRampUp
+            isFirstTwoWeeksRampUp = s.goals.firstTwoWeeksRampUp,
+            transformationPath = pers?.transformationPath ?: "FOUNDATION",
+            primaryGoal = pers?.primaryGoal ?: "GENERAL_FITNESS",
+            dietaryPreference = s.profile.dietaryPreference.ifBlank { "Vegetarian" },
+            allergiesCsv = pers?.allergiesCsv?.ifBlank { s.profile.allergies } ?: s.profile.allergies,
+            trainingLocation = pers?.trainingLocation ?: "GYM",
+            injuriesCsv = pers?.injuriesRestrictionsCsv?.ifBlank { s.profile.injuries } ?: s.profile.injuries,
+            safetyFlagsCsv = pers?.safetyFlagsCsv.orEmpty(),
+            physiologicalSexForEquations = pers?.physiologicalSexForEquations
+                ?: PersonalizationEngine.SEX_EQ_UNSPECIFIED,
+            offlineSymptomReadinessNote = offlineReadiness,
+            consentedAiWellnessSummary = consentedAiWellness
         )
     }
 
@@ -1064,7 +1534,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         val masterEnabled = _state.value.settings.remindersEnabled
         if (masterEnabled && updated.enabled) {
             BeastReminderScheduler.scheduleSingleReminder(getApplication(), updated)
-            notify("Scheduled: ${updated.title} (${String.format("%02d:%02d", updated.hourOfDay, updated.minute)}).")
+            notify("Scheduled: ${updated.title} (${String.format(java.util.Locale.US, "%02d:%02d", updated.hourOfDay, updated.minute)}).")
         } else {
             BeastReminderScheduler.scheduleSingleReminder(getApplication(), updated.copy(enabled = false))
             notify("Reminder paused: ${updated.title}.")
@@ -1510,28 +1980,38 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     // BACKUP, SAF EXPORT, COMPLETE ZIP ARCHIVE, RESTORE & DESTRUCTIVE RESET
     // -------------------------------------------------------------------------
 
-    fun exportJsonBackup(onReady: (String) -> Unit) = viewModelScope.launch {
-        val json = withContext(Dispatchers.IO) { BackupExportManager.exportFullBackupJson(repository.dao) }
+    fun exportJsonBackup(
+        includeSensitiveWomensHealth: Boolean = false,
+        onReady: (String) -> Unit
+    ) = viewModelScope.launch {
+        val json = withContext(Dispatchers.IO) {
+            BackupExportManager.exportFullBackupJson(repository.dao, includeSensitiveWomensHealth)
+        }
         onReady(json)
     }
 
-    fun writeBackupJsonToUri(uri: Uri) = viewModelScope.launch {
+    fun writeBackupJsonToUri(uri: Uri, includeSensitiveWomensHealth: Boolean = false) = viewModelScope.launch {
         val ok = withContext(Dispatchers.IO) {
             runCatching {
-                val json = BackupExportManager.exportFullBackupJson(repository.dao)
+                val json = BackupExportManager.exportFullBackupJson(repository.dao, includeSensitiveWomensHealth)
                 getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(json.toByteArray(Charsets.UTF_8))
                 } ?: error("Cannot open destination")
             }.isSuccess
         }
-        notify(if (ok) "Complete JSON backup saved to your chosen folder!" else "Could not write JSON backup file.")
+        notify(if (ok) "Complete JSON backup (v5) saved to your chosen folder!" else "Could not write JSON backup file.")
     }
 
-    fun writeCompleteZipToUri(uri: Uri) = viewModelScope.launch {
+    fun writeCompleteZipToUri(uri: Uri, includeSensitiveWomensHealth: Boolean = false) = viewModelScope.launch {
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
-                    BackupExportManager.exportCompleteZipArchive(getApplication(), repository.dao, out)
+                    BackupExportManager.exportCompleteZipArchive(
+                        getApplication(),
+                        repository.dao,
+                        out,
+                        includeSensitiveWomensHealth
+                    )
                 } ?: error("Cannot open destination")
             }
         }
@@ -1542,11 +2022,75 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun exportEncryptedBackup(
+        password: String,
+        includeSensitiveWomensHealth: Boolean = false,
+        onResult: (com.example.data.backup.EncryptedBackupCrypto.EncryptResult) -> Unit
+    ) = viewModelScope.launch {
+        val chars = password.toCharArray()
+        val res = withContext(Dispatchers.IO) {
+            try {
+                BackupExportManager.exportEncryptedBackup(repository.dao, chars, includeSensitiveWomensHealth)
+            } finally {
+                chars.fill('\u0000')
+            }
+        }
+        onResult(res)
+    }
+
+    fun writeEncryptedBackupToUri(
+        uri: Uri,
+        password: String,
+        includeSensitiveWomensHealth: Boolean = false,
+        onResult: (Boolean, String) -> Unit = { _, _ -> }
+    ) = viewModelScope.launch {
+        val chars = password.toCharArray()
+        val (ok, msg) = withContext(Dispatchers.IO) {
+            try {
+                when (val enc = BackupExportManager.exportEncryptedBackup(repository.dao, chars, includeSensitiveWomensHealth)) {
+                    is com.example.data.backup.EncryptedBackupCrypto.EncryptResult.Success -> {
+                        val written = runCatching {
+                            getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
+                                out.write(enc.envelopeJson.toByteArray(Charsets.UTF_8))
+                            } ?: error("Cannot open destination")
+                        }.isSuccess
+                        if (written) true to "AES-256-GCM encrypted backup saved cleanly!"
+                        else false to "Could not write encrypted backup to destination."
+                    }
+                    is com.example.data.backup.EncryptedBackupCrypto.EncryptResult.WeakPassword -> false to enc.reason
+                    is com.example.data.backup.EncryptedBackupCrypto.EncryptResult.Failure -> false to enc.reason
+                }
+            } finally {
+                chars.fill('\u0000')
+            }
+        }
+        notify(msg)
+        onResult(ok, msg)
+    }
+
     fun restoreJsonBackup(jsonText: String, onResult: (BackupExportManager.RestoreResult) -> Unit) = viewModelScope.launch {
         val res = withContext(Dispatchers.IO) {
             BackupExportManager.restoreBackupJson(repository.dao, jsonText, database)
         }
         refreshWidgets()
+        notify(res.summary)
+        onResult(res)
+    }
+
+    fun restoreEncryptedBackup(
+        encryptedPayload: String,
+        password: String,
+        onResult: (BackupExportManager.RestoreResult) -> Unit
+    ) = viewModelScope.launch {
+        val chars = password.toCharArray()
+        val res = withContext(Dispatchers.IO) {
+            try {
+                BackupExportManager.restoreEncryptedBackupAtomic(repository.dao, encryptedPayload, chars, database)
+            } finally {
+                chars.fill('\u0000')
+            }
+        }
+        if (res.success) refreshWidgets()
         notify(res.summary)
         onResult(res)
     }
@@ -1600,6 +2144,11 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             repository.dao.clearCultClassPlans()
             repository.dao.clearGymEquipmentProfiles()
             repository.dao.clearTrainerFeedback()
+            repository.dao.clearNutritionTargetHistory()
+            repository.dao.clearMenstrualCycles()
+            repository.dao.clearWellnessSymptomLogs()
+            repository.dao.clearWomensWellnessPreferences()
+            repository.dao.clearPersonalizationProfiles()
         }
         refreshWidgets()
         notify("All personal logs erased atomically. Reference catalogs preserved.")

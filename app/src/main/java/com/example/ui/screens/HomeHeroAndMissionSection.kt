@@ -142,7 +142,7 @@ fun HomeCompactAppHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "${DateUtils.greetingForHour()}, ${userName.ifBlank { "Spartan" }}",
+                text = "${DateUtils.greetingForHour()}, ${userName.ifBlank { "Athlete" }}",
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary,
                 maxLines = 1,
@@ -191,16 +191,30 @@ fun ActiveWorkoutPriorityBanner(
     modifier: Modifier = Modifier
 ) {
     val colors = AscensionTheme.colors
-    val elapsedMinutes = remember(activeDraft.startedAtMs, activeDraft.totalPausedMs) {
-        val activeMs = (System.currentTimeMillis() - activeDraft.startedAtMs - activeDraft.totalPausedMs).coerceAtLeast(0L)
-        (activeMs / 60_000L).toInt()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var nowMs by remember(activeDraft.id, activeDraft.startedAtMs, activeDraft.pausedAtMs, activeDraft.totalPausedMs) {
+        mutableLongStateOf(System.currentTimeMillis())
     }
+    LaunchedEffect(lifecycleOwner, activeDraft.id, activeDraft.pausedAtMs) {
+        if (activeDraft.pausedAtMs != null) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                nowMs = System.currentTimeMillis()
+                kotlinx.coroutines.delay(15_000L)
+            }
+        }
+    }
+    val isPaused = activeDraft.pausedAtMs != null
+    val elapsedMinutes = remember(activeDraft, nowMs) {
+        (TrainPresenters.computeLiveElapsedSeconds(activeDraft, nowMs) / 60L).toInt()
+    }
+    val accent = if (isPaused) colors.spartanGold else colors.lime
     val shape = MaterialTheme.shapes.large
     Surface(
         onClick = onResume,
         shape = shape,
         color = colors.cardElevated,
-        border = BorderStroke(1.5.dp, colors.lime),
+        border = BorderStroke(1.5.dp, accent),
         modifier = modifier
             .fillMaxWidth()
             .testTag("home_active_workout_priority_banner")
@@ -211,7 +225,7 @@ fun ActiveWorkoutPriorityBanner(
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(
-                            colors.lime.copy(alpha = 0.14f),
+                            accent.copy(alpha = 0.14f),
                             Color.Transparent
                         )
                     )
@@ -224,11 +238,15 @@ fun ActiveWorkoutPriorityBanner(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                BeastBadge("SESSION LIVE • ${activeDraft.mode}", colors.lime)
+                BeastBadge(
+                    text = if (isPaused) "SESSION PAUSED • ${activeDraft.mode}" else "SESSION LIVE • ${activeDraft.mode}",
+                    color = accent
+                )
                 Text(
-                    text = "${elapsedMinutes}m elapsed • autosaved",
+                    text = if (isPaused) "${elapsedMinutes}m • paused" else "${elapsedMinutes}m elapsed • autosaved",
                     style = AscensionTextStyles.monoTag,
-                    color = colors.textMuted
+                    color = colors.textMuted,
+                    modifier = Modifier.testTag("home_active_workout_elapsed")
                 )
             }
             Text(
@@ -239,10 +257,10 @@ fun ActiveWorkoutPriorityBanner(
                 overflow = TextOverflow.Ellipsis
             )
             AscensionPrimaryButton(
-                text = "Resume Workout",
+                text = if (isPaused) "Resume Paused Workout" else "Resume Workout",
                 icon = Icons.Default.PlayCircleFilled,
                 onClick = onResume,
-                containerColor = colors.lime,
+                containerColor = accent,
                 contentColor = Color(0xFF08090D),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -270,18 +288,26 @@ fun CinematicCharacterHero(
     motivationLine: String?,
     gamificationEnabled: Boolean,
     onOpenEvolution: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appearanceStyle: AscensionEngine.CharacterAppearanceStyle = AscensionEngine.CharacterAppearanceStyle.GOD_ASCENSION
 ) {
     val colors = AscensionTheme.colors
     val motion = AscensionTheme.motion
     val graphics = AscensionTheme.graphics
     val shape = RoundedCornerShape(20.dp)
 
-    val renderPlan = remember(rankState.currentRank.index, graphics.quality, motion.reducedMotion) {
+    val currentRankName = remember(rankState.currentRank.index, appearanceStyle) {
+        AscensionEngine.rankDisplayName(rankState.currentRank.index, appearanceStyle)
+    }
+    val nextRankName = remember(rankState.nextRank?.index, appearanceStyle) {
+        rankState.nextRank?.let { AscensionEngine.rankDisplayName(it.index, appearanceStyle) }
+    }
+    val renderPlan = remember(rankState.currentRank.index, graphics.quality, motion.reducedMotion, appearanceStyle) {
         CharacterEvolutionAssetManifest.resolvePresentation(
             rankIndex = rankState.currentRank.index,
             graphicsQuality = graphics.quality,
-            reducedMotion = motion.reducedMotion
+            reducedMotion = motion.reducedMotion,
+            appearanceStyle = appearanceStyle
         )
     }
     val stageAccent = Color(renderPlan.spec.accentHex)
@@ -330,14 +356,14 @@ fun CinematicCharacterHero(
             )
             .clickable(role = Role.Button, onClick = onOpenEvolution)
             .semantics {
-                contentDescription = "Character Hero: Level ${rankState.currentRank.level} ${rankState.currentRank.name}, $equippedTitle, ${rankState.totalXp} XP. Double tap to open Character Evolution."
+                contentDescription = "Character Hero: Level ${rankState.currentRank.level} $currentRankName, $equippedTitle, ${rankState.totalXp} XP. Double tap to open Character Evolution."
             }
             .testTag("home_character_hero")
     ) {
         // 1. Active-Rank Character Portrait Stage (top-aligned on right so head & face are crystal clear)
         HeroCharacterVisualStage(
             drawableRes = renderPlan.displayDrawableRes,
-            rankName = rankState.currentRank.name,
+            rankName = currentRankName,
             rankLevel = rankState.currentRank.level,
             stageAccent = stageAccent,
             ambientAlpha = ambientAlpha,
@@ -405,7 +431,7 @@ fun CinematicCharacterHero(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (gamificationEnabled) {
-                                "LVL ${rankState.currentRank.level} • ${rankState.currentRank.name.uppercase()}"
+                                "LVL ${rankState.currentRank.level} • ${currentRankName.uppercase()}"
                             } else {
                                 phaseLabel.uppercase()
                             },
@@ -464,7 +490,7 @@ fun CinematicCharacterHero(
                     color = Color(0xCC0D1017),
                     border = BorderStroke(1.dp, stageAccent.copy(alpha = 0.55f)),
                     modifier = Modifier
-                        .defaultMinSize(minHeight = 40.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .testTag("home_hero_evolve_btn")
                 ) {
                     Row(
@@ -493,8 +519,8 @@ fun CinematicCharacterHero(
                     currentXp = rankState.totalXp,
                     nextThresholdXp = rankState.nextThresholdXp,
                     progressFraction = rankState.progressFraction,
-                    currentRankName = rankState.currentRank.name,
-                    nextRankName = rankState.nextRank?.name
+                    currentRankName = currentRankName,
+                    nextRankName = nextRankName
                 )
             }
         }
@@ -568,7 +594,8 @@ fun PrimaryMissionHeroCard(
     onResumeActiveWorkout: () -> Unit,
     onOpenRecovery: () -> Unit,
     onOpenAllWorkouts: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    topResumeBannerVisible: Boolean = false
 ) {
     val colors = AscensionTheme.colors
     val context = LocalContext.current
@@ -673,9 +700,10 @@ fun PrimaryMissionHeroCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (isTrainingDay && template != null) {
-                    val (badgeFront, badgeMuscles) = remember(template.title, missionSummary.targetMusclesLabel) {
-                        resolveAnatomicalBadgeTarget("${template.title} ${missionSummary.targetMusclesLabel}")
+                if (isTrainingDay) {
+                    val activeTpl = template
+                    val (badgeFront, badgeMuscles) = remember(activeTpl.title, missionSummary.targetMusclesLabel) {
+                        resolveAnatomicalBadgeTarget("${activeTpl.title} ${missionSummary.targetMusclesLabel}")
                     }
                     MiniAnatomicalRegionBadge(
                         highlightedMuscles = badgeMuscles,
@@ -715,41 +743,82 @@ fun PrimaryMissionHeroCard(
                 }
             }
 
-            if (isTrainingDay && template != null) {
-                // Clean segmented mode selector (replaces 3 cramped side-by-side buttons)
-                AscensionSegmentedControl(
-                    options = modeOptions,
-                    selectedIndex = selectedModeIndex,
-                    onSelect = { selectedModeIndex = it },
-                    modifier = Modifier.testTag("home_mission_mode_selector")
-                )
-
-                // ONE dominant primary action
-                if (hasActiveDraft) {
-                    AscensionPrimaryButton(
-                        text = "Resume Active Workout",
-                        icon = Icons.Default.PlayArrow,
-                        onClick = onResumeActiveWorkout,
-                        containerColor = colors.lime,
-                        contentColor = Color(0xFF08090D),
+            if (isTrainingDay) {
+                if (hasActiveDraft && topResumeBannerVisible) {
+                    // Top Priority Banner already owns the dominant Resume Workout CTA; avoid duplicate CTA
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.cardElevated.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, colors.lime.copy(alpha = 0.40f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("start_today_workout_btn")
-                    )
-                } else {
-                    val ctaLabel = when (selectedMode) {
-                        "BUSY" -> "Start Busy Session (30m)"
-                        "SURVIVAL" -> "Start Survival Session (15m)"
-                        else -> "Start Beast Mission"
+                            .testTag("home_mission_active_session_note")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "ACTIVE SESSION IN PROGRESS",
+                                    style = AscensionTextStyles.sectionKicker,
+                                    color = colors.lime
+                                )
+                                Text(
+                                    text = "Use the top banner or open the live workout log.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textMuted
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            AscensionSecondaryButton(
+                                text = "Open Log",
+                                onClick = onResumeActiveWorkout,
+                                borderColor = colors.lime.copy(alpha = 0.55f),
+                                contentColor = colors.lime,
+                                modifier = Modifier.testTag("start_today_workout_btn")
+                            )
+                        }
                     }
-                    AscensionPrimaryButton(
-                        text = ctaLabel,
-                        icon = Icons.Default.FitnessCenter,
-                        onClick = { onStartWorkout(template, selectedMode) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("start_today_workout_btn")
+                } else {
+                    // Clean segmented mode selector
+                    AscensionSegmentedControl(
+                        options = modeOptions,
+                        selectedIndex = selectedModeIndex,
+                        onSelect = { selectedModeIndex = it },
+                        modifier = Modifier.testTag("home_mission_mode_selector")
                     )
+
+                    // ONE dominant primary action
+                    if (hasActiveDraft) {
+                        AscensionPrimaryButton(
+                            text = "Resume Active Workout",
+                            icon = Icons.Default.PlayArrow,
+                            onClick = onResumeActiveWorkout,
+                            containerColor = colors.lime,
+                            contentColor = Color(0xFF08090D),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("start_today_workout_btn")
+                        )
+                    } else {
+                        val ctaLabel = when (selectedMode) {
+                            "BUSY" -> "Start Busy Session (30m)"
+                            "SURVIVAL" -> "Start Survival Session (15m)"
+                            else -> "Start Beast Mission"
+                        }
+                        AscensionPrimaryButton(
+                            text = ctaLabel,
+                            icon = Icons.Default.FitnessCenter,
+                            onClick = { onStartWorkout(template, selectedMode) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("start_today_workout_btn")
+                        )
+                    }
                 }
             } else {
                 Row(

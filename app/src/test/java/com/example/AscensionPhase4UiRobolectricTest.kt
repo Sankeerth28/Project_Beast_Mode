@@ -36,9 +36,9 @@ class AscensionPhase4UiRobolectricTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun librarySection_displaysModelThumbnailsAnd3DBadgesStrictlyOnStageABPilots() {
+    fun librarySection_displaysModelThumbnailsAnd3DBadgesStrictlyOnMappedExercises() {
         val sample = BeastSeedData.exercises().filter {
-            it.id in setOf("incline_db_press", "lat_pulldown", "romanian_deadlift", "flat_machine_chest_press")
+            it.id in setOf("incline_db_press", "lat_pulldown", "romanian_deadlift", "flat_machine_chest_press", "push_up", "goblet_squat")
         }
 
         composeRule.setContent {
@@ -56,12 +56,12 @@ class AscensionPhase4UiRobolectricTest {
             }
         }
 
-        listOf("incline_db_press", "lat_pulldown", "romanian_deadlift").forEach { id ->
+        listOf("incline_db_press", "lat_pulldown", "romanian_deadlift", "flat_machine_chest_press", "push_up").forEach { id ->
             composeRule.onNodeWithTag("lib_thumb_$id", useUnmergedTree = true).assertExists()
             composeRule.onNodeWithTag("lib_3d_badge_$id", useUnmergedTree = true).assertExists()
         }
-        composeRule.onNodeWithTag("lib_thumb_flat_machine_chest_press", useUnmergedTree = true).assertDoesNotExist()
-        composeRule.onNodeWithTag("lib_3d_badge_flat_machine_chest_press", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("lib_thumb_goblet_squat", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("lib_3d_badge_goblet_squat", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

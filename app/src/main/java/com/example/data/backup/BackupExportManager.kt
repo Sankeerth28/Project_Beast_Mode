@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.core.graphics.scale
 import androidx.room.withTransaction
 import com.example.core.DateUtils
 import com.example.data.db.*
@@ -23,10 +24,17 @@ import kotlin.math.min
  */
 object BackupExportManager {
 
-    const val BACKUP_SCHEMA_VERSION = 4
+    const val BACKUP_SCHEMA_VERSION = 5
 
     data class ValidationResult(val isValid: Boolean, val schemaVersion: Int, val errorMessage: String? = null)
     data class RestoreResult(val success: Boolean, val summary: String, val importedCount: Int = 0, val skippedDuplicates: Int = 0)
+
+    suspend fun containsSensitiveWomensHealthData(dao: BeastDao): Boolean {
+        val prefs = dao.getWomensWellnessPreferencesOnce()
+        return (prefs?.moduleEnabled == true) ||
+            dao.getMenstrualCyclesOnce().isNotEmpty() ||
+            dao.getWellnessSymptomLogsOnce().isNotEmpty()
+    }
 
     /** Pure validation helper (also directly unit-testable on JVM). */
     fun validateBackupJson(jsonText: String): ValidationResult {
@@ -48,13 +56,17 @@ object BackupExportManager {
         }
     }
 
-    /** Exports EVERY user table cleanly to a self-contained versioned JSON backup. */
-    suspend fun exportFullBackupJson(dao: BeastDao): String {
+    /** Exports user tables cleanly to a self-contained versioned JSON backup (excludes sensitive women's health by default). */
+    suspend fun exportFullBackupJson(
+        dao: BeastDao,
+        includeSensitiveWomensHealth: Boolean = false
+    ): String {
         val root = JSONObject()
         root.put("app", "PROJECT_BEAST_MODE")
         root.put("schemaVersion", BACKUP_SCHEMA_VERSION)
         root.put("exportedAt", System.currentTimeMillis())
         root.put("exportedLocalDate", DateUtils.todayIso())
+        root.put("includesSensitiveWomensHealth", includeSensitiveWomensHealth)
 
         dao.getProfileOnce()?.let { p ->
             root.put("profile", JSONObject().apply {
@@ -608,6 +620,116 @@ object BackupExportManager {
                 })
             }
         })
+
+        // Phase 5.5 — Universal Personalization & Target History
+        dao.getPersonalizationProfileOnce()?.let { pp ->
+            root.put("personalizationProfile", JSONObject().apply {
+                put("preferredName", pp.preferredName)
+                put("dateOfBirthIso", pp.dateOfBirthIso)
+                put("genderIdentity", pp.genderIdentity)
+                put("physiologicalSexForEquations", pp.physiologicalSexForEquations)
+                put("unitSystem", pp.unitSystem)
+                put("primaryGoal", pp.primaryGoal)
+                put("secondaryGoalsCsv", pp.secondaryGoalsCsv)
+                put("experienceLevel", pp.experienceLevel)
+                put("availableTrainingDays", pp.availableTrainingDays)
+                put("sessionDurationMin", pp.sessionDurationMin)
+                put("trainingLocation", pp.trainingLocation)
+                put("availableEquipmentCsv", pp.availableEquipmentCsv)
+                put("preferredExercisesCsv", pp.preferredExercisesCsv)
+                put("musclePrioritiesCsv", pp.musclePrioritiesCsv)
+                put("injuriesRestrictionsCsv", pp.injuriesRestrictionsCsv)
+                put("occupationActivityLevel", pp.occupationActivityLevel)
+                put("mealPrepMinutes", pp.mealPrepMinutes)
+                put("allergiesCsv", pp.allergiesCsv)
+                put("householdFoodsCsv", pp.householdFoodsCsv)
+                put("mealFrequency", pp.mealFrequency)
+                put("regionalCuisine", pp.regionalCuisine)
+                put("monthlyFoodBudgetInr", pp.monthlyFoodBudgetInr)
+                put("monthlySupplementBudgetInr", pp.monthlySupplementBudgetInr)
+                put("transformationPath", pp.transformationPath)
+                put("characterAppearanceStyle", pp.characterAppearanceStyle)
+                put("usesManualMacroOverrides", pp.usesManualMacroOverrides)
+                put("safetyFlagsCsv", pp.safetyFlagsCsv)
+                put("profileCompleted", pp.profileCompleted)
+            })
+        }
+
+        root.put("nutritionTargetHistory", JSONArray().apply {
+            dao.getNutritionTargetHistoryOnce().forEach { h ->
+                put(JSONObject().apply {
+                    put("effectiveDateIso", h.effectiveDateIso)
+                    put("calories", h.calories)
+                    put("proteinMinG", h.proteinMinG)
+                    put("proteinTargetG", h.proteinTargetG)
+                    put("proteinHighG", h.proteinHighG)
+                    put("carbsG", h.carbsG)
+                    put("fatG", h.fatG)
+                    put("fibreG", h.fibreG)
+                    put("waterMl", h.waterMl)
+                    put("source", h.source)
+                    put("methodologySummary", h.methodologySummary)
+                    put("createdAt", h.createdAt)
+                })
+            }
+        })
+
+        // Sensitive Women's Health records — only included if user explicitly confirmed
+        if (includeSensitiveWomensHealth) {
+            dao.getWomensWellnessPreferencesOnce()?.let { wp ->
+                root.put("womensWellnessPreferences", JSONObject().apply {
+                    put("moduleEnabled", wp.moduleEnabled)
+                    put("irregularCycleMode", wp.irregularCycleMode)
+                    put("privateCycleRemindersEnabled", wp.privateCycleRemindersEnabled)
+                    put("showOnWidgets", wp.showOnWidgets)
+                    put("shareWithAiConsent", wp.shareWithAiConsent)
+                    put("trackPcos", wp.trackPcos)
+                    put("trackEndometriosis", wp.trackEndometriosis)
+                    put("trackPerimenopause", wp.trackPerimenopause)
+                    put("trackMenopause", wp.trackMenopause)
+                    put("pregnancySafetyMode", wp.pregnancySafetyMode)
+                    put("postpartumRecoveryMode", wp.postpartumRecoveryMode)
+                    put("breastfeedingNutritionMode", wp.breastfeedingNutritionMode)
+                    put("adaptiveTrainingSuggestionsEnabled", wp.adaptiveTrainingSuggestionsEnabled)
+                })
+            }
+
+            root.put("menstrualCycles", JSONArray().apply {
+                dao.getMenstrualCyclesOnce().forEach { mc ->
+                    put(JSONObject().apply {
+                        put("startDateIso", mc.startDateIso)
+                        put("endDateIso", mc.endDateIso)
+                        put("cycleLengthDays", mc.cycleLengthDays)
+                        put("bleedingIntensity", mc.bleedingIntensity)
+                        put("isIrregularFlag", mc.isIrregularFlag)
+                        put("notes", mc.notes)
+                        put("createdAt", mc.createdAt)
+                    })
+                }
+            })
+
+            root.put("wellnessSymptomLogs", JSONArray().apply {
+                dao.getWellnessSymptomLogsOnce().forEach { ws ->
+                    put(JSONObject().apply {
+                        put("localDate", ws.localDate)
+                        put("cramps", ws.cramps)
+                        put("headache", ws.headache)
+                        put("fatigue", ws.fatigue)
+                        put("bloating", ws.bloating)
+                        put("moodScore", ws.moodScore)
+                        put("cravings", ws.cravings)
+                        put("appetite", ws.appetite)
+                        put("sleepQuality", ws.sleepQuality)
+                        put("energyLevel", ws.energyLevel)
+                        put("stressLevel", ws.stressLevel)
+                        put("bleedingIntensity", ws.bleedingIntensity)
+                        put("customSymptomsCsv", ws.customSymptomsCsv)
+                        put("notes", ws.notes)
+                        put("createdAt", ws.createdAt)
+                    })
+                }
+            })
+        }
 
         return root.toString(2)
     }
@@ -1627,6 +1749,157 @@ object BackupExportManager {
                 }
             }
 
+            // Phase 5.5 restore (fully optional so v1-v4 backups restore cleanly)
+            root.optJSONObject("personalizationProfile")?.let { pp ->
+                dao.upsertPersonalizationProfile(
+                    UserPersonalizationProfileEntity(
+                        id = 1,
+                        preferredName = pp.optString("preferredName", ""),
+                        dateOfBirthIso = pp.optString("dateOfBirthIso", ""),
+                        genderIdentity = pp.optString("genderIdentity", "PREFER_NOT_TO_SAY"),
+                        physiologicalSexForEquations = pp.optString("physiologicalSexForEquations", "UNSPECIFIED"),
+                        unitSystem = pp.optString("unitSystem", "METRIC"),
+                        primaryGoal = pp.optString("primaryGoal", "GENERAL_FITNESS"),
+                        secondaryGoalsCsv = pp.optString("secondaryGoalsCsv", ""),
+                        experienceLevel = pp.optString("experienceLevel", "BEGINNER"),
+                        availableTrainingDays = pp.optInt("availableTrainingDays", 4),
+                        sessionDurationMin = pp.optInt("sessionDurationMin", 45),
+                        trainingLocation = pp.optString("trainingLocation", "GYM"),
+                        availableEquipmentCsv = pp.optString("availableEquipmentCsv", "GYM_FULL"),
+                        preferredExercisesCsv = pp.optString("preferredExercisesCsv", ""),
+                        musclePrioritiesCsv = pp.optString("musclePrioritiesCsv", "BALANCED"),
+                        injuriesRestrictionsCsv = pp.optString("injuriesRestrictionsCsv", ""),
+                        occupationActivityLevel = pp.optString("occupationActivityLevel", "MODERATE"),
+                        mealPrepMinutes = pp.optInt("mealPrepMinutes", 30),
+                        allergiesCsv = pp.optString("allergiesCsv", ""),
+                        householdFoodsCsv = pp.optString("householdFoodsCsv", ""),
+                        mealFrequency = pp.optInt("mealFrequency", 3),
+                        regionalCuisine = pp.optString("regionalCuisine", "Indian"),
+                        monthlyFoodBudgetInr = pp.optDouble("monthlyFoodBudgetInr", 0.0),
+                        monthlySupplementBudgetInr = pp.optDouble("monthlySupplementBudgetInr", 0.0),
+                        transformationPath = pp.optString("transformationPath", "FOUNDATION"),
+                        characterAppearanceStyle = pp.optString("characterAppearanceStyle", "NEUTRAL_WARRIOR"),
+                        usesManualMacroOverrides = pp.optBoolean("usesManualMacroOverrides", false),
+                        safetyFlagsCsv = pp.optString("safetyFlagsCsv", ""),
+                        profileCompleted = pp.optBoolean("profileCompleted", true),
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+                imported++
+            }
+
+            root.optJSONArray("nutritionTargetHistory")?.let { arr ->
+                val existing = dao.getNutritionTargetHistoryOnce().map { "${it.effectiveDateIso}_${it.calories}_${it.source}" }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val h = arr.getJSONObject(i)
+                    val date = h.optString("effectiveDateIso")
+                    val cal = h.optInt("calories", 2000)
+                    val src = h.optString("source", "CALCULATED")
+                    val sig = "${date}_${cal}_$src"
+                    if (date.isNotBlank() && sig !in existing) {
+                        dao.insertNutritionTargetHistory(
+                            NutritionTargetHistoryEntity(
+                                effectiveDateIso = date,
+                                calories = cal,
+                                proteinMinG = h.optInt("proteinMinG", 80),
+                                proteinTargetG = h.optInt("proteinTargetG", 110),
+                                proteinHighG = h.optInt("proteinHighG", 130),
+                                carbsG = h.optInt("carbsG", 220),
+                                fatG = h.optInt("fatG", 60),
+                                fibreG = h.optInt("fibreG", 28),
+                                waterMl = h.optInt("waterMl", 2500),
+                                source = src,
+                                methodologySummary = h.optString("methodologySummary", ""),
+                                createdAt = h.optLong("createdAt", System.currentTimeMillis())
+                            )
+                        )
+                        existing.add(sig)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            root.optJSONObject("womensWellnessPreferences")?.let { wp ->
+                dao.upsertWomensWellnessPreferences(
+                    WomensWellnessPreferencesEntity(
+                        id = 1,
+                        moduleEnabled = wp.optBoolean("moduleEnabled", false),
+                        irregularCycleMode = wp.optBoolean("irregularCycleMode", false),
+                        privateCycleRemindersEnabled = wp.optBoolean("privateCycleRemindersEnabled", false),
+                        showOnWidgets = false, // Always enforce widget exclusion on restore
+                        shareWithAiConsent = wp.optBoolean("shareWithAiConsent", false),
+                        trackPcos = wp.optBoolean("trackPcos", false),
+                        trackEndometriosis = wp.optBoolean("trackEndometriosis", false),
+                        trackPerimenopause = wp.optBoolean("trackPerimenopause", false),
+                        trackMenopause = wp.optBoolean("trackMenopause", false),
+                        pregnancySafetyMode = wp.optBoolean("pregnancySafetyMode", false),
+                        postpartumRecoveryMode = wp.optBoolean("postpartumRecoveryMode", false),
+                        breastfeedingNutritionMode = wp.optBoolean("breastfeedingNutritionMode", false),
+                        adaptiveTrainingSuggestionsEnabled = wp.optBoolean("adaptiveTrainingSuggestionsEnabled", true),
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+                imported++
+            }
+
+            root.optJSONArray("menstrualCycles")?.let { arr ->
+                val existing = dao.getMenstrualCyclesOnce().map { "${it.startDateIso}_${it.endDateIso.orEmpty()}" }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val mc = arr.getJSONObject(i)
+                    val start = mc.optString("startDateIso")
+                    val end = if (mc.has("endDateIso") && !mc.isNull("endDateIso")) mc.optString("endDateIso") else null
+                    val sig = "${start}_${end.orEmpty()}"
+                    if (start.isNotBlank() && sig !in existing) {
+                        dao.upsertMenstrualCycle(
+                            MenstrualCycleEntity(
+                                startDateIso = start,
+                                endDateIso = end,
+                                cycleLengthDays = mc.optIntOrNull("cycleLengthDays"),
+                                bleedingIntensity = mc.optString("bleedingIntensity", "MODERATE"),
+                                isIrregularFlag = mc.optBoolean("isIrregularFlag", false),
+                                notes = mc.optString("notes", ""),
+                                createdAt = mc.optLong("createdAt", System.currentTimeMillis())
+                            )
+                        )
+                        existing.add(sig)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            root.optJSONArray("wellnessSymptomLogs")?.let { arr ->
+                val existing = dao.getWellnessSymptomLogsOnce().map { "${it.localDate}_${it.createdAt}" }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val ws = arr.getJSONObject(i)
+                    val date = ws.optString("localDate")
+                    val ts = ws.optLong("createdAt", System.currentTimeMillis())
+                    val sig = "${date}_$ts"
+                    if (date.isNotBlank() && sig !in existing) {
+                        dao.upsertWellnessSymptomLog(
+                            WellnessSymptomLogEntity(
+                                localDate = date,
+                                cramps = ws.optInt("cramps", 0),
+                                headache = ws.optInt("headache", 0),
+                                fatigue = ws.optInt("fatigue", 0),
+                                bloating = ws.optInt("bloating", 0),
+                                moodScore = ws.optInt("moodScore", 3),
+                                cravings = ws.optInt("cravings", 0),
+                                appetite = ws.optString("appetite", "NORMAL"),
+                                sleepQuality = ws.optInt("sleepQuality", 3),
+                                energyLevel = ws.optInt("energyLevel", 3),
+                                stressLevel = ws.optInt("stressLevel", 3),
+                                bleedingIntensity = ws.optString("bleedingIntensity", "NONE"),
+                                customSymptomsCsv = ws.optString("customSymptomsCsv", ""),
+                                notes = ws.optString("notes", ""),
+                                createdAt = ts
+                            )
+                        )
+                        existing.add(sig)
+                        imported++
+                    } else skipped++
+                }
+            }
+
             RestoreResult(
                 success = true,
                 summary = "Backup v${validation.schemaVersion} restored safely ($imported merged, $skipped duplicates skipped).",
@@ -1646,7 +1919,12 @@ object BackupExportManager {
      * Writes a complete ZIP archive containing JSON backup + all CSV exports + schedule ICS + local private photos
      * directly to an OutputStream (works cleanly with Storage Access Framework CreateDocument Uri!).
      */
-    suspend fun exportCompleteZipArchive(context: Context, dao: BeastDao, outStream: OutputStream): Int {
+    suspend fun exportCompleteZipArchive(
+        context: Context,
+        dao: BeastDao,
+        outStream: OutputStream,
+        includeSensitiveWomensHealth: Boolean = false
+    ): Int {
         var entryCount = 0
         ZipOutputStream(outStream).use { zos ->
             fun addTextEntry(path: String, content: String) {
@@ -1656,7 +1934,7 @@ object BackupExportManager {
                 entryCount++
             }
 
-            addTextEntry("beast_mode_full_backup.json", exportFullBackupJson(dao))
+            addTextEntry("beast_mode_full_backup.json", exportFullBackupJson(dao, includeSensitiveWomensHealth))
             addTextEntry("csv/measurements.csv", exportMeasurementsCsv(dao))
             addTextEntry("csv/nutrition.csv", exportNutritionCsv(dao))
             addTextEntry("csv/workouts.csv", exportWorkoutsCsv(dao))
@@ -1777,7 +2055,7 @@ object BackupExportManager {
     fun exportScheduleIcs(blocks: List<ScheduleBlockEntity>): String = buildString {
         appendLine("BEGIN:VCALENDAR")
         appendLine("VERSION:2.0")
-        appendLine("PRODID:-//Project Beast Mode//Greek God OS//EN")
+        appendLine("PRODID:-//Project Beast Mode//Personal Fitness OS//EN")
         val todayStamp = DateUtils.todayIso().replace("-", "")
         blocks.forEachIndexed { idx, b ->
             appendLine("BEGIN:VEVENT")
@@ -1789,6 +2067,46 @@ object BackupExportManager {
             appendLine("END:VEVENT")
         }
         appendLine("END:VCALENDAR")
+    }
+
+    /**
+     * Generates a password-protected authenticated encrypted backup (AES-256-GCM + PBKDF2-HMAC-SHA256)
+     * strictly in memory with zero plaintext temporary files.
+     */
+    suspend fun exportEncryptedBackup(
+        dao: BeastDao,
+        password: CharArray,
+        includeSensitiveWomensHealth: Boolean = false
+    ): EncryptedBackupCrypto.EncryptResult {
+        val rawJson = exportFullBackupJson(dao, includeSensitiveWomensHealth)
+        return EncryptedBackupCrypto.encryptJsonPayload(rawJson, password)
+    }
+
+    /**
+     * Decrypts and authenticates an encrypted backup in memory FIRST, validates JSON structure,
+     * and only then restores atomically inside Room transaction — leaving existing data 100%
+     * untouched on wrong password, header tampering, or corrupted payload.
+     */
+    suspend fun restoreEncryptedBackupAtomic(
+        dao: BeastDao,
+        encryptedEnvelope: String,
+        password: CharArray,
+        db: BeastDatabase? = null
+    ): RestoreResult {
+        return when (val dec = EncryptedBackupCrypto.decryptJsonPayload(encryptedEnvelope, password)) {
+            is EncryptedBackupCrypto.DecryptResult.Success -> {
+                restoreBackupJson(dao, dec.plaintextJson, db)
+            }
+            is EncryptedBackupCrypto.DecryptResult.WrongPasswordOrCorrupted -> {
+                RestoreResult(false, dec.reason)
+            }
+            is EncryptedBackupCrypto.DecryptResult.CorruptedFormat -> {
+                RestoreResult(false, dec.reason)
+            }
+            is EncryptedBackupCrypto.DecryptResult.UnsupportedVersion -> {
+                RestoreResult(false, "Unsupported encrypted backup version (v${dec.foundVersion}).")
+            }
+        }
     }
 
     fun writeExportFile(context: Context, fileName: String, content: String): File {
@@ -1807,11 +2125,10 @@ object BackupExportManager {
             val maxDim = 1280f
             val scale = min(1f, min(maxDim / original.width, maxDim / original.height))
             val resized = if (scale < 1f) {
-                Bitmap.createScaledBitmap(
-                    original,
-                    (original.width * scale).toInt().coerceAtLeast(1),
-                    (original.height * scale).toInt().coerceAtLeast(1),
-                    true
+                original.scale(
+                    width = (original.width * scale).toInt().coerceAtLeast(1),
+                    height = (original.height * scale).toInt().coerceAtLeast(1),
+                    filter = true
                 )
             } else original
 

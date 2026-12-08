@@ -285,8 +285,14 @@ interface BeastDao {
     @Query("SELECT * FROM habit_definitions ORDER BY sortOrder ASC")
     fun observeHabitDefinitions(): Flow<List<HabitDefinitionEntity>>
 
+    @Query("SELECT * FROM habit_definitions ORDER BY sortOrder ASC")
+    suspend fun getHabitDefinitionsOnce(): List<HabitDefinitionEntity>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertHabitDefinitionsIgnore(items: List<HabitDefinitionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertHabitDefinition(item: HabitDefinitionEntity)
 
     @Query("SELECT * FROM habit_logs ORDER BY localDate DESC")
     fun observeHabitLogs(): Flow<List<HabitLogEntity>>
@@ -616,6 +622,68 @@ interface BeastDao {
     @Delete
     suspend fun deleteTrainerFeedback(feedback: TrainerFeedbackEntity)
 
+    // Phase 5.5 — Universal Personalization, Target History & Opt-In Women's Health
+    @Query("SELECT * FROM user_personalization_profiles WHERE id = 1")
+    fun observePersonalizationProfile(): Flow<UserPersonalizationProfileEntity?>
+
+    @Query("SELECT * FROM user_personalization_profiles WHERE id = 1")
+    suspend fun getPersonalizationProfileOnce(): UserPersonalizationProfileEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPersonalizationProfile(profile: UserPersonalizationProfileEntity)
+
+    @Query("SELECT * FROM nutrition_target_history ORDER BY effectiveDateIso DESC, createdAt DESC")
+    fun observeNutritionTargetHistory(): Flow<List<NutritionTargetHistoryEntity>>
+
+    @Query("SELECT * FROM nutrition_target_history ORDER BY effectiveDateIso DESC, createdAt DESC")
+    suspend fun getNutritionTargetHistoryOnce(): List<NutritionTargetHistoryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNutritionTargetHistory(entry: NutritionTargetHistoryEntity): Long
+
+    @Query("SELECT * FROM menstrual_cycles ORDER BY startDateIso DESC, id DESC")
+    fun observeMenstrualCycles(): Flow<List<MenstrualCycleEntity>>
+
+    @Query("SELECT * FROM menstrual_cycles ORDER BY startDateIso DESC, id DESC")
+    suspend fun getMenstrualCyclesOnce(): List<MenstrualCycleEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertMenstrualCycle(cycle: MenstrualCycleEntity): Long
+
+    @Delete
+    suspend fun deleteMenstrualCycle(cycle: MenstrualCycleEntity)
+
+    @Query("SELECT * FROM wellness_symptom_logs ORDER BY localDate DESC, createdAt DESC")
+    fun observeWellnessSymptomLogs(): Flow<List<WellnessSymptomLogEntity>>
+
+    @Query("SELECT * FROM wellness_symptom_logs ORDER BY localDate DESC, createdAt DESC")
+    suspend fun getWellnessSymptomLogsOnce(): List<WellnessSymptomLogEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertWellnessSymptomLog(log: WellnessSymptomLogEntity): Long
+
+    @Delete
+    suspend fun deleteWellnessSymptomLog(log: WellnessSymptomLogEntity)
+
+    @Query("SELECT * FROM womens_wellness_preferences WHERE id = 1")
+    fun observeWomensWellnessPreferences(): Flow<WomensWellnessPreferencesEntity?>
+
+    @Query("SELECT * FROM womens_wellness_preferences WHERE id = 1")
+    suspend fun getWomensWellnessPreferencesOnce(): WomensWellnessPreferencesEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertWomensWellnessPreferences(prefs: WomensWellnessPreferencesEntity)
+
+    // Personalized workout program upsert helpers (preserve all historical sessions/sets)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertProgram(program: WorkoutProgramEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertTemplates(templates: List<WorkoutTemplateEntity>)
+
+    @Query("DELETE FROM workout_templates WHERE programId = :programId")
+    suspend fun deleteTemplatesForProgram(programId: String)
+
     // Destructive Reset Helpers (only invoked after explicit user confirmation)
     @Query("DELETE FROM body_measurements") suspend fun clearMeasurements()
     @Query("DELETE FROM inbody_reports") suspend fun clearInBodyReports()
@@ -645,4 +713,9 @@ interface BeastDao {
     @Query("DELETE FROM cult_class_plans") suspend fun clearCultClassPlans()
     @Query("DELETE FROM gym_equipment_profiles") suspend fun clearGymEquipmentProfiles()
     @Query("DELETE FROM trainer_feedback") suspend fun clearTrainerFeedback()
+    @Query("DELETE FROM nutrition_target_history") suspend fun clearNutritionTargetHistory()
+    @Query("DELETE FROM menstrual_cycles") suspend fun clearMenstrualCycles()
+    @Query("DELETE FROM wellness_symptom_logs") suspend fun clearWellnessSymptomLogs()
+    @Query("DELETE FROM womens_wellness_preferences") suspend fun clearWomensWellnessPreferences()
+    @Query("DELETE FROM user_personalization_profiles") suspend fun clearPersonalizationProfiles()
 }

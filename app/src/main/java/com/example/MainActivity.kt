@@ -1,7 +1,9 @@
 package com.example
 
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,6 +22,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -66,7 +70,10 @@ class MainActivity : FragmentActivity() {
 
         pendingRouteState.value = extractRouteFromIntent(intent)
 
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+        )
 
         setContent {
             val viewModel: BeastViewModel = viewModel()
@@ -75,18 +82,36 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(Unit) { AscensionGraphicsPreferences.ensureLoaded(this@MainActivity) }
             val graphicsQuality by AscensionGraphicsPreferences.quality.collectAsStateWithLifecycle()
 
+            LaunchedEffect(state.settings.darkTheme) {
+                val barStyle = if (state.settings.darkTheme) {
+                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                }
+                enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle
+                )
+            }
+
             BeastModeTheme(
                 darkTheme = state.settings.darkTheme,
                 themeId = state.settings.selectedThemeId,
                 reducedMotion = state.settings.reducedMotion,
                 graphicsQuality = graphicsQuality
             ) {
-                BeastModeAppRoot(
-                    activity = this,
-                    viewModel = viewModel,
-                    pendingRoute = pendingRoute,
-                    onConsumePendingRoute = { pendingRouteState.value = null }
-                )
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.onBackground
+                ) {
+                    BeastModeAppRoot(
+                        activity = this,
+                        viewModel = viewModel,
+                        pendingRoute = pendingRoute,
+                        onConsumePendingRoute = { pendingRouteState.value = null }
+                    )
+                }
             }
         }
     }
@@ -166,12 +191,7 @@ fun BeastModeAppRoot(
     }
 
     if (!state.isReady) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
+        BeastStartupLoadingScreen()
         return
     }
 
@@ -222,10 +242,16 @@ fun BeastModeAppRoot(
         }
 
         val beast = LocalBeastColors.current
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -240,8 +266,12 @@ fun BeastModeAppRoot(
                 Text(
                     "PROJECT BEAST MODE LOCKED",
                     style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .semantics { heading() }
+                        .testTag("biometric_lock_heading")
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -275,6 +305,18 @@ fun BeastModeAppRoot(
         OnboardingScreen(
             onComplete = { profile, goals, settings, weight, waist, inBody ->
                 viewModel.completeOnboarding(profile, goals, settings, weight, waist, inBody)
+            },
+            onCompleteUniversal = { profile, personalization, goals, settings, weight, waist, inBody, enableGoddessHealth ->
+                viewModel.completeUniversalOnboarding(
+                    profile = profile,
+                    personalization = personalization,
+                    goals = goals,
+                    settings = settings,
+                    freshWeightKg = weight,
+                    waistCm = waist,
+                    optionalInBody = inBody,
+                    enableGoddessHealthModule = enableGoddessHealth
+                )
             }
         )
         return
@@ -327,6 +369,7 @@ fun BeastModeAppRoot(
             "finance" -> navigateTo(BeastRoute.FINANCE)
             "cult" -> navigateTo(BeastRoute.CULT_HUB)
             "gym_prep" -> navigateTo(BeastRoute.GYM_PREP)
+            "womens_health" -> navigateTo(BeastRoute.WOMENS_HEALTH)
             "home" -> navigateTo(BeastRoute.HOME)
         }
         onConsumePendingRoute()
@@ -524,7 +567,8 @@ fun BeastModeAppRoot(
                 BeastRoute.SETTINGS -> SettingsScreen(
                     state = state,
                     viewModel = viewModel,
-                    onBack = { currentRoute = lastPrimaryTab }
+                    onBack = { currentRoute = lastPrimaryTab },
+                    onNavigate = ::navigateTo
                 )
 
                 BeastRoute.BACKUP -> BackupScreen(
@@ -627,6 +671,29 @@ fun BeastModeAppRoot(
                         onNavigate = { navigateTo(it) }
                     )
                 }
+
+                // ---- PHASE 5.5 UNIVERSAL PERSONALIZATION & OPT-IN WOMEN'S HEALTH ----
+                BeastRoute.PERSONALIZATION -> AscensionSubScreenScaffold(
+                    title = "Personalization Engine",
+                    onBack = { currentRoute = lastPrimaryTab }
+                ) {
+                    PersonalizationCenterScreen(
+                        state = state,
+                        viewModel = viewModel,
+                        onNavigate = { navigateTo(it) }
+                    )
+                }
+
+                BeastRoute.WOMENS_HEALTH -> AscensionSubScreenScaffold(
+                    title = "Goddess Health & Performance",
+                    onBack = { currentRoute = lastPrimaryTab }
+                ) {
+                    GoddessHealthScreen(
+                        state = state,
+                        viewModel = viewModel,
+                        onNavigate = { navigateTo(it) }
+                    )
+                }
                         }
                     }
                 }
@@ -665,6 +732,9 @@ fun BeastModeAppRoot(
                 dismissSplashForSession = true
                 viewModel.saveSettings(state.settings.copy(lastSplashDate = today))
             },
+            containerColor = beast.cardElevated,
+            titleContentColor = beast.textPrimary,
+            textContentColor = beast.textMuted,
             title = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     CharacterRankEmblem(
@@ -676,7 +746,15 @@ fun BeastModeAppRoot(
                     Spacer(Modifier.height(8.dp))
                     BeastBadge("DAY $dayNum • ${rankState.currentRank.name.uppercase()}", beast.gold)
                     Spacer(Modifier.height(6.dp))
-                    Text(motivation.title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        motivation.title,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = beast.textPrimary,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("daily_splash_heading")
+                    )
                 }
             },
             text = {
@@ -786,7 +864,14 @@ private fun AscensionSubScreenScaffold(
                     containerColor = colors.background,
                     titleContentColor = colors.textPrimary
                 ),
-                title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
+                title = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = colors.textPrimary,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -810,6 +895,53 @@ private fun AscensionSubScreenScaffold(
                 .padding(pad)
         ) {
             content()
+        }
+    }
+}
+
+@Composable
+internal fun BeastStartupLoadingScreen() {
+    val colors = AscensionTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("startup_loading_screen"),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 28.dp, vertical = 32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            BeastBadge("ASCENSION 3.0", colors.spartanGold)
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = "PROJECT BEAST MODE",
+                style = MaterialTheme.typography.displaySmall,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .semantics { heading() }
+                    .testTag("startup_loading_heading")
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Preparing your private offline training workspace…",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(24.dp))
+            CircularProgressIndicator(
+                color = colors.spartanGold,
+                trackColor = colors.border
+            )
         }
     }
 }

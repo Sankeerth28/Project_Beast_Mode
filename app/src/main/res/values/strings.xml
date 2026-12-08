@@ -13,7 +13,7 @@
     <string name="widget_transformation_label">Beast Transformation</string>
     <string name="widget_transformation_desc">Transformation day, current phase, rank, next milestone and motivation.</string>
     <string name="widget_workout_label">Today\'s Workout</string>
-    <string name="widget_workout_desc">Today\'s Greek God session, target muscles, status and quick launch.</string>
+    <string name="widget_workout_desc">Today\'s scheduled workout, target muscles, status and quick launch.</string>
     <string name="widget_nutrition_label">Beast Nutrition</string>
     <string name="widget_nutrition_desc">Calories and protein progress vs targets with quick-add food.</string>
     <string name="widget_discipline_label">Discipline &amp; Missions</string>

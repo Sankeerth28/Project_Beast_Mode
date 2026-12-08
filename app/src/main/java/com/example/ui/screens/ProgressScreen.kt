@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.core.BeastCalculations
@@ -49,7 +51,7 @@ fun ProgressScreen(
     val weightPoints = filteredMeasurements.mapNotNull { m -> m.weightKg?.let { DateUtils.shortDate(m.localDate) to it } }
     val waistPoints = filteredMeasurements.mapNotNull { m -> m.waistCm?.let { DateUtils.shortDate(m.localDate) to it } }
     val latest = state.measurements.firstOrNull()
-    val heightCm = state.profile.heightCm ?: 190.0
+    val heightCm = state.profile.heightCm?.takeIf { it > 0.0 }
 
     val allDatedWeights = state.measurements.mapNotNull { m -> m.weightKg?.let { m.localDate to it } }
     val rolling7d = BeastCalculations.rolling7DayAverage(allDatedWeights, today)
@@ -77,9 +79,16 @@ fun ProgressScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text("ANALYTICS & BODY COMPOSITION", style = MaterialTheme.typography.labelSmall, color = beast.lime)
-                    Text("Transformation Progress", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        "Transformation Progress",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .testTag("progress_heading")
+                    )
                 }
                 Button(
                     onClick = { showLogMeasurementDialog = true },
@@ -122,8 +131,8 @@ fun ProgressScreen(
 
         // Ratios & 7-Day Rolling Summary
         item {
-            val bmiVal = latest?.weightKg?.let { BeastCalculations.bmi(it, heightCm) }
-            val whtr = BeastCalculations.waistToHeightRatio(latest?.waistCm, heightCm)
+            val bmiVal = if (latest?.weightKg != null && heightCm != null) BeastCalculations.bmi(latest.weightKg, heightCm) else null
+            val whtr = if (heightCm != null) BeastCalculations.waistToHeightRatio(latest?.waistCm, heightCm) else null
             val whr = BeastCalculations.waistToHipRatio(latest?.waistCm, latest?.hipCm)
             val swr = BeastCalculations.shoulderToWaistRatio(latest?.shouldersCm, latest?.waistCm)
             val trendDelta = if (rolling7d != null && prev7d != null) BeastCalculations.round2(rolling7d - prev7d) else null
@@ -139,7 +148,11 @@ fun ProgressScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "WHR: ${whr ?: "—"} • BMI: ${bmiVal ?: "—"} (Never judge muscular physique by BMI alone; prioritize waist, strength & 7-day averages).",
+                    if (heightCm == null) {
+                        "WHR: ${whr ?: "—"} • BMI: — (Add your height in Personalization or Profile to compute BMI & Waist/Height ratio)."
+                    } else {
+                        "WHR: ${whr ?: "—"} • BMI: ${bmiVal ?: "—"} (Never judge athletic physique by BMI alone; prioritize waist, strength & 7-day averages)."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = beast.textMuted
                 )

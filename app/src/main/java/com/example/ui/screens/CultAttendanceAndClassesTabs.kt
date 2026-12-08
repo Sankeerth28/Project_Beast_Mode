@@ -401,7 +401,7 @@ internal fun CultClassesAndOcrTab(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Plan Strength, Boxing, Yoga, Dance Fitness, Conditioning, or Mobility classes. Beast Mode checks each class against your 5-day Greek God split for recovery conflicts.",
+                    "Plan Strength, Boxing, Yoga, Dance Fitness, Conditioning, or Mobility classes. Beast Mode checks each class against your active training split for recovery conflicts.",
                     style = MaterialTheme.typography.bodySmall,
                     color = beast.textMuted
                 )

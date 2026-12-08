@@ -367,7 +367,7 @@ private fun CultOverviewTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("TODAY'S BEAST MODE WORKOUT", style = MaterialTheme.typography.labelSmall, color = beast.lime, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(2.dp))
-                        Text(todayTemplate?.title ?: "Greek God Session", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(todayTemplate?.title ?: "Scheduled Training Session", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(todayTemplate?.subtitle ?: "Balanced hypertrophy session", style = MaterialTheme.typography.bodySmall, color = beast.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     Icon(Icons.Default.FitnessCenter, contentDescription = "Train", tint = beast.lime)

@@ -33,12 +33,14 @@ object BeastWidgetUpdater {
     private const val PERIODIC_WORK_NAME = "beast_widgets_periodic_refresh"
 
     fun schedulePeriodicRefresh(context: Context) {
-        val request = PeriodicWorkRequestBuilder<BeastWidgetRefreshWorker>(30, TimeUnit.MINUTES).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            PERIODIC_WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+        runCatching {
+            val request = PeriodicWorkRequestBuilder<BeastWidgetRefreshWorker>(30, TimeUnit.MINUTES).build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                PERIODIC_WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
     }
 
     fun refreshAllAsync(context: Context) {

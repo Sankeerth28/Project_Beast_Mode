@@ -56,10 +56,18 @@ data class TrophyMedallionAssetSpec(
  * (matching [com.example.core.CultCommandEngine.evaluateGymAchievementKeys]) and
  * navigation/icon metadata for Hall of Legends.
  */
+enum class TrophyHallSortOption(val label: String) {
+    DEFAULT("Catalog"),
+    EARNED_FIRST("Earned First"),
+    CLOSEST("Closest"),
+    RARITY("Rarity")
+}
+
 data class HallOfLegendsItem(
     val progress: AscensionEngine.AchievementProgress,
     val raritySpec: TrophyMedallionAssetSpec,
     val icon: ImageVector,
+    val milestoneSigil: String,
     val actionRoute: BeastRoute,
     val actionLabel: String
 )
@@ -186,6 +194,62 @@ object TrophyHallCatalog {
      * so every single one of the 33 achievements displays genuine, accurate progress without
      * altering any unlock rules or Room schema.
      */
+    fun sigilForAchievement(key: String, category: String): String = when (key) {
+        "ach_first_workout" -> "1"
+        "ach_10_workouts" -> "10"
+        "ach_25_workouts" -> "25"
+        "ach_50_workouts" -> "50"
+        "ach_100_workouts" -> "100"
+        "ach_250_workouts" -> "250"
+        "ach_500_workouts" -> "500"
+        "ach_iron_warrior" -> "IRON"
+        "ach_first_pr" -> "PR"
+        "ach_strength_progression" -> "5 PR"
+        "ach_protein_7" -> "7D"
+        "ach_meal_prep_master" -> "PREP"
+        "ach_sleep_7" -> "7N"
+        "ach_budget_smart" -> "₹"
+        "ach_comeback" -> "RISE"
+        "ach_first_week" -> "WK1"
+        "ach_consistency_champ" -> "30S"
+        "ach_30_days" -> "30D"
+        "ach_90_days" -> "90D"
+        "ach_180_days" -> "180D"
+        "ach_365_days" -> "1Y"
+        "ach_730_days" -> "2Y"
+        "ach_first_gym_visit" -> "G1"
+        "ach_gym_10" -> "G10"
+        "ach_gym_25" -> "G25"
+        "ach_gym_50" -> "G50"
+        "ach_gym_100" -> "G100"
+        "ach_gym_250" -> "G250"
+        "ach_gym_500" -> "G500"
+        "ach_first_month_consistency" -> "1M"
+        "ach_six_month_commitment" -> "6M"
+        "ach_one_year_commitment" -> "12M"
+        "ach_equipment_mastery" -> "EQ"
+        else -> category.take(3).uppercase()
+    }
+
+    fun sortItems(items: List<HallOfLegendsItem>, sort: TrophyHallSortOption): List<HallOfLegendsItem> = when (sort) {
+        TrophyHallSortOption.DEFAULT -> items
+        TrophyHallSortOption.EARNED_FIRST -> items.sortedWith(
+            compareByDescending<HallOfLegendsItem> { it.progress.entity.isUnlocked }
+                .thenByDescending { it.progress.progressFraction }
+                .thenByDescending { AchievementUnlockCoordinator.rarityPriority(it.progress.entity.rarity) }
+        )
+        TrophyHallSortOption.CLOSEST -> items.sortedWith(
+            compareBy<HallOfLegendsItem> { it.progress.entity.isUnlocked }
+                .thenByDescending { it.progress.progressFraction }
+                .thenByDescending { AchievementUnlockCoordinator.rarityPriority(it.progress.entity.rarity) }
+        )
+        TrophyHallSortOption.RARITY -> items.sortedWith(
+            compareByDescending<HallOfLegendsItem> { AchievementUnlockCoordinator.rarityPriority(it.progress.entity.rarity) }
+                .thenByDescending { it.progress.entity.isUnlocked }
+                .thenByDescending { it.progress.progressFraction }
+        )
+    }
+
     fun buildHallItems(
         baseEvaluated: List<AscensionEngine.AchievementProgress>,
         gymAttendance: List<GymAttendanceEntity>,
@@ -226,6 +290,7 @@ object TrophyHallCatalog {
                 progress = enrichedProgress,
                 raritySpec = raritySpec(ach.rarity),
                 icon = iconForAchievement(ach.key, ach.category),
+                milestoneSigil = sigilForAchievement(ach.key, ach.category),
                 actionRoute = route,
                 actionLabel = actionLabel
             )
