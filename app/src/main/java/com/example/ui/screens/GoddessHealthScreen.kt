@@ -321,7 +321,7 @@ fun GoddessHealthScreen(
                         }
                     }
                 } else {
-                    items(state.wellnessSymptomLogs.take(10), key = { it.id }) { log ->
+                    items(state.wellnessSymptomLogs.take(10), key = { "symptom_${it.id}" }) { log ->
                         AscensionSurfaceCard {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -369,7 +369,7 @@ fun GoddessHealthScreen(
                         color = colors.textMuted
                     )
                 }
-                items(state.menstrualCycles.take(12), key = { it.id }) { cycle ->
+                items(state.menstrualCycles.take(12), key = { "cycle_${it.id}" }) { cycle ->
                     AscensionSurfaceCard {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

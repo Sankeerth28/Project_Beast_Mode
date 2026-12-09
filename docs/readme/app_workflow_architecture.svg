@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="Project Beast Mode App Workflow and Local-First Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07080C"/>
+      <stop offset="55%" stop-color="#0C0F17"/>
+      <stop offset="100%" stop-color="#080A10"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F5C451" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#F5C451" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#C8FF2E" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="cardSurface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#151926"/>
+      <stop offset="100%" stop-color="#0E111B"/>
+    </linearGradient>
+    <linearGradient id="firewallSurface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1C131C"/>
+      <stop offset="100%" stop-color="#120D14"/>
+    </linearGradient>
+    <pattern id="subtleGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#F5C451"/>
+    </marker>
+    <marker id="arrowLime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C8FF2E"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="690" rx="20" fill="url(#bgGrad)"/>
+  <rect width="1200" height="690" rx="20" fill="url(#subtleGrid)"/>
+  <rect x="1" y="1" width="1198" height="688" rx="19" fill="none" stroke="#262C3F" stroke-width="1.5"/>
+
+  <!-- Top Header Strip -->
+  <text x="40" y="44" fill="#F5C451" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2.5">PROJECT BEAST MODE · ASCENSION 3.0 · v2.1.6-BETA</text>
+  <text x="40" y="72" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800">End-to-End User Workflow &amp; Local-First Architecture</text>
+  <rect x="930" y="34" width="230" height="32" rx="16" fill="#131D15" stroke="#C8FF2E" stroke-opacity="0.55" stroke-width="1"/>
+  <circle cx="950" cy="50" r="4.5" fill="#C8FF2E"/>
+  <text x="964" y="54" fill="#C8FF2E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">100% OFFLINE-FIRST ENGINE</text>
+  <line x1="40" y1="90" x2="1160" y2="90" stroke="url(#goldLine)" stroke-width="1.5"/>
+
+  <!-- SECTION 1 LABEL -->
+  <text x="40" y="120" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2">01 / DAILY &amp; LONG-TERM USER JOURNEY</text>
+
+  <!-- WORKFLOW STAGE 1 -->
+  <g transform="translate(40, 136)">
+    <rect width="204" height="170" rx="14" fill="url(#cardSurface)" stroke="#F5C451" stroke-opacity="0.5" stroke-width="1.2"/>
+    <rect x="14" y="14" width="54" height="20" rx="10" fill="#F5C451" fill-opacity="0.16"/>
+    <text x="41" y="28" text-anchor="middle" fill="#F5C451" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">STEP 1</text>
+    <text x="14" y="56" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700">Universal Onboarding</text>
+    <line x1="14" y1="68" x2="190" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="14" y="88" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Zero hardcoded owner data</text>
+    <text x="14" y="108" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Sex decoupled from gender</text>
+    <text x="14" y="128" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• God / Goddess / Neutral path</text>
+    <text x="14" y="148" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Safety &amp; age guardrails</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="246" y1="221" x2="275" y2="221" stroke="#F5C451" stroke-width="2" marker-end="url(#arrowGold)"/>
+
+  <!-- WORKFLOW STAGE 2 -->
+  <g transform="translate(279, 136)">
+    <rect width="204" height="170" rx="14" fill="url(#cardSurface)" stroke="#38BDF8" stroke-opacity="0.5" stroke-width="1.2"/>
+    <rect x="14" y="14" width="54" height="20" rx="10" fill="#38BDF8" fill-opacity="0.16"/>
+    <text x="41" y="28" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">STEP 2</text>
+    <text x="14" y="56" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700">Personalization Engine</text>
+    <line x1="14" y1="68" x2="190" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="14" y="88" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Mifflin–St Jeor BMR/TDEE</text>
+    <text x="14" y="108" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• ±7–10% transparent ranges</text>
+    <text x="14" y="128" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Diet &amp; allergy food filter</text>
+    <text x="14" y="148" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• &lt;18 / maternal / ED blocks</text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="485" y1="221" x2="514" y2="221" stroke="#C8FF2E" stroke-width="2" marker-end="url(#arrowLime)"/>
+
+  <!-- WORKFLOW STAGE 3 -->
+  <g transform="translate(518, 136)">
+    <rect width="204" height="170" rx="14" fill="url(#cardSurface)" stroke="#C8FF2E" stroke-opacity="0.6" stroke-width="1.4"/>
+    <rect x="14" y="14" width="54" height="20" rx="10" fill="#C8FF2E" fill-opacity="0.16"/>
+    <text x="41" y="28" text-anchor="middle" fill="#C8FF2E" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">STEP 3</text>
+    <text x="14" y="56" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700">Daily Command Loop</text>
+    <line x1="14" y1="68" x2="190" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="14" y="88" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Train + 50 3D animated GLBs</text>
+    <text x="14" y="108" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Nutrition, recipes &amp; groceries</text>
+    <text x="14" y="128" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Sleep, steps, hydration, HRV</text>
+    <text x="14" y="148" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Opt-in Goddess Health log</text>
+  </g>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="724" y1="221" x2="753" y2="221" stroke="#F5C451" stroke-width="2" marker-end="url(#arrowGold)"/>
+
+  <!-- WORKFLOW STAGE 4 -->
+  <g transform="translate(757, 136)">
+    <rect width="204" height="170" rx="14" fill="url(#cardSurface)" stroke="#F5C451" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="14" y="14" width="54" height="20" rx="10" fill="#F5C451" fill-opacity="0.16"/>
+    <text x="41" y="28" text-anchor="middle" fill="#F5C451" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">STEP 4</text>
+    <text x="14" y="56" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700">RPG Ascension Engine</text>
+    <line x1="14" y1="68" x2="190" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="14" y="88" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Authoritative 0–100k XP</text>
+    <text x="14" y="108" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• 10 Ranks × 3 Styles (30 art)</text>
+    <text x="14" y="128" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• 33 Trophies &amp; ceremonies</text>
+    <text x="14" y="148" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• 12 native Glance widgets</text>
+  </g>
+
+  <!-- Connector 4 -> 5 -->
+  <line x1="963" y1="221" x2="992" y2="221" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- WORKFLOW STAGE 5 -->
+  <g transform="translate(996, 136)">
+    <rect width="164" height="170" rx="14" fill="url(#cardSurface)" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="14" y="14" width="54" height="20" rx="10" fill="#A78BFA" fill-opacity="0.18"/>
+    <text x="41" y="28" text-anchor="middle" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">STEP 5</text>
+    <text x="14" y="56" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700">Review &amp; Vault</text>
+    <line x1="14" y1="68" x2="150" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="14" y="88" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• Advisory trend review</text>
+    <text x="14" y="108" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• PDF / CSV / JSON</text>
+    <text x="14" y="128" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• AES-256-GCM vault</text>
+    <text x="14" y="148" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">• PBKDF2-SHA256</text>
+  </g>
+
+  <!-- Feedback Loop Arrow from Step 5 back to Step 3 -->
+  <path d="M 1078 308 L 1078 330 L 620 330 L 620 310" fill="none" stroke="#C8FF2E" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowLime)"/>
+  <rect x="755" y="319" width="212" height="21" rx="10" fill="#0B0E16" stroke="#C8FF2E" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="861" y="333" text-anchor="middle" fill="#C8FF2E" font-family="ui-monospace, monospace" font-size="10" font-weight="700">OPT-IN WEEKLY CALIBRATION LOOP</text>
+
+  <!-- SECTION 2 LABEL -->
+  <text x="40" y="370" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="2">02 / ANDROID ARCHITECTURE STACK &amp; ZERO-TRUST PRIVACY FIREWALL</text>
+
+  <!-- LEFT ARCHITECTURE STACK (3 Layered Cards) -->
+  <!-- Layer A: Presentation -->
+  <g transform="translate(40, 388)">
+    <rect width="748" height="80" rx="12" fill="url(#cardSurface)" stroke="#F5C451" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="14" y="14" width="144" height="52" rx="8" fill="#F5C451" fill-opacity="0.12" stroke="#F5C451" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="86" y="36" text-anchor="middle" fill="#F5C451" font-family="ui-monospace, monospace" font-size="11" font-weight="700">PRESENTATION</text>
+    <text x="86" y="54" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="11">Compose M3 + Glance</text>
+
+    <text x="178" y="34" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">31 Navigation Routes · 12 Native Android Widgets · 3 Dynamic Themes</text>
+    <text x="178" y="56" fill="#94A3B8" font-family="Inter, 'Segoe UI', sans-serif" font-size="11">Home · Train &amp; 3D Viewer · Nutrition · Evolution (30 Art) · Personalization · Coach · Reports</text>
+  </g>
+
+  <!-- Vertical Flow Arrows A -> B -->
+  <line x1="210" y1="468" x2="210" y2="486" stroke="#F5C451" stroke-width="1.8" marker-end="url(#arrowGold)"/>
+  <line x1="560" y1="468" x2="560" y2="486" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+
+  <!-- Layer B: Domain & ViewModel -->
+  <g transform="translate(40, 489)">
+    <rect width="748" height="80" rx="12" fill="url(#cardSurface)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="14" y="14" width="144" height="52" rx="8" fill="#38BDF8" fill-opacity="0.12" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="86" y="36" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="11" font-weight="700">STATE &amp; ENGINES</text>
+    <text x="86" y="54" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="11">MVVM + Pure Kotlin</text>
+
+    <text x="178" y="34" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700">BeastViewModel · AscensionEngine · PersonalizationEngine · Safety Guardrails</text>
+    <text x="178" y="56" fill="#94A3B8" font-family="Inter, 'Segoe UI', sans-serif" font-size="11">Unidirectional StateFlow · Deterministic XP/Rank · Diet/Allergy Filter · WHO WHR &amp; Safety</text>
+  </g>
+
+  <!-- Vertical Flow Arrows B -> C -->
+  <line x1="210" y1="569" x2="210" y2="587" stroke="#C8FF2E" stroke-width="1.8" marker-end="url(#arrowLime)"/>
+  <line x1="560" y1="569" x2="560" y2="587" stroke="#C8FF2E" stroke-width="1.8" marker-end="url(#arrowLime)"/>
+
+  <!-- Layer C: Persistence, 3D Engine & Optional AI -->
+  <g transform="translate(40, 590)">
+    <rect width="748" height="76" rx="12" fill="url(#cardSurface)" stroke="#C8FF2E" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="14" y="13" width="144" height="50" rx="8" fill="#C8FF2E" fill-opacity="0.12" stroke="#C8FF2E" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="86" y="34" text-anchor="middle" fill="#C8FF2E" font-family="ui-monospace, monospace" font-size="11" font-weight="700">CORE ENGINES</text>
+    <text x="86" y="51" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="11">Offline Data + 3D</text>
+
+    <!-- 3 mini pills inside Layer C -->
+    <rect x="176" y="15" width="182" height="46" rx="8" fill="#0B0E17" stroke="#2D354C" stroke-width="1"/>
+    <text x="188" y="34" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="12" font-weight="700">Room SQLite v5</text>
+    <text x="188" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10.2">53 tables · Migrations v1→v5</text>
+
+    <rect x="368" y="15" width="182" height="46" rx="8" fill="#0B0E17" stroke="#2D354C" stroke-width="1"/>
+    <text x="380" y="34" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="12" font-weight="700">Filament 1.56.0 3D</text>
+    <text x="380" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10.2">50 GLBs · 3 Anatomical Frames</text>
+
+    <rect x="560" y="15" width="174" height="46" rx="8" fill="#0B0E17" stroke="#2D354C" stroke-width="1"/>
+    <text x="572" y="34" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="12" font-weight="700">Optional Gemini AI</text>
+    <text x="572" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10.2">Firebase AI + Offline Fallback</text>
+  </g>
+
+  <!-- RIGHT PANEL: SENSITIVE HEALTH PRIVACY FIREWALL -->
+  <g transform="translate(812, 388)">
+    <rect width="348" height="278" rx="14" fill="url(#firewallSurface)" stroke="#F43F5E" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="7,4"/>
+    <rect x="16" y="16" width="150" height="22" rx="11" fill="#F43F5E" fill-opacity="0.18"/>
+    <text x="91" y="31" text-anchor="middle" fill="#FDA4AF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">PRIVACY FIREWALL</text>
+    <rect x="234" y="16" width="98" height="22" rx="11" fill="#10B981" fill-opacity="0.18"/>
+    <text x="283" y="31" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">OPT-IN ONLY</text>
+
+    <text x="16" y="64" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700">Sensitive Health Isolation</text>
+    <text x="16" y="84" fill="#CBD5E1" font-family="Inter, 'Segoe UI', sans-serif" font-size="11.5">Dedicated on-device tables gated behind explicit consent:</text>
+
+    <!-- Isolated Tables Box -->
+    <rect x="16" y="98" width="316" height="42" rx="8" fill="#0D0A10" stroke="#F43F5E" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="26" y="116" fill="#FDA4AF" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700">menstrual_cycles</text>
+    <text x="148" y="116" fill="#64748B" font-family="ui-monospace, monospace" font-size="10.2">+</text>
+    <text x="162" y="116" fill="#FDA4AF" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700">wellness_symptom_logs</text>
+    <text x="26" y="132" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10.2">Never auto-enabled for Female, &lt;18, or maternal profiles</text>
+
+    <!-- Firewall Rules -->
+    <text x="16" y="165" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="12" font-weight="700">✓  Zero Cloud Sync · 100% Local Room SQLite</text>
+    <text x="16" y="188" fill="#FDA4AF" font-family="Inter, sans-serif" font-size="12" font-weight="700">✕  Blocked from All 12 Home-Screen Widgets</text>
+    <text x="16" y="211" fill="#FDA4AF" font-family="Inter, sans-serif" font-size="12" font-weight="700">✕  Excluded from Ordinary CSV / PDF Exports</text>
+    <text x="16" y="234" fill="#FDA4AF" font-family="Inter, sans-serif" font-size="12" font-weight="700">✕  Omitted from Beast Coach AI Prompts by Default</text>
+    <text x="16" y="257" fill="#FDE68A" font-family="Inter, sans-serif" font-size="11.5">⚑  Non-diagnostic estimates · One-tap Wipe Sensitive Data</text>
+  </g>
+</svg>
