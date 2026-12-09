@@ -19,10 +19,11 @@
   <img src="https://img.shields.io/badge/Automated_Tests-233_Passing_(35_Suites)-10B981?style=flat-square" alt="233 Passing Tests" />
   <img src="https://img.shields.io/badge/Android_Lint-0_Errors-10B981?style=flat-square" alt="0 Lint Errors" />
   <img src="https://img.shields.io/badge/Privacy-100%25_Offline--First_%26_AES--256--GCM-F43F5E?style=flat-square" alt="Offline-First AES-256-GCM" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5C451?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Device_QA-Pending_Physical_Sign--Off-F59E0B?style=flat-square" alt="Pending Physical Device Sign-Off" />
 </p>
 
-[App Screenshots](#-app-gallery--live-compose-ui) · [Workflow & Architecture](#-app-workflow--local-first-architecture) · [30-Artwork RPG System](#-inclusive-30-artwork-character-evolution) · [3D Exercise Engine](#-interactive-offline-3d-exercise-library-50--96) · [Privacy & Safety](#-clinical-guardrails--zero-trust-privacy) · [Quick Start](#-quick-start--local-build)
+[App Screenshots](#app-gallery--live-compose-ui) · [Step-by-Step Workflow](#how-project-beast-mode-works--complete-app-workflow) · [30-Artwork RPG System](#inclusive-30-artwork-character-evolution) · [3D Exercise Engine](#interactive-offline-3d-exercise-library-50--96) · [Privacy & Safety](#clinical-guardrails--zero-trust-privacy) · [Quick Start](#quick-start--local-build) · [License](#author--license)
 
 </div>
 
@@ -86,9 +87,30 @@ Most fitness apps force an uncomfortable trade-off: pay recurring subscriptions,
 
 ---
 
-## App Workflow & Local-First Architecture
+## How Project Beast Mode Works — Complete App Workflow
 
-From first-launch onboarding through daily training, RPG ascension, and encrypted backups, every subsystem runs offline on-device with strict isolation around sensitive health tables.
+Whether you are a **first-time gym beginner**, a **privacy-conscious athlete**, a **product reviewer**, or an **Android engineer**, the workflow below shows exactly how the app works from first launch to weekly mastery.
+
+### Part 1 · Plain-Language 6-Step User Journey (For Every Audience)
+
+<p align="center">
+  <img src="docs/readme/user_journey_workflow.svg" alt="Plain-Language 6-Step App Workflow — From Day 1 to Rank 9" width="100%" />
+</p>
+
+| Step | What You Do | What Happens Inside the App | Where You See It |
+| :---: | :--- | :--- | :--- |
+| **1. Set Up Your Way** | Open the app (no account or login needed). Enter your name, age, height, weight, goals, diet, allergies, and preferred character path (**God**, **Goddess**, or **Neutral**). | Calculates transparent **Mifflin–St Jeor** calorie & macro ranges (`±7–10%`), filters recipes & groceries for your diet/allergies, and automatically enables clinical safety protections for `<18`, maternal, ED-support, or medical profiles. | *Onboarding & Personalization Center* |
+| **2. Check Your Daily Plan** | Glance at your Home Command Dashboard each morning to see today's workout or active recovery day, remaining calories/protein, step count, water intake, and XP bar. | Aggregates live Room SQLite totals, syncs your rank portrait & daily missions, and updates all **12 home-screen widgets** offline. Tap `+250ml` or `+500ml` to log hydration in one touch. | *Home Command Dashboard* |
+| **3. Train With 3D Form** | Open any of the **96 exercises** (`50` animated offline 3D models). Orbit the 3D demonstrator, check highlighted target muscles, switch between **Neutral / Masculine / Feminine** body frames, and log sets, reps, and weights. | **Filament 1.56.0** streams the local GLB from a bounded `8 MiB` cache with single-flight loading, runs your rest timer, detects new Personal Records (PRs), and awards training XP automatically. | *Training Arena, 3D Viewer & Active Workout* |
+| **4. Fuel Smart & Safely** | Log Indian & household meals by quick tap, **Voice Log**, or optional **AI Meal Photo**. Browse allergy-aware recipes, meal plans, and grocery lists. | Updates live calorie rings, protein floor gaps, fibre, and 7-day rolling averages. Unknown ingredients are flagged transparently rather than guessed, and manual targets are never silently overwritten. | *Household Nutrition Engine* |
+| **5. Recover & Track Private Health** | Log sleep duration/quality, soreness, energy, and body measurements. If you explicitly opt in, log cycle dates and symptoms privately in **Goddess Health** and take penalty-free symptom rest days. | Stores sensitive cycle/symptom logs in isolated on-device tables (`menstrual_cycles`, `wellness_symptom_logs`) strictly blocked from widgets, ordinary CSV/PDF exports, and default AI prompts. | *Recovery Hub & Opt-In Goddess Health* |
+| **6. Evolve & Back Up Privately** | Review your weekly trends, watch your character rank up from **Rank 0 → Rank 9**, unlock themes & trophies, and export a password-protected backup whenever you switch phones. | **AscensionEngine** resolves deterministic XP (`0 → 100,000`), unlocks 30 unique portraits & 33 achievements, and encrypts backups in-memory using **AES-256-GCM + PBKDF2-HMAC-SHA256** (`210,000` iterations). | *Character Evolution, Weekly Review & Backup Vault* |
+
+---
+
+### Part 2 · System Architecture & Privacy Firewall (For Technical Reviewers)
+
+Every layer runs natively on Android with unidirectional `StateFlow` state management, zero mandatory cloud dependencies, and a hard architectural firewall isolating sensitive health tables.
 
 <p align="center">
   <img src="docs/readme/app_workflow_architecture.svg" alt="Project Beast Mode End-to-End Workflow and Local-First Architecture" width="100%" />
@@ -260,3 +282,14 @@ Project Beast Mode builds and runs **100% offline** with zero mandatory API keys
 | **Product, Assets & Build** | [`docs/PRODUCT_REQUIREMENTS.md`](docs/PRODUCT_REQUIREMENTS.md) · [`docs/ASCENSION_REDESIGN_PLAN.md`](docs/ASCENSION_REDESIGN_PLAN.md) · [`docs/BACKLOG.md`](docs/BACKLOG.md) · [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md) · [`docs/FONT_LICENSES.md`](docs/FONT_LICENSES.md) · [`docs/BUILD_AND_RECOVERY.md`](docs/BUILD_AND_RECOVERY.md) · [`docs/SOURCE_RECOVERY_GUIDE.md`](docs/SOURCE_RECOVERY_GUIDE.md) |
 
 </details>
+
+---
+
+## Author & License
+
+**Created by Sankerth (`@Sankeerth28`)**
+
+- **Software License:** Licensed under the **[MIT License](LICENSE)** — `Copyright (c) 2026 Sankerth (@Sankeerth28)`. GitHub automatically recognizes the root [`LICENSE`](LICENSE) file for open-source repository licensing.
+- **Bundled Typography & Third-Party Libraries:** Offline bundled Google Fonts (`Barlow Condensed`, `Inter`, `JetBrains Mono`, `Outfit`, `Plus Jakarta Sans`) are distributed under the **SIL Open Font License 1.1** (see [`docs/FONT_LICENSES.md`](docs/FONT_LICENSES.md)). AndroidX Jetpack, Material 3, Room, and Google Filament are used under their respective Apache-2.0 licenses.
+- **Health Disclaimer:** Project Beast Mode is a personal fitness and wellness tracking tool—not a medical device, diagnostic platform, contraceptive method, or substitute for licensed clinical advice.
+

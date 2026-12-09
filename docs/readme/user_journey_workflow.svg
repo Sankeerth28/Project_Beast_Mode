@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="How Project Beast Mode Works — Plain-Language 6-Step App Workflow">
+  <defs>
+    <linearGradient id="wjBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07080D"/>
+      <stop offset="50%" stop-color="#0D1019"/>
+      <stop offset="100%" stop-color="#080A10"/>
+    </linearGradient>
+    <linearGradient id="wjCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#151927"/>
+      <stop offset="100%" stop-color="#0E111B"/>
+    </linearGradient>
+    <linearGradient id="wjAccentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F5C451"/>
+      <stop offset="50%" stop-color="#C8FF2E"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <pattern id="wjGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.025" stroke-width="1"/>
+    </pattern>
+    <marker id="wjArrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#F5C451"/>
+    </marker>
+    <marker id="wjArrowLime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C8FF2E"/>
+    </marker>
+    <marker id="wjArrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="760" rx="20" fill="url(#wjBg)"/>
+  <rect width="1200" height="760" rx="20" fill="url(#wjGrid)"/>
+  <rect x="1" y="1" width="1198" height="758" rx="19" fill="none" stroke="#262C3F" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="40" y="42" fill="#F5C451" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="2.5">PLAIN-LANGUAGE USER GUIDE · STEP-BY-STEP APP WORKFLOW</text>
+  <text x="40" y="72" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="25" font-weight="800">How Project Beast Mode Works — From Day 1 to Rank 9</text>
+  <text x="40" y="96" fill="#94A3B8" font-family="Inter, 'Segoe UI', sans-serif" font-size="13">A clear 6-step daily loop built for beginners, lifters, and privacy-first athletes — 100% offline, zero subscriptions.</text>
+  <line x1="40" y1="112" x2="1160" y2="112" stroke="url(#wjAccentLine)" stroke-width="1.6"/>
+
+  <!-- ================= ROW 1: STEPS 1, 2, 3 ================= -->
+
+  <!-- STEP 1 -->
+  <g transform="translate(40, 134)">
+    <rect width="340" height="224" rx="16" fill="url(#wjCard)" stroke="#F5C451" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="38" cy="36" r="18" fill="#F5C451"/>
+    <text x="38" y="42" text-anchor="middle" fill="#08090D" font-family="Inter, sans-serif" font-size="15" font-weight="800">1</text>
+    <text x="68" y="32" fill="#F5C451" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">FIRST LAUNCH · 2 MIN</text>
+    <text x="68" y="52" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Set Up Your Way</text>
+    <line x1="20" y1="68" x2="320" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="20" y="92" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• No account, email, or login required</text>
+    <text x="20" y="114" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Enter age, body stats &amp; personal goal</text>
+    <text x="20" y="136" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Pick Hero Path: God, Goddess, or Neutral</text>
+    <text x="20" y="158" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Set diet, allergies &amp; health safety flags</text>
+    <rect x="20" y="176" width="300" height="32" rx="8" fill="#F5C451" fill-opacity="0.12" stroke="#F5C451" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="32" y="196" fill="#FDE68A" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Outcome: Safe custom calories &amp; training plan</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="382" y1="246" x2="424" y2="246" stroke="#F5C451" stroke-width="2.2" marker-end="url(#wjArrowGold)"/>
+
+  <!-- STEP 2 -->
+  <g transform="translate(430, 134)">
+    <rect width="340" height="224" rx="16" fill="url(#wjCard)" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="38" cy="36" r="18" fill="#38BDF8"/>
+    <text x="38" y="42" text-anchor="middle" fill="#08090D" font-family="Inter, sans-serif" font-size="15" font-weight="800">2</text>
+    <text x="68" y="32" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">MORNING CHECK-IN</text>
+    <text x="68" y="52" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Open Home Dashboard</text>
+    <line x1="20" y1="68" x2="320" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="20" y="92" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• See today's scheduled workout or rest</text>
+    <text x="20" y="114" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Glance at calories, protein, steps &amp; water</text>
+    <text x="20" y="136" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• View live Rank portrait &amp; XP progress</text>
+    <text x="20" y="158" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Tap +250ml / +500ml water in one touch</text>
+    <rect x="20" y="176" width="300" height="32" rx="8" fill="#38BDF8" fill-opacity="0.12" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="32" y="196" fill="#BAE6FD" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Outcome: Clear next action in under 5 seconds</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="772" y1="246" x2="814" y2="246" stroke="#C8FF2E" stroke-width="2.2" marker-end="url(#wjArrowLime)"/>
+
+  <!-- STEP 3 -->
+  <g transform="translate(820, 134)">
+    <rect width="340" height="224" rx="16" fill="url(#wjCard)" stroke="#C8FF2E" stroke-opacity="0.6" stroke-width="1.4"/>
+    <circle cx="38" cy="36" r="18" fill="#C8FF2E"/>
+    <text x="38" y="42" text-anchor="middle" fill="#08090D" font-family="Inter, sans-serif" font-size="15" font-weight="800">3</text>
+    <text x="68" y="32" fill="#C8FF2E" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">TRAINING ARENA · 3D FORM</text>
+    <text x="68" y="52" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Train With 3D Demos</text>
+    <line x1="20" y1="68" x2="320" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="20" y="92" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Browse 96 exercises (50 animated 3D)</text>
+    <text x="20" y="114" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Orbit 3D models &amp; see highlighted muscles</text>
+    <text x="20" y="136" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Switch Neutral / Masculine / Feminine build</text>
+    <text x="20" y="158" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Log sets, weights, reps &amp; rest timer</text>
+    <rect x="20" y="176" width="300" height="32" rx="8" fill="#C8FF2E" fill-opacity="0.12" stroke="#C8FF2E" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="32" y="196" fill="#D9F99D" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Outcome: Better technique &amp; automatic PRs</text>
+  </g>
+
+  <!-- Row 1 -> Row 2 Connector (Step 3 down and across into Step 4) -->
+  <path d="M 990 360 L 990 384 L 210 384 L 210 404" fill="none" stroke="#F5C451" stroke-opacity="0.8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#wjArrowGold)"/>
+  <rect x="492" y="372" width="216" height="24" rx="12" fill="#0B0E17" stroke="#F5C451" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="600" y="388" text-anchor="middle" fill="#F5C451" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">CONTINUE THROUGH YOUR DAY</text>
+
+  <!-- ================= ROW 2: STEPS 4, 5, 6 ================= -->
+
+  <!-- STEP 4 -->
+  <g transform="translate(40, 412)">
+    <rect width="340" height="224" rx="16" fill="url(#wjCard)" stroke="#C8FF2E" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="38" cy="36" r="18" fill="#C8FF2E"/>
+    <text x="38" y="42" text-anchor="middle" fill="#08090D" font-family="Inter, sans-serif" font-size="15" font-weight="800">4</text>
+    <text x="68" y="32" fill="#C8FF2E" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">NUTRITION &amp; GROCERIES</text>
+    <text x="68" y="52" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Fuel Smart &amp; Safely</text>
+    <line x1="20" y1="68" x2="320" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="20" y="92" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Log Indian &amp; household foods effortlessly</text>
+    <text x="20" y="114" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Use Quick Tap, Voice Log, or AI Photo</text>
+    <text x="20" y="136" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Recipes &amp; groceries respect allergies/diet</text>
+    <text x="20" y="158" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Edit calorie/macro targets anytime</text>
+    <rect x="20" y="176" width="300" height="32" rx="8" fill="#C8FF2E" fill-opacity="0.12" stroke="#C8FF2E" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="32" y="196" fill="#D9F99D" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Outcome: Stress-free protein &amp; meal tracking</text>
+  </g>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="382" y1="524" x2="424" y2="524" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#wjArrowCyan)"/>
+
+  <!-- STEP 5 -->
+  <g transform="translate(430, 412)">
+    <rect width="340" height="224" rx="16" fill="url(#wjCard)" stroke="#F43F5E" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="38" cy="36" r="18" fill="#F43F5E"/>
+    <text x="38" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800">5</text>
+    <text x="68" y="32" fill="#FDA4AF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">RECOVERY &amp; OPT-IN HEALTH</text>
+    <text x="68" y="52" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Recover With Privacy</text>
+    <line x1="20" y1="68" x2="320" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="20" y="92" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Track sleep, soreness, stress &amp; measurements</text>
+    <text x="20" y="114" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Optional Goddess Health stays on-device</text>
+    <text x="20" y="136" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Penalty-free symptom rest protects streaks</text>
+    <text x="20" y="158" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Safety locks guard teen/maternal/ED users</text>
+    <rect x="20" y="176" width="300" height="32" rx="8" fill="#F43F5E" fill-opacity="0.14" stroke="#F43F5E" stroke-opacity="0.38" stroke-width="1"/>
+    <text x="32" y="196" fill="#FECDD3" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Outcome: Healthy habits with zero data leaks</text>
+  </g>
+
+  <!-- Arrow 5 -> 6 -->
+  <line x1="772" y1="524" x2="814" y2="524" stroke="#F5C451" stroke-width="2.2" marker-end="url(#wjArrowGold)"/>
+
+  <!-- STEP 6 -->
+  <g transform="translate(820, 412)">
+    <rect width="340" height="224" rx="16" fill="url(#wjCard)" stroke="#A78BFA" stroke-opacity="0.6" stroke-width="1.4"/>
+    <circle cx="38" cy="36" r="18" fill="#A78BFA"/>
+    <text x="38" y="42" text-anchor="middle" fill="#08090D" font-family="Inter, sans-serif" font-size="15" font-weight="800">6</text>
+    <text x="68" y="32" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">WEEKLY REVIEW &amp; RPG LEVEL-UP</text>
+    <text x="68" y="52" fill="#FFFFFF" font-family="Inter, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Evolve &amp; Own Your Data</text>
+    <line x1="20" y1="68" x2="320" y2="68" stroke="#262C3F" stroke-width="1"/>
+    <text x="20" y="92" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Earn XP across 10 Ranks (0 → 100k XP)</text>
+    <text x="20" y="114" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Unlock 30 portraits, 33 trophies &amp; themes</text>
+    <text x="20" y="136" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Pin 12 live home-screen Glance widgets</text>
+    <text x="20" y="158" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12.5">• Export AES-256 encrypted backups anytime</text>
+    <rect x="20" y="176" width="300" height="32" rx="8" fill="#A78BFA" fill-opacity="0.15" stroke="#A78BFA" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="32" y="196" fill="#DDD6FE" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Outcome: Visible long-term mastery &amp; control</text>
+  </g>
+
+  <!-- ================= BOTTOM AUDIENCE SUMMARY BAR ================= -->
+  <g transform="translate(40, 658)">
+    <rect width="1120" height="76" rx="14" fill="#0F131F" stroke="#262C3F" stroke-width="1.2"/>
+
+    <!-- Audience 1 -->
+    <rect x="16" y="14" width="352" height="48" rx="10" fill="#151B2B" stroke="#F5C451" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="30" y="34" fill="#F5C451" font-family="Inter, sans-serif" font-size="12" font-weight="700">For Everyday Athletes &amp; Beginners</text>
+    <text x="30" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Simple daily checklist · Offline 3D form · Zero paywalls</text>
+
+    <!-- Audience 2 -->
+    <rect x="384" y="14" width="352" height="48" rx="10" fill="#151B2B" stroke="#F43F5E" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="398" y="34" fill="#FDA4AF" font-family="Inter, sans-serif" font-size="12" font-weight="700">For Privacy-First &amp; Health-Conscious Users</text>
+    <text x="398" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">100% local SQLite · Opt-in health firewall · AES-256 vault</text>
+
+    <!-- Audience 3 -->
+    <rect x="752" y="14" width="352" height="48" rx="10" fill="#151B2B" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="766" y="34" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="12" font-weight="700">For Engineers &amp; Technical Reviewers</text>
+    <text x="766" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Kotlin Compose M3 · 53 Room tables · 233 passing tests</text>
+  </g>
+</svg>
