@@ -138,16 +138,23 @@ class Phase55MigrationAndUiRobolectricTest {
             sqlDb.execSQL("DROP TABLE IF EXISTS menstrual_cycles")
             sqlDb.execSQL("DROP TABLE IF EXISTS wellness_symptom_logs")
             sqlDb.execSQL("DROP TABLE IF EXISTS womens_wellness_preferences")
+            sqlDb.execSQL("DROP TABLE IF EXISTS saved_meal_combos")
+            sqlDb.execSQL("DROP TABLE IF EXISTS packaged_food_barcodes")
+            sqlDb.execSQL("DROP TABLE IF EXISTS quick_log_events")
             sqlDb.version = 4
         }
 
-        // 2. Open with Room v5 + explicit MIGRATION_4_5 (NO destructive migration!)
+        // 2. Open with Room v6 + explicit MIGRATION_4_5 -> MIGRATION_5_6 (NO destructive migration!)
         val migratedDb = Room.databaseBuilder(context, BeastDatabase::class.java, dbName)
             .addMigrations(
                 BeastDatabase.MIGRATION_1_2,
                 BeastDatabase.MIGRATION_2_3,
                 BeastDatabase.MIGRATION_3_4,
-                BeastDatabase.MIGRATION_4_5
+                BeastDatabase.MIGRATION_4_5,
+                BeastDatabase.MIGRATION_5_6,
+                BeastDatabase.MIGRATION_6_7,
+                BeastDatabase.MIGRATION_7_8,
+                BeastDatabase.MIGRATION_8_9
             )
             .allowMainThreadQueries()
             .build()

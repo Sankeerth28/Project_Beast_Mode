@@ -1,0 +1,37 @@
+{
+  "model": "stabilityai/TripoSR",
+  "model_license": "MIT",
+  "backbone_encoder": "facebook/dino-vitb16",
+  "backbone_license": "Apache-2.0",
+  "isosurface_backend": "PyMCubes marching_cubes (BSD-3)",
+  "device": "cpu",
+  "input_image": "docs/concepts/phase_7_1c/stage_c3_1_helmet/helmet_approved_studio_3q.jpg",
+  "preprocessed_512": "assets_src/characters/stage_c3_1_helmet/helmet_triposr_raw_input_512.png",
+  "mc_resolution": 192,
+  "threshold": 25.0,
+  "vertices": 28352,
+  "faces": 56696,
+  "is_watertight": true,
+  "winding_flipped": false,
+  "bounds_min": [
+    -0.3467579483985901,
+    -0.25738418102264404,
+    -0.39600467681884766
+  ],
+  "bounds_max": [
+    0.3131908178329468,
+    0.30266690254211426,
+    0.46797847747802734
+  ],
+  "extents": [
+    0.6599487662315369,
+    0.5600510835647583,
+    0.863983154296875
+  ],
+  "obj_path": "assets_src/characters/stage_c3_1_helmet/helmet_triposr_raw.obj",
+  "glb_path": "assets_src/characters/stage_c3_1_helmet/helmet_triposr_raw.glb",
+  "obj_bytes": 3036558,
+  "glb_bytes": 1134976,
+  "elapsed_seconds": 39.47,
+  "peak_rss_mb": 2770.3
+}

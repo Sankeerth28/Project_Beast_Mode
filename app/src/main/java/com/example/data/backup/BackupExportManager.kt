@@ -24,7 +24,7 @@ import kotlin.math.min
  */
 object BackupExportManager {
 
-    const val BACKUP_SCHEMA_VERSION = 5
+    const val BACKUP_SCHEMA_VERSION = 9
 
     data class ValidationResult(val isValid: Boolean, val schemaVersion: Int, val errorMessage: String? = null)
     data class RestoreResult(val success: Boolean, val summary: String, val importedCount: Int = 0, val skippedDuplicates: Int = 0)
@@ -147,6 +147,8 @@ object BackupExportManager {
                 put("cultLocationRadiusMeters", st.cultLocationRadiusMeters)
                 put("widgetPrivacyHideCultValue", st.widgetPrivacyHideCultValue)
                 put("lastHealthConnectOriginsCsv", st.lastHealthConnectOriginsCsv)
+                put("aiInBodyEnabled", st.aiInBodyEnabled)
+                put("aiInBodyConsent", st.aiInBodyConsent)
             })
         }
 
@@ -184,6 +186,28 @@ object BackupExportManager {
                     put("segFatTrunk", r.segFatTrunk); put("segFatLeftLeg", r.segFatLeftLeg); put("segFatRightLeg", r.segFatRightLeg)
                     put("photoPath", r.photoPath)
                     put("notes", r.notes)
+                    put("dataSource", r.dataSource)
+                    put("reportType", r.reportType)
+                    put("originalUnits", r.originalUnits)
+                    put("normalizedUnits", r.normalizedUnits)
+                    put("fingerprintHash", r.fingerprintHash)
+                    put("reportedAge", r.reportedAge)
+                    put("icwL", r.icwL)
+                    put("ecwL", r.ecwL)
+                    put("ecwTbwRatio", r.ecwTbwRatio)
+                    put("dryLeanMassKg", r.dryLeanMassKg)
+                    put("softLeanMassKg", r.softLeanMassKg)
+                    put("bodyCellMassKg", r.bodyCellMassKg)
+                    put("boneMineralContentKg", r.boneMineralContentKg)
+                    put("wholeBodyPhaseAngleDeg", r.wholeBodyPhaseAngleDeg)
+                    put("fmi", r.fmi)
+                    put("ffmi", r.ffmi)
+                    put("visceralFatAreaCm2", r.visceralFatAreaCm2)
+                    put("waistCircumferenceCm", r.waistCircumferenceCm)
+                    put("segmentalDetailsJson", r.segmentalDetailsJson)
+                    put("historicalSeriesJson", r.historicalSeriesJson)
+                    put("provenanceJson", r.provenanceJson)
+                    put("aiAssistedFieldsCsv", r.aiAssistedFieldsCsv)
                 })
             }
         })
@@ -205,6 +229,10 @@ object BackupExportManager {
                     put("loadType", ex.loadType); put("isCompound", ex.isCompound); put("defaultRestSec", ex.defaultRestSec)
                     put("techniqueCues", ex.techniqueCues); put("commonMistakes", ex.commonMistakes)
                     put("safetyNotes", ex.safetyNotes); put("alternatives", ex.alternatives)
+                    put("trackingType", ex.trackingType)
+                    put("defaultDurationSec", ex.defaultDurationSec)
+                    put("isUnilateral", ex.isUnilateral)
+                    put("defaultUnitPreference", ex.defaultUnitPreference)
                 })
             }
         })
@@ -275,6 +303,27 @@ object BackupExportManager {
                     put("weightKg", ws.weightKg); put("reps", ws.reps); put("rir", ws.rir)
                     put("isCompleted", ws.isCompleted); put("isPr", ws.isPr); put("notes", ws.notes)
                     put("timestamp", ws.timestamp)
+                    put("trackingType", ws.trackingType)
+                    put("durationSec", ws.durationSec)
+                    put("targetDurationSec", ws.targetDurationSec)
+                    put("targetDistanceMeters", ws.targetDistanceMeters)
+                    put("side", ws.side)
+                    put("leftReps", ws.leftReps)
+                    put("rightReps", ws.rightReps)
+                    put("leftDurationSec", ws.leftDurationSec)
+                    put("rightDurationSec", ws.rightDurationSec)
+                    put("distanceMeters", ws.distanceMeters)
+                    put("speedKmh", ws.speedKmh)
+                    put("inclinePct", ws.inclinePct)
+                    put("paceSecPerKm", ws.paceSecPerKm)
+                    put("resistanceLevel", ws.resistanceLevel)
+                    put("bandColorOrTension", ws.bandColorOrTension)
+                    put("assistanceKg", ws.assistanceKg)
+                    put("rounds", ws.rounds)
+                    put("workSec", ws.workSec)
+                    put("restSecInterval", ws.restSecInterval)
+                    put("breathingCycles", ws.breathingCycles)
+                    put("metricsJson", ws.metricsJson)
                 })
             }
         })
@@ -286,6 +335,9 @@ object BackupExportManager {
                     put("loadType", pr.loadType); put("recordType", pr.recordType)
                     put("value", pr.value); put("weightKg", pr.weightKg); put("reps", pr.reps)
                     put("localDate", pr.localDate); put("sessionId", pr.sessionId)
+                    put("unit", pr.unit)
+                    put("secondaryValue", pr.secondaryValue)
+                    put("summaryLabel", pr.summaryLabel)
                 })
             }
         })
@@ -674,6 +726,238 @@ object BackupExportManager {
             }
         })
 
+        // Phase 6 tables (saved meal combos & locally scanned packaged food barcodes;
+        // transient quick_log_events undo ledger is intentionally excluded from portable backups).
+        root.put("savedMealCombos", JSONArray().apply {
+            dao.getSavedMealCombosOnce().forEach { c ->
+                put(JSONObject().apply {
+                    put("id", c.id)
+                    put("name", c.name)
+                    put("mealCategory", c.mealCategory)
+                    put("itemsJson", c.itemsJson)
+                    put("totalKcal", c.totalKcal)
+                    put("totalProteinG", c.totalProteinG)
+                    put("totalCarbsG", c.totalCarbsG)
+                    put("totalFatG", c.totalFatG)
+                    put("totalFibreG", c.totalFibreG)
+                    put("useCount", c.useCount)
+                    put("isFavourite", c.isFavourite)
+                    put("lastUsedAt", c.lastUsedAt)
+                    put("createdAt", c.createdAt)
+                })
+            }
+        })
+
+        root.put("packagedFoodBarcodes", JSONArray().apply {
+            dao.getPackagedFoodBarcodesOnce().forEach { b ->
+                put(JSONObject().apply {
+                    put("barcode", b.barcode)
+                    put("productName", b.productName)
+                    put("brand", b.brand)
+                    put("servingSizeG", b.servingSizeG)
+                    put("kcalPer100g", b.kcalPer100g)
+                    put("proteinPer100g", b.proteinPer100g)
+                    put("carbsPer100g", b.carbsPer100g)
+                    put("fatPer100g", b.fatPer100g)
+                    put("fibrePer100g", b.fibrePer100g)
+                    put("ingredientsText", b.ingredientsText)
+                    put("sourceLabel", b.sourceLabel)
+                    put("updatedAt", b.updatedAt)
+                })
+            }
+        })
+
+        // Phase 5.8F tables (Room v7 — Body Discomfort Reports, Readiness Check-ins, Workout Lifecycle Logs)
+        root.put("bodyDiscomfortReports", JSONArray().apply {
+            dao.getBodyDiscomfortReportsOnce().forEach { r ->
+                put(JSONObject().apply {
+                    put("localDate", r.localDate)
+                    put("bodyRegion", r.bodyRegion)
+                    put("side", r.side)
+                    put("reportKind", r.reportKind)
+                    put("severity", r.severity)
+                    put("onset", r.onset)
+                    put("durationLabel", r.durationLabel)
+                    put("triggeringMovement", r.triggeringMovement)
+                    put("hasSwelling", r.hasSwelling)
+                    put("notes", r.notes)
+                    put("isClinicianRestriction", r.isClinicianRestriction)
+                    put("isActive", r.isActive)
+                    put("timestamp", r.timestamp)
+                })
+            }
+        })
+
+        root.put("workoutReadinessCheckins", JSONArray().apply {
+            dao.getWorkoutReadinessCheckinsOnce().forEach { c ->
+                put(JSONObject().apply {
+                    put("sessionId", c.sessionId)
+                    put("localDate", c.localDate)
+                    put("sleepHours", c.sleepHours)
+                    put("sleepDataSource", c.sleepDataSource)
+                    put("energyRating", c.energyRating)
+                    put("sorenessRating", c.sorenessRating)
+                    put("fatigueRating", c.fatigueRating)
+                    put("jointDiscomfortPresent", c.jointDiscomfortPresent)
+                    put("availableMinutes", c.availableMinutes)
+                    put("redFlagsCsv", c.redFlagsCsv)
+                    put("affectedRegionsCsv", c.affectedRegionsCsv)
+                    put("guardianDecisionState", c.guardianDecisionState)
+                    put("notes", c.notes)
+                    put("timestamp", c.timestamp)
+                })
+            }
+        })
+
+        root.put("workoutLifecycleLogs", JSONArray().apply {
+            dao.getWorkoutLifecycleLogsOnce().forEach { l ->
+                put(JSONObject().apply {
+                    put("sessionId", l.sessionId)
+                    put("localDate", l.localDate)
+                    put("phase", l.phase)
+                    put("status", l.status)
+                    put("durationSec", l.durationSec)
+                    put("completedItemsCsv", l.completedItemsCsv)
+                    put("stopReason", l.stopReason)
+                    put("xpAwarded", l.xpAwarded)
+                    put("timestamp", l.timestamp)
+                })
+            }
+        })
+
+        // Phase 7 — Ascension 4.0 Living 3D Character Loadout, Cosmetics, Skill Tree, Quests, Campaigns & Automation (Schema v8)
+        dao.getCharacterLoadoutOnce()?.let { c ->
+            root.put("characterEquipmentLoadout", JSONObject().apply {
+                put("armorFinishId", c.armorFinishId)
+                put("crownStyleId", c.crownStyleId)
+                put("capeStyleId", c.capeStyleId)
+                put("auraColorId", c.auraColorId)
+                put("pedestalStyleId", c.pedestalStyleId)
+                put("idlePoseId", c.idlePoseId)
+                put("renderModePreference", c.renderModePreference)
+                put("hideVirtualAttributes", c.hideVirtualAttributes)
+                put("compactDashboardMode", c.compactDashboardMode)
+                put("updatedAt", c.updatedAt)
+            })
+        }
+
+        root.put("unlockedCosmetics", JSONArray().apply {
+            dao.getUnlockedCosmeticsOnce().forEach { u ->
+                put(JSONObject().apply {
+                    put("cosmeticId", u.cosmeticId)
+                    put("slotType", u.slotType)
+                    put("displayName", u.displayName)
+                    put("unlockSource", u.unlockSource)
+                    put("unlockedAt", u.unlockedAt)
+                })
+            }
+        })
+
+        root.put("skillTreeNodes", JSONArray().apply {
+            dao.getSkillTreeNodesOnce().forEach { n ->
+                put(JSONObject().apply {
+                    put("nodeId", n.nodeId)
+                    put("branch", n.branch)
+                    put("title", n.title)
+                    put("description", n.description)
+                    put("unlocked", n.unlocked)
+                    put("unlockedAt", n.unlockedAt)
+                    put("requiredXp", n.requiredXp)
+                    put("requiredCondition", n.requiredCondition)
+                })
+            }
+        })
+
+        root.put("rpgQuests", JSONArray().apply {
+            dao.getRpgQuestsOnce().forEach { q ->
+                put(JSONObject().apply {
+                    put("questId", q.questId)
+                    put("cadence", q.cadence)
+                    put("category", q.category)
+                    put("title", q.title)
+                    put("description", q.description)
+                    put("targetCount", q.targetCount)
+                    put("currentProgress", q.currentProgress)
+                    put("rewardXp", q.rewardXp)
+                    put("rewardCosmeticId", q.rewardCosmeticId)
+                    put("status", q.status)
+                    put("createdDateIso", q.createdDateIso)
+                    put("expiresDateIso", q.expiresDateIso)
+                    put("completedAt", q.completedAt)
+                })
+            }
+        })
+
+        root.put("rpgCampaigns", JSONArray().apply {
+            dao.getRpgCampaignsOnce().forEach { cp ->
+                put(JSONObject().apply {
+                    put("campaignId", cp.campaignId)
+                    put("title", cp.title)
+                    put("bossTitle", cp.bossTitle)
+                    put("themeBranch", cp.themeBranch)
+                    put("totalMilestones", cp.totalMilestones)
+                    put("completedMilestones", cp.completedMilestones)
+                    put("status", cp.status)
+                    put("isPaused", cp.isPaused)
+                    put("startedDateIso", cp.startedDateIso)
+                    put("completedAt", cp.completedAt)
+                })
+            }
+        })
+
+        root.put("rpgRewardEvents", JSONArray().apply {
+            dao.getRpgRewardEventsOnce().forEach { ev ->
+                put(JSONObject().apply {
+                    put("eventId", ev.eventId)
+                    put("sourceType", ev.sourceType)
+                    put("sourceRefId", ev.sourceRefId)
+                    put("xpAwarded", ev.xpAwarded)
+                    put("cosmeticAwardedId", ev.cosmeticAwardedId)
+                    put("reactionClip", ev.reactionClip)
+                    put("createdAt", ev.createdAt)
+                    put("undone", ev.undone)
+                })
+            }
+        })
+
+        dao.getAutomationPreferencesOnce()?.let { ap ->
+            root.put("automationPreferences", JSONObject().apply {
+                put("morningBriefingEnabled", ap.morningBriefingEnabled)
+                put("smartTrainingPrepEnabled", ap.smartTrainingPrepEnabled)
+                put("smartNutritionPrepEnabled", ap.smartNutritionPrepEnabled)
+                put("autoSummariesEnabled", ap.autoSummariesEnabled)
+                put("coachContextEnabled", ap.coachContextEnabled)
+                put("rpgMicroMotionEnabled", ap.rpgMicroMotionEnabled)
+                put("hapticsEnabled", ap.hapticsEnabled)
+                put("soundFxEnabled", ap.soundFxEnabled)
+                put("morningBriefingHour", ap.morningBriefingHour)
+                put("updatedAt", ap.updatedAt)
+            })
+        }
+
+        root.put("exerciseTimerStates", JSONArray().apply {
+            dao.getExerciseTimerStatesOnce().forEach { ts ->
+                put(JSONObject().apply {
+                    put("timerKey", ts.timerKey)
+                    put("sessionId", ts.sessionId)
+                    put("setId", ts.setId)
+                    put("exerciseId", ts.exerciseId)
+                    put("mode", ts.mode)
+                    put("targetSec", ts.targetSec)
+                    put("elapsedBeforePauseMs", ts.elapsedBeforePauseMs)
+                    put("startedAtMs", ts.startedAtMs)
+                    put("isRunning", ts.isRunning)
+                    put("currentSide", ts.currentSide)
+                    put("leftElapsedSec", ts.leftElapsedSec)
+                    put("rightElapsedSec", ts.rightElapsedSec)
+                    put("autoSwitchSide", ts.autoSwitchSide)
+                    put("soundEnabled", ts.soundEnabled)
+                    put("hapticEnabled", ts.hapticEnabled)
+                    put("updatedAt", ts.updatedAt)
+                })
+            }
+        })
+
         // Sensitive Women's Health records — only included if user explicitly confirmed
         if (includeSensitiveWomensHealth) {
             dao.getWomensWellnessPreferencesOnce()?.let { wp ->
@@ -867,6 +1151,8 @@ object BackupExportManager {
                         cultLocationRadiusMeters = st.optInt("cultLocationRadiusMeters", cur.cultLocationRadiusMeters),
                         widgetPrivacyHideCultValue = st.optBoolean("widgetPrivacyHideCultValue", cur.widgetPrivacyHideCultValue),
                         lastHealthConnectOriginsCsv = st.optString("lastHealthConnectOriginsCsv", cur.lastHealthConnectOriginsCsv),
+                        aiInBodyEnabled = st.optBoolean("aiInBodyEnabled", cur.aiInBodyEnabled),
+                        aiInBodyConsent = st.optBoolean("aiInBodyConsent", cur.aiInBodyConsent),
                         updatedAt = System.currentTimeMillis()
                     )
                 )
@@ -907,14 +1193,18 @@ object BackupExportManager {
             }
 
             root.optJSONArray("inbodyReports")?.let { arr ->
-                val existing = dao.getInBodyReportsOnce().map { "${it.testDate}_${it.weightKg}_${it.bodyFatPct}" }.toMutableSet()
+                val allExisting = dao.getInBodyReportsOnce()
+                val existing = allExisting.map { "${it.testDate}_${it.weightKg}_${it.bodyFatPct}" }.toMutableSet()
+                val existingHashes = allExisting.mapNotNull { it.fingerprintHash.takeIf(String::isNotBlank) }.toMutableSet()
                 for (i in 0 until arr.length()) {
                     val r = arr.getJSONObject(i)
                     val date = r.optString("testDate")
                     val weight = r.optDouble("weightKg", 0.0)
                     val bf = r.optDoubleOrNull("bodyFatPct")
+                    val fpHash = r.optString("fingerprintHash", "")
                     val sig = "${date}_${weight}_${bf}"
-                    if (date.isNotBlank() && weight > 0 && sig !in existing) {
+                    val hashDuplicate = fpHash.isNotBlank() && fpHash in existingHashes
+                    if (date.isNotBlank() && weight > 0 && sig !in existing && !hashDuplicate) {
                         dao.insertInBodyReport(
                             InBodyReportEntity(
                                 testDate = date, testTime = r.optString("testTime", ""),
@@ -949,10 +1239,33 @@ object BackupExportManager {
                                 segFatLeftLeg = r.optDoubleOrNull("segFatLeftLeg"),
                                 segFatRightLeg = r.optDoubleOrNull("segFatRightLeg"),
                                 photoPath = if (r.has("photoPath") && !r.isNull("photoPath")) r.optString("photoPath") else null,
-                                notes = r.optString("notes", "")
+                                notes = r.optString("notes", ""),
+                                dataSource = r.optString("dataSource", "MANUAL"),
+                                reportType = r.optString("reportType", "STANDARD"),
+                                originalUnits = r.optString("originalUnits", "METRIC"),
+                                normalizedUnits = r.optString("normalizedUnits", "METRIC"),
+                                fingerprintHash = fpHash,
+                                reportedAge = r.optIntOrNull("reportedAge"),
+                                icwL = r.optDoubleOrNull("icwL"),
+                                ecwL = r.optDoubleOrNull("ecwL"),
+                                ecwTbwRatio = r.optDoubleOrNull("ecwTbwRatio"),
+                                dryLeanMassKg = r.optDoubleOrNull("dryLeanMassKg"),
+                                softLeanMassKg = r.optDoubleOrNull("softLeanMassKg"),
+                                bodyCellMassKg = r.optDoubleOrNull("bodyCellMassKg"),
+                                boneMineralContentKg = r.optDoubleOrNull("boneMineralContentKg"),
+                                wholeBodyPhaseAngleDeg = r.optDoubleOrNull("wholeBodyPhaseAngleDeg"),
+                                fmi = r.optDoubleOrNull("fmi"),
+                                ffmi = r.optDoubleOrNull("ffmi"),
+                                visceralFatAreaCm2 = r.optDoubleOrNull("visceralFatAreaCm2"),
+                                waistCircumferenceCm = r.optDoubleOrNull("waistCircumferenceCm"),
+                                segmentalDetailsJson = r.optString("segmentalDetailsJson", "{}"),
+                                historicalSeriesJson = r.optString("historicalSeriesJson", "[]"),
+                                provenanceJson = r.optString("provenanceJson", "{}"),
+                                aiAssistedFieldsCsv = r.optString("aiAssistedFieldsCsv", "")
                             )
                         )
                         existing.add(sig)
+                        if (fpHash.isNotBlank()) existingHashes.add(fpHash)
                         imported++
                     } else skipped++
                 }
@@ -970,7 +1283,11 @@ object BackupExportManager {
                                 loadType = ex.optString("loadType", "MACHINE"), isCompound = ex.optBoolean("isCompound", false),
                                 defaultRestSec = ex.optInt("defaultRestSec", 90), techniqueCues = ex.optString("techniqueCues", ""),
                                 commonMistakes = ex.optString("commonMistakes", ""), safetyNotes = ex.optString("safetyNotes", ""),
-                                alternatives = ex.optString("alternatives", ""), isCustom = true
+                                alternatives = ex.optString("alternatives", ""), isCustom = true,
+                                trackingType = ex.optString("trackingType", ""),
+                                defaultDurationSec = ex.optIntOrNull("defaultDurationSec"),
+                                isUnilateral = ex.optBoolean("isUnilateral", false),
+                                defaultUnitPreference = ex.optString("defaultUnitPreference", "")
                             )
                         )
                         imported++
@@ -1094,7 +1411,28 @@ object BackupExportManager {
                                 weightKg = wt, reps = reps, rir = ws.optIntOrNull("rir"),
                                 isCompleted = ws.optBoolean("isCompleted", true),
                                 isPr = ws.optBoolean("isPr", false), notes = ws.optString("notes", ""),
-                                timestamp = if (ts > 0) ts else System.currentTimeMillis()
+                                timestamp = if (ts > 0) ts else System.currentTimeMillis(),
+                                trackingType = ws.optString("trackingType", ""),
+                                durationSec = ws.optIntOrNull("durationSec"),
+                                targetDurationSec = ws.optIntOrNull("targetDurationSec"),
+                                targetDistanceMeters = ws.optDoubleOrNull("targetDistanceMeters"),
+                                side = ws.optString("side", "NONE"),
+                                leftReps = ws.optIntOrNull("leftReps"),
+                                rightReps = ws.optIntOrNull("rightReps"),
+                                leftDurationSec = ws.optIntOrNull("leftDurationSec"),
+                                rightDurationSec = ws.optIntOrNull("rightDurationSec"),
+                                distanceMeters = ws.optDoubleOrNull("distanceMeters"),
+                                speedKmh = ws.optDoubleOrNull("speedKmh"),
+                                inclinePct = ws.optDoubleOrNull("inclinePct"),
+                                paceSecPerKm = ws.optIntOrNull("paceSecPerKm"),
+                                resistanceLevel = if (ws.has("resistanceLevel") && !ws.isNull("resistanceLevel")) ws.optString("resistanceLevel") else null,
+                                bandColorOrTension = if (ws.has("bandColorOrTension") && !ws.isNull("bandColorOrTension")) ws.optString("bandColorOrTension") else null,
+                                assistanceKg = ws.optDoubleOrNull("assistanceKg"),
+                                rounds = ws.optIntOrNull("rounds"),
+                                workSec = ws.optIntOrNull("workSec"),
+                                restSecInterval = ws.optIntOrNull("restSecInterval"),
+                                breathingCycles = ws.optIntOrNull("breathingCycles"),
+                                metricsJson = ws.optString("metricsJson", "")
                             )
                         )
                         existingSets.add(sig)
@@ -1121,7 +1459,10 @@ object BackupExportManager {
                                 weightKg = pr.optDouble("weightKg", 0.0),
                                 reps = pr.optInt("reps", 0),
                                 localDate = pr.optString("localDate"),
-                                sessionId = sessionIdMap[pr.optLong("sessionId", -1L)] ?: 0L
+                                sessionId = sessionIdMap[pr.optLong("sessionId", -1L)] ?: 0L,
+                                unit = pr.optString("unit", "kg"),
+                                secondaryValue = pr.optDoubleOrNull("secondaryValue"),
+                                summaryLabel = pr.optString("summaryLabel", "")
                             )
                         )
                         existingPrs.add(sig)
@@ -1900,6 +2241,348 @@ object BackupExportManager {
                 }
             }
 
+            // Phase 6 restore (optional so v1-v5 backups remain 100% backward-compatible)
+            root.optJSONArray("savedMealCombos")?.let { arr ->
+                val existingIds = dao.getSavedMealCombosOnce().map { it.id }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val c = arr.getJSONObject(i)
+                    val id = c.optString("id")
+                    val name = c.optString("name")
+                    if (id.isNotBlank() && name.isNotBlank() && id !in existingIds) {
+                        dao.upsertSavedMealCombo(
+                            SavedMealComboEntity(
+                                id = id,
+                                name = name,
+                                mealCategory = c.optString("mealCategory", "Lunch"),
+                                itemsJson = c.optString("itemsJson", "[]"),
+                                totalKcal = c.optDouble("totalKcal", 0.0),
+                                totalProteinG = c.optDouble("totalProteinG", 0.0),
+                                totalCarbsG = c.optDouble("totalCarbsG", 0.0),
+                                totalFatG = c.optDouble("totalFatG", 0.0),
+                                totalFibreG = c.optDouble("totalFibreG", 0.0),
+                                useCount = c.optInt("useCount", 1),
+                                isFavourite = c.optBoolean("isFavourite", false),
+                                lastUsedAt = c.optLong("lastUsedAt", System.currentTimeMillis()),
+                                createdAt = c.optLong("createdAt", System.currentTimeMillis())
+                            )
+                        )
+                        existingIds.add(id)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            root.optJSONArray("packagedFoodBarcodes")?.let { arr ->
+                val existingBarcodes = dao.getPackagedFoodBarcodesOnce().map { it.barcode }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val b = arr.getJSONObject(i)
+                    val barcode = b.optString("barcode")
+                    val productName = b.optString("productName")
+                    if (barcode.isNotBlank() && productName.isNotBlank() && barcode !in existingBarcodes) {
+                        dao.upsertPackagedFoodBarcode(
+                            PackagedFoodBarcodeEntity(
+                                barcode = barcode,
+                                productName = productName,
+                                brand = b.optString("brand", ""),
+                                servingSizeG = b.optDouble("servingSizeG", 100.0),
+                                kcalPer100g = b.optDouble("kcalPer100g", 0.0),
+                                proteinPer100g = b.optDouble("proteinPer100g", 0.0),
+                                carbsPer100g = b.optDouble("carbsPer100g", 0.0),
+                                fatPer100g = b.optDouble("fatPer100g", 0.0),
+                                fibrePer100g = b.optDouble("fibrePer100g", 0.0),
+                                ingredientsText = b.optString("ingredientsText", ""),
+                                sourceLabel = b.optString("sourceLabel", "Restored"),
+                                updatedAt = b.optLong("updatedAt", System.currentTimeMillis())
+                            )
+                        )
+                        existingBarcodes.add(barcode)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            // Phase 5.8F restore (optional so v1–v6 backups remain 100% backward-compatible)
+            root.optJSONArray("bodyDiscomfortReports")?.let { arr ->
+                val existing = dao.getBodyDiscomfortReportsOnce()
+                    .map { "${it.localDate}_${it.bodyRegion}_${it.side}_${it.timestamp}" }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val r = arr.getJSONObject(i)
+                    val date = r.optString("localDate")
+                    val region = r.optString("bodyRegion")
+                    val side = r.optString("side", "BILATERAL")
+                    val ts = r.optLong("timestamp", System.currentTimeMillis())
+                    val sig = "${date}_${region}_${side}_$ts"
+                    if (date.isNotBlank() && region.isNotBlank() && sig !in existing) {
+                        dao.upsertBodyDiscomfortReport(
+                            BodyDiscomfortReportEntity(
+                                localDate = date,
+                                bodyRegion = region,
+                                side = side,
+                                reportKind = r.optString("reportKind", "SORENESS"),
+                                severity = r.optInt("severity", 2).coerceIn(1, 5),
+                                onset = r.optString("onset", "GRADUAL"),
+                                durationLabel = r.optString("durationLabel", ""),
+                                triggeringMovement = r.optString("triggeringMovement", ""),
+                                hasSwelling = r.optBoolean("hasSwelling", false),
+                                notes = r.optString("notes", ""),
+                                isClinicianRestriction = r.optBoolean("isClinicianRestriction", false),
+                                isActive = r.optBoolean("isActive", true),
+                                timestamp = ts
+                            )
+                        )
+                        existing.add(sig)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            root.optJSONArray("workoutReadinessCheckins")?.let { arr ->
+                val existing = dao.getWorkoutReadinessCheckinsOnce()
+                    .map { "${it.localDate}_${it.timestamp}" }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val c = arr.getJSONObject(i)
+                    val date = c.optString("localDate")
+                    val ts = c.optLong("timestamp", System.currentTimeMillis())
+                    val sig = "${date}_$ts"
+                    if (date.isNotBlank() && sig !in existing) {
+                        dao.insertWorkoutReadinessCheckin(
+                            WorkoutReadinessCheckinEntity(
+                                sessionId = c.optLongOrNull("sessionId"),
+                                localDate = date,
+                                sleepHours = c.optDoubleOrNull("sleepHours"),
+                                sleepDataSource = c.optString("sleepDataSource", "MISSING"),
+                                energyRating = c.optInt("energyRating", 3).coerceIn(1, 5),
+                                sorenessRating = c.optInt("sorenessRating", 2).coerceIn(1, 5),
+                                fatigueRating = c.optInt("fatigueRating", 2).coerceIn(1, 5),
+                                jointDiscomfortPresent = c.optBoolean("jointDiscomfortPresent", false),
+                                availableMinutes = c.optInt("availableMinutes", 45),
+                                redFlagsCsv = c.optString("redFlagsCsv", ""),
+                                affectedRegionsCsv = c.optString("affectedRegionsCsv", ""),
+                                guardianDecisionState = c.optString("guardianDecisionState", "NO_REPORTED_CONCERN"),
+                                notes = c.optString("notes", ""),
+                                timestamp = ts
+                            )
+                        )
+                        existing.add(sig)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            root.optJSONArray("workoutLifecycleLogs")?.let { arr ->
+                val existing = dao.getWorkoutLifecycleLogsOnce()
+                    .map { "${it.localDate}_${it.phase}_${it.timestamp}" }.toMutableSet()
+                for (i in 0 until arr.length()) {
+                    val l = arr.getJSONObject(i)
+                    val date = l.optString("localDate")
+                    val phase = l.optString("phase")
+                    val ts = l.optLong("timestamp", System.currentTimeMillis())
+                    val sig = "${date}_${phase}_$ts"
+                    if (date.isNotBlank() && phase.isNotBlank() && sig !in existing) {
+                        dao.insertWorkoutLifecycleLog(
+                            WorkoutLifecycleLogEntity(
+                                sessionId = l.optLongOrNull("sessionId"),
+                                localDate = date,
+                                phase = phase,
+                                status = l.optString("status", "COMPLETED"),
+                                durationSec = l.optInt("durationSec", 0),
+                                completedItemsCsv = l.optString("completedItemsCsv", ""),
+                                stopReason = l.optString("stopReason", ""),
+                                xpAwarded = l.optInt("xpAwarded", 0),
+                                timestamp = ts
+                            )
+                        )
+                        existing.add(sig)
+                        imported++
+                    } else skipped++
+                }
+            }
+
+            // Phase 7 — Schema v8 optional restore (v1-v7 backups simply omit these keys safely)
+            root.optJSONObject("characterEquipmentLoadout")?.let { c ->
+                dao.upsertCharacterLoadout(
+                    CharacterEquipmentLoadoutEntity(
+                        id = 1,
+                        armorFinishId = c.optString("armorFinishId", "default_rank"),
+                        crownStyleId = c.optString("crownStyleId", "default_rank"),
+                        capeStyleId = c.optString("capeStyleId", "default_rank"),
+                        auraColorId = c.optString("auraColorId", "default_rank"),
+                        pedestalStyleId = c.optString("pedestalStyleId", "default_rank"),
+                        idlePoseId = c.optString("idlePoseId", "idle_breathing"),
+                        renderModePreference = c.optString("renderModePreference", "live_3d"),
+                        hideVirtualAttributes = c.optBoolean("hideVirtualAttributes", false),
+                        compactDashboardMode = c.optBoolean("compactDashboardMode", false),
+                        updatedAt = c.optLong("updatedAt", System.currentTimeMillis())
+                    )
+                )
+                imported++
+            }
+
+            root.optJSONArray("unlockedCosmetics")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val u = arr.getJSONObject(i)
+                    val cid = u.optString("cosmeticId")
+                    if (cid.isNotBlank()) {
+                        val rowId = dao.insertUnlockedCosmetic(
+                            UnlockedCosmeticEntity(
+                                cosmeticId = cid,
+                                slotType = u.optString("slotType", "ARMOR_FINISH"),
+                                displayName = u.optString("displayName", cid),
+                                unlockSource = u.optString("unlockSource", "Restored Backup"),
+                                unlockedAt = u.optLong("unlockedAt", System.currentTimeMillis())
+                            )
+                        )
+                        if (rowId != -1L) imported++ else skipped++
+                    }
+                }
+            }
+
+            root.optJSONArray("skillTreeNodes")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val n = arr.getJSONObject(i)
+                    val nid = n.optString("nodeId")
+                    if (nid.isNotBlank()) {
+                        dao.upsertSkillTreeNode(
+                            SkillTreeNodeEntity(
+                                nodeId = nid,
+                                branch = n.optString("branch", "STRENGTH"),
+                                title = n.optString("title", nid),
+                                description = n.optString("description", ""),
+                                unlocked = n.optBoolean("unlocked", false),
+                                unlockedAt = n.optLongOrNull("unlockedAt"),
+                                requiredXp = n.optInt("requiredXp", 0),
+                                requiredCondition = n.optString("requiredCondition", "")
+                            )
+                        )
+                        imported++
+                    }
+                }
+            }
+
+            root.optJSONArray("rpgQuests")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val q = arr.getJSONObject(i)
+                    val qid = q.optString("questId")
+                    if (qid.isNotBlank()) {
+                        dao.upsertRpgQuest(
+                            RpgQuestEntity(
+                                questId = qid,
+                                cadence = q.optString("cadence", "DAILY"),
+                                category = q.optString("category", "TRAINING"),
+                                title = q.optString("title", qid),
+                                description = q.optString("description", ""),
+                                targetCount = q.optInt("targetCount", 1),
+                                currentProgress = q.optInt("currentProgress", 0),
+                                rewardXp = q.optInt("rewardXp", 50),
+                                rewardCosmeticId = q.optString("rewardCosmeticId", "").takeIf { it.isNotBlank() },
+                                status = q.optString("status", "ACTIVE"),
+                                createdDateIso = q.optString("createdDateIso", ""),
+                                expiresDateIso = q.optString("expiresDateIso", ""),
+                                completedAt = q.optLongOrNull("completedAt")
+                            )
+                        )
+                        imported++
+                    }
+                }
+            }
+
+            root.optJSONArray("rpgCampaigns")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val cp = arr.getJSONObject(i)
+                    val cpid = cp.optString("campaignId")
+                    if (cpid.isNotBlank()) {
+                        dao.upsertRpgCampaign(
+                            RpgCampaignEntity(
+                                campaignId = cpid,
+                                title = cp.optString("title", cpid),
+                                bossTitle = cp.optString("bossTitle", ""),
+                                themeBranch = cp.optString("themeBranch", "CONSISTENCY"),
+                                totalMilestones = cp.optInt("totalMilestones", 5),
+                                completedMilestones = cp.optInt("completedMilestones", 0),
+                                status = cp.optString("status", "NOT_STARTED"),
+                                isPaused = cp.optBoolean("isPaused", false),
+                                startedDateIso = cp.optString("startedDateIso", ""),
+                                completedAt = cp.optLongOrNull("completedAt")
+                            )
+                        )
+                        imported++
+                    }
+                }
+            }
+
+            root.optJSONArray("rpgRewardEvents")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val ev = arr.getJSONObject(i)
+                    val eid = ev.optString("eventId")
+                    if (eid.isNotBlank()) {
+                        val inserted = dao.insertRpgRewardEvent(
+                            RpgRewardEventEntity(
+                                eventId = eid,
+                                sourceType = ev.optString("sourceType", "QUEST"),
+                                sourceRefId = ev.optString("sourceRefId", ""),
+                                xpAwarded = ev.optInt("xpAwarded", 0),
+                                cosmeticAwardedId = ev.optString("cosmeticAwardedId", "").takeIf { it.isNotBlank() },
+                                reactionClip = ev.optString("reactionClip", ""),
+                                createdAt = ev.optLong("createdAt", System.currentTimeMillis()),
+                                undone = ev.optBoolean("undone", false)
+                            )
+                        )
+                        if (inserted != -1L) imported++ else skipped++
+                    }
+                }
+            }
+
+            root.optJSONObject("automationPreferences")?.let { ap ->
+                dao.upsertAutomationPreferences(
+                    AutomationPreferencesEntity(
+                        id = 1,
+                        morningBriefingEnabled = ap.optBoolean("morningBriefingEnabled", true),
+                        smartTrainingPrepEnabled = ap.optBoolean("smartTrainingPrepEnabled", true),
+                        smartNutritionPrepEnabled = ap.optBoolean("smartNutritionPrepEnabled", true),
+                        autoSummariesEnabled = ap.optBoolean("autoSummariesEnabled", true),
+                        coachContextEnabled = ap.optBoolean("coachContextEnabled", true),
+                        rpgMicroMotionEnabled = ap.optBoolean("rpgMicroMotionEnabled", true),
+                        hapticsEnabled = ap.optBoolean("hapticsEnabled", false),
+                        soundFxEnabled = ap.optBoolean("soundFxEnabled", false),
+                        morningBriefingHour = ap.optInt("morningBriefingHour", 7),
+                        updatedAt = ap.optLong("updatedAt", System.currentTimeMillis())
+                    )
+                )
+                imported++
+            }
+
+            // Phase 6.3 — Schema v9 optional restore (v1-v8 backups simply omit exerciseTimerStates)
+            root.optJSONArray("exerciseTimerStates")?.let { arr ->
+                for (i in 0 until arr.length()) {
+                    val ts = arr.getJSONObject(i)
+                    val key = ts.optString("timerKey")
+                    if (key.isNotBlank()) {
+                        val mappedSessionId = sessionIdMap[ts.optLong("sessionId", -1L)] ?: 0L
+                        dao.upsertExerciseTimerState(
+                            ExerciseTimerStateEntity(
+                                timerKey = key,
+                                sessionId = mappedSessionId,
+                                setId = ts.optLong("setId", 0L),
+                                exerciseId = ts.optString("exerciseId", ""),
+                                mode = ts.optString("mode", "COUNTDOWN"),
+                                targetSec = ts.optInt("targetSec", 45),
+                                elapsedBeforePauseMs = ts.optLong("elapsedBeforePauseMs", 0L),
+                                startedAtMs = ts.optLongOrNull("startedAtMs"),
+                                isRunning = false, // Restored timers never auto-resume blindly in background
+                                currentSide = ts.optString("currentSide", "NONE"),
+                                leftElapsedSec = ts.optInt("leftElapsedSec", 0),
+                                rightElapsedSec = ts.optInt("rightElapsedSec", 0),
+                                autoSwitchSide = ts.optBoolean("autoSwitchSide", false),
+                                soundEnabled = ts.optBoolean("soundEnabled", false),
+                                hapticEnabled = ts.optBoolean("hapticEnabled", true),
+                                updatedAt = ts.optLong("updatedAt", System.currentTimeMillis())
+                            )
+                        )
+                        imported++
+                    }
+                }
+            }
+
             RestoreResult(
                 success = true,
                 summary = "Backup v${validation.schemaVersion} restored safely ($imported merged, $skipped duplicates skipped).",
@@ -2139,6 +2822,29 @@ object BackupExportManager {
             }
             if (resized !== original) resized.recycle()
             original.recycle()
+            outFile.absolutePath
+        }.getOrNull()
+    }
+
+    /** Compresses and saves an in-memory Bitmap privately into app-internal filesDir (never public gallery). */
+    fun saveCompressedPrivateBitmap(context: Context, bitmap: Bitmap, folder: String = "inbody_scans"): String? {
+        return runCatching {
+            val maxDim = 1440f
+            val scale = min(1f, min(maxDim / bitmap.width.coerceAtLeast(1), maxDim / bitmap.height.coerceAtLeast(1)))
+            val resized = if (scale < 1f) {
+                bitmap.scale(
+                    width = (bitmap.width * scale).toInt().coerceAtLeast(1),
+                    height = (bitmap.height * scale).toInt().coerceAtLeast(1),
+                    filter = true
+                )
+            } else bitmap
+
+            val dir = File(context.filesDir, folder).apply { mkdirs() }
+            val outFile = File(dir, "inbody_${System.currentTimeMillis()}.jpg")
+            FileOutputStream(outFile).use { fos ->
+                resized.compress(Bitmap.CompressFormat.JPEG, 84, fos)
+            }
+            if (resized !== bitmap) resized.recycle()
             outFile.absolutePath
         }.getOrNull()
     }

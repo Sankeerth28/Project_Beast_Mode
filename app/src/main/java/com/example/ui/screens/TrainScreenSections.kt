@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.core.AscensionEngine
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
+import com.example.core.ExerciseTrackingTypes
 import com.example.data.db.*
 import com.example.ui.BeastAppState
 import com.example.ui.BeastViewModel
@@ -648,6 +649,8 @@ fun TrainLibraryTabSection(
                                         )
                                     }
                                 }
+                                val exType = ExerciseTrackingTypes.resolveForExercise(ex)
+                                val exDesc = ExerciseTrackingTypes.descriptorFor(exType)
                                 Text(
                                     text = "${ex.primaryMuscle} • ${ex.equipment}",
                                     style = MaterialTheme.typography.bodySmall,
@@ -656,7 +659,7 @@ fun TrainLibraryTabSection(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = if (ex.isCompound) "Compound • ${ex.defaultRestSec}s rest" else "Isolation • ${ex.defaultRestSec}s rest",
+                                    text = "${exDesc.shortBadge} • ${if (ex.isCompound) "Compound" else "Isolation"} • ${ex.defaultRestSec}s rest",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = cs.tertiary
                                 )
@@ -686,24 +689,24 @@ fun TrainHistoryAndPrsTabSection(
     }
     val bestPrByExercise = remember(state.personalRecords) {
         state.personalRecords
-            .filter { it.recordType == "ESTIMATED_1RM" }
+            .filter { it.recordType != "NONE" && it.value > 0.0 }
             .groupBy { it.exerciseId }
             .mapValues { (_, list) -> list.maxByOrNull { it.value } }
             .values
             .filterNotNull()
-            .sortedByDescending { it.value }
+            .sortedByDescending { it.localDate }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = "STRENGTH MILESTONES",
+                text = "PERFORMANCE MILESTONES",
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.spartanGold,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Personal Records (Est. 1RM)",
+                text = "Personal Records (Strength, Holds & Distance)",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -713,10 +716,29 @@ fun TrainHistoryAndPrsTabSection(
             BeastEmptyState(
                 icon = Icons.Default.EmojiEvents,
                 title = "No Personal Records Yet",
-                description = "Complete weighted working sets in an active workout to record your first Est. 1RM milestone."
+                description = "Complete working sets, timed holds, or carries in an active workout to record your first personal milestone."
             )
         } else {
             bestPrByExercise.take(12).forEach { pr ->
+                val prKindLabel = when (pr.recordType) {
+                    "MAX_HOLD_SEC" -> "BEST HOLD"
+                    "MAX_REPS" -> "MAX REPS"
+                    "BEST_DISTANCE_M" -> "BEST DIST"
+                    "BEST_CARRY_SCORE" -> "CARRY SCORE"
+                    "WEIGHT" -> "TOP WEIGHT"
+                    else -> "EST. 1RM"
+                }
+                val prValueText = when (pr.recordType) {
+                    "MAX_HOLD_SEC" -> ExerciseTrackingTypes.formatDuration(pr.value.roundToInt())
+                    "MAX_REPS" -> "${pr.value.roundToInt()} reps"
+                    "BEST_DISTANCE_M" -> "${pr.value.roundToInt()} m"
+                    "BEST_CARRY_SCORE" -> "${pr.value.roundToInt()} kg·m"
+                    else -> "${pr.value.roundToInt()} kg"
+                }
+                val subtitleText = pr.summaryLabel.ifBlank {
+                    if (pr.weightKg > 0.0 && pr.reps > 0) "${pr.weightKg} kg × ${pr.reps} reps"
+                    else pr.exerciseName
+                }
                 AscensionSurfaceCard(
                     modifier = Modifier.fillMaxWidth(),
                     accentColor = colors.spartanGold
@@ -733,20 +755,20 @@ fun TrainHistoryAndPrsTabSection(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${pr.weightKg} kg × ${pr.reps} reps • ${pr.localDate}",
+                                text = "$subtitleText • ${pr.localDate}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurfaceVariant
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = "EST. 1RM",
+                                text = prKindLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.spartanGold,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${pr.value.roundToInt()} kg",
+                                text = prValueText,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.spartanGold
@@ -782,6 +804,12 @@ fun TrainHistoryAndPrsTabSection(
                 val durMin = if (s.finishedAtMs != null) {
                     ((s.finishedAtMs - s.startedAtMs - s.totalPausedMs).coerceAtLeast(0L) / 60_000L)
                 } else 0L
+                val metricsLine = buildList {
+                    add("${s.totalWorkingSets} sets")
+                    if (s.totalReps > 0) add("${s.totalReps} reps")
+                    if (s.totalVolumeKg > 0.0) add("${s.totalVolumeKg.roundToInt()} kg tonnage")
+                    add("${durMin}m")
+                }.joinToString(" • ")
                 AscensionSurfaceCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -806,7 +834,7 @@ fun TrainHistoryAndPrsTabSection(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${s.totalWorkingSets} sets • ${s.totalReps} reps • ${s.totalVolumeKg.roundToInt()} kg tonnage • ${durMin}m",
+                                text = metricsLine,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurfaceVariant
                             )
@@ -844,13 +872,15 @@ fun TrainWeeklyMuscleSetsTabSection(
 
     var showFront by remember { mutableStateOf(true) }
     var selectedMuscle by remember { mutableStateOf<String?>(null) }
+    val exercisesById = remember(state.exercises) { state.exercises.associateBy { it.id } }
 
-    val directCounts = remember(state.sessions, state.allSets, weekStartIso, todayIso) {
+    val directCounts = remember(state.sessions, state.allSets, weekStartIso, todayIso, exercisesById) {
         TrainPresenters.computeDirectWeeklyMuscleSets(
             sessions = state.sessions,
             allSets = state.allSets,
             weekStartIso = weekStartIso,
-            weekEndIso = todayIso
+            weekEndIso = todayIso,
+            exercisesById = exercisesById
         )
     }
 

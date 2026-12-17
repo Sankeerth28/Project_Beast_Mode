@@ -1,0 +1,837 @@
+{
+  "stage": "Phase 7.1C - Stage C3.2B Warrior Mastercraft",
+  "hero_objects": 64,
+  "hero_vertices": 79488,
+  "hero_triangles": 154760,
+  "parts": {
+    "Armour_BackStraps": {
+      "vertices": 893,
+      "triangles": 1686
+    },
+    "Armour_Boot_L_Foot": {
+      "vertices": 1238,
+      "triangles": 2338
+    },
+    "Armour_Boot_L_Shaft": {
+      "vertices": 832,
+      "triangles": 1664
+    },
+    "Armour_Boot_L_Straps": {
+      "vertices": 945,
+      "triangles": 1842
+    },
+    "Armour_Boot_R_Foot": {
+      "vertices": 1238,
+      "triangles": 2338
+    },
+    "Armour_Boot_R_Shaft": {
+      "vertices": 832,
+      "triangles": 1664
+    },
+    "Armour_Boot_R_Straps": {
+      "vertices": 945,
+      "triangles": 1842
+    },
+    "Armour_Chestplate_Shell": {
+      "vertices": 4320,
+      "triangles": 8640
+    },
+    "Armour_Chestplate_Trim": {
+      "vertices": 3165,
+      "triangles": 6198
+    },
+    "Armour_Gauntlet_L_HandWrap": {
+      "vertices": 320,
+      "triangles": 640
+    },
+    "Armour_Gauntlet_L_KnucklePlate": {
+      "vertices": 388,
+      "triangles": 756
+    },
+    "Armour_Gauntlet_L_Trim": {
+      "vertices": 1622,
+      "triangles": 3120
+    },
+    "Armour_Gauntlet_L_Vambrace": {
+      "vertices": 768,
+      "triangles": 1532
+    },
+    "Armour_Gauntlet_R_HandWrap": {
+      "vertices": 320,
+      "triangles": 640
+    },
+    "Armour_Gauntlet_R_KnucklePlate": {
+      "vertices": 388,
+      "triangles": 756
+    },
+    "Armour_Gauntlet_R_Trim": {
+      "vertices": 1622,
+      "triangles": 3120
+    },
+    "Armour_Gauntlet_R_Vambrace": {
+      "vertices": 768,
+      "triangles": 1532
+    },
+    "Armour_Greave_L": {
+      "vertices": 864,
+      "triangles": 1724
+    },
+    "Armour_Greave_L_Trim": {
+      "vertices": 664,
+      "triangles": 1284
+    },
+    "Armour_Greave_R": {
+      "vertices": 864,
+      "triangles": 1724
+    },
+    "Armour_Greave_R_Trim": {
+      "vertices": 664,
+      "triangles": 1284
+    },
+    "Armour_HipTasset_L_Tier0": {
+      "vertices": 360,
+      "triangles": 716
+    },
+    "Armour_HipTasset_L_Tier1": {
+      "vertices": 360,
+      "triangles": 716
+    },
+    "Armour_HipTasset_L_Tier2": {
+      "vertices": 360,
+      "triangles": 716
+    },
+    "Armour_HipTasset_L_Trim0": {
+      "vertices": 276,
+      "triangles": 516
+    },
+    "Armour_HipTasset_L_Trim1": {
+      "vertices": 276,
+      "triangles": 516
+    },
+    "Armour_HipTasset_L_Trim2": {
+      "vertices": 276,
+      "triangles": 516
+    },
+    "Armour_HipTasset_R_Tier0": {
+      "vertices": 360,
+      "triangles": 716
+    },
+    "Armour_HipTasset_R_Tier1": {
+      "vertices": 360,
+      "triangles": 716
+    },
+    "Armour_HipTasset_R_Tier2": {
+      "vertices": 360,
+      "triangles": 716
+    },
+    "Armour_HipTasset_R_Trim0": {
+      "vertices": 276,
+      "triangles": 516
+    },
+    "Armour_HipTasset_R_Trim1": {
+      "vertices": 276,
+      "triangles": 516
+    },
+    "Armour_HipTasset_R_Trim2": {
+      "vertices": 276,
+      "triangles": 516
+    },
+    "Armour_KneeCop_L": {
+      "vertices": 432,
+      "triangles": 860
+    },
+    "Armour_KneeCop_L_Trim": {
+      "vertices": 336,
+      "triangles": 636
+    },
+    "Armour_KneeCop_R": {
+      "vertices": 432,
+      "triangles": 860
+    },
+    "Armour_KneeCop_R_Trim": {
+      "vertices": 336,
+      "triangles": 636
+    },
+    "Armour_Pauldron_L_Lame0": {
+      "vertices": 576,
+      "triangles": 1148
+    },
+    "Armour_Pauldron_L_Lame1": {
+      "vertices": 576,
+      "triangles": 1148
+    },
+    "Armour_Pauldron_L_Lame2": {
+      "vertices": 576,
+      "triangles": 1148
+    },
+    "Armour_Pauldron_L_Trim0": {
+      "vertices": 675,
+      "triangles": 1290
+    },
+    "Armour_Pauldron_L_Trim1": {
+      "vertices": 336,
+      "triangles": 636
+    },
+    "Armour_Pauldron_L_Trim2": {
+      "vertices": 336,
+      "triangles": 636
+    },
+    "Armour_Pauldron_R_Lame0": {
+      "vertices": 576,
+      "triangles": 1148
+    },
+    "Armour_Pauldron_R_Lame1": {
+      "vertices": 576,
+      "triangles": 1148
+    },
+    "Armour_Pauldron_R_Lame2": {
+      "vertices": 576,
+      "triangles": 1148
+    },
+    "Armour_Pauldron_R_Trim0": {
+      "vertices": 675,
+      "triangles": 1290
+    },
+    "Armour_Pauldron_R_Trim1": {
+      "vertices": 336,
+      "triangles": 636
+    },
+    "Armour_Pauldron_R_Trim2": {
+      "vertices": 336,
+      "triangles": 636
+    },
+    "Armour_Waist_Belt": {
+      "vertices": 1024,
+      "triangles": 2048
+    },
+    "Armour_Waist_BeltHardware": {
+      "vertices": 1248,
+      "triangles": 2364
+    },
+    "Armour_Waist_FrontPteruges_Leather": {
+      "vertices": 840,
+      "triangles": 1656
+    },
+    "Armour_Waist_FrontPteruges_Trim": {
+      "vertices": 1260,
+      "triangles": 2304
+    },
+    "Armour_Waist_RearPteruges_Leather": {
+      "vertices": 840,
+      "triangles": 1656
+    },
+    "Armour_Waist_RearPteruges_Trim": {
+      "vertices": 1260,
+      "triangles": 2304
+    },
+    "Helmet_BronzeTrim": {
+      "vertices": 3672,
+      "triangles": 7284
+    },
+    "Helmet_CrestHolder": {
+      "vertices": 618,
+      "triangles": 1232
+    },
+    "Helmet_DoubleChevron": {
+      "vertices": 184,
+      "triangles": 360
+    },
+    "Helmet_HorsehairCrest": {
+      "vertices": 3656,
+      "triangles": 5544
+    },
+    "Helmet_LaurelBranches": {
+      "vertices": 1848,
+      "triangles": 3584
+    },
+    "Helmet_ObsidianShell": {
+      "vertices": 11270,
+      "triangles": 22536
+    },
+    "warrior_body": {
+      "vertices": 13380,
+      "triangles": 26756
+    },
+    "warrior_eyes": {
+      "vertices": 552,
+      "triangles": 1060
+    },
+    "warrior_trousers": {
+      "vertices": 2674,
+      "triangles": 5352
+    }
+  },
+  "interpolated_pose_clearance_audit": {
+    "rest": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 66,
+      "trousers_vs_tassets": 0
+    },
+    "idle_breathing_f18": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 51,
+      "trousers_vs_tassets": 0
+    },
+    "idle_breathing_f36": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 51,
+      "trousers_vs_tassets": 0
+    },
+    "idle_breathing_f53": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 51,
+      "trousers_vs_tassets": 0
+    },
+    "protective_stance_f17": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 40,
+      "trousers_vs_tassets": 21
+    },
+    "protective_stance_f32": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 38,
+      "trousers_vs_tassets": 21
+    },
+    "protective_stance_f48": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 40,
+      "trousers_vs_tassets": 21
+    },
+    "victory_celebration_f15": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 63,
+      "trousers_vs_tassets": 0
+    },
+    "victory_celebration_f28": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 69,
+      "trousers_vs_tassets": 0
+    },
+    "victory_celebration_f42": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 65,
+      "trousers_vs_tassets": 0
+    },
+    "training_prep_f16": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 39,
+      "trousers_vs_tassets": 1
+    },
+    "training_prep_f30": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 39,
+      "trousers_vs_tassets": 21
+    },
+    "training_prep_f45": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 39,
+      "trousers_vs_tassets": 9
+    },
+    "pr_achievement_f16": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 69,
+      "trousers_vs_tassets": 0
+    },
+    "pr_achievement_f30": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 68,
+      "trousers_vs_tassets": 0
+    },
+    "pr_achievement_f45": {
+      "head_vs_helmet": 0,
+      "torso_vs_cuirass": 71,
+      "trousers_vs_tassets": 0
+    }
+  },
+  "hero_glb_audit": {
+    "file_bytes": 34330776,
+    "file_kib": 33526.1,
+    "file_mib": 32.74,
+    "byte_breakdown": {
+      "json_bytes": 469308,
+      "images_bytes": 23182190,
+      "images_mib": 22.11,
+      "animations_bytes": 407736,
+      "animations_kib": 398.2,
+      "geometry_and_skins_bytes": 10271514,
+      "geometry_and_skins_mib": 9.8
+    },
+    "image_breakdown": [
+      {
+        "name": "oiled_leather_normal",
+        "bytes": 1194586,
+        "kib": 1166.6
+      },
+      {
+        "name": "oiled_leather_orm",
+        "bytes": 962750,
+        "kib": 940.2
+      },
+      {
+        "name": "oiled_leather_albedo",
+        "bytes": 884529,
+        "kib": 863.8
+      },
+      {
+        "name": "bronze_normal",
+        "bytes": 380276,
+        "kib": 371.4
+      },
+      {
+        "name": "bronze_orm",
+        "bytes": 482150,
+        "kib": 470.8
+      },
+      {
+        "name": "bronze_albedo",
+        "bytes": 493092,
+        "kib": 481.5
+      },
+      {
+        "name": "bronze_filigree_normal",
+        "bytes": 533675,
+        "kib": 521.2
+      },
+      {
+        "name": "bronze_filigree_orm",
+        "bytes": 630839,
+        "kib": 616.1
+      },
+      {
+        "name": "bronze_filigree_albedo",
+        "bytes": 653757,
+        "kib": 638.4
+      },
+      {
+        "name": "horsehair_normal",
+        "bytes": 662386,
+        "kib": 646.9
+      },
+      {
+        "name": "horsehair_orm",
+        "bytes": 394311,
+        "kib": 385.1
+      },
+      {
+        "name": "horsehair_albedo_alpha",
+        "bytes": 279043,
+        "kib": 272.5
+      },
+      {
+        "name": "obsidian_normal",
+        "bytes": 1051649,
+        "kib": 1027.0
+      },
+      {
+        "name": "obsidian_orm",
+        "bytes": 863660,
+        "kib": 843.4
+      },
+      {
+        "name": "obsidian_albedo",
+        "bytes": 596580,
+        "kib": 582.6
+      },
+      {
+        "name": "charcoal_cloth_normal",
+        "bytes": 1550562,
+        "kib": 1514.2
+      },
+      {
+        "name": "charcoal_cloth_orm",
+        "bytes": 635072,
+        "kib": 620.2
+      },
+      {
+        "name": "charcoal_cloth_albedo",
+        "bytes": 868014,
+        "kib": 847.7
+      },
+      {
+        "name": "warrior_skin_normal",
+        "bytes": 4431433,
+        "kib": 4327.6
+      },
+      {
+        "name": "warrior_skin_orm",
+        "bytes": 3083679,
+        "kib": 3011.4
+      },
+      {
+        "name": "warrior_skin_albedo",
+        "bytes": 2424344,
+        "kib": 2367.5
+      },
+      {
+        "name": "warrior_eyes_albedo",
+        "bytes": 125803,
+        "kib": 122.9
+      }
+    ],
+    "gltf_version": 2,
+    "extensionsRequired": [],
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "image_count": 22,
+    "image_mime_types": [
+      "image/png"
+    ],
+    "webp_used": false,
+    "skins_count": 1,
+    "rig_joints_exported": 53,
+    "animations_exported": [
+      "entry_intro",
+      "idle_breathing",
+      "idle_heroic_shift",
+      "meditation_recovery",
+      "pr_achievement",
+      "protective_stance",
+      "rank_evolution",
+      "training_prep",
+      "victory_celebration"
+    ],
+    "animation_count": 9,
+    "mesh_count": 64,
+    "primitive_count": 104,
+    "material_count": 9,
+    "total_vertices": 148276,
+    "total_triangles": 154760,
+    "all_primitives_have_normals": true,
+    "all_primitives_have_tangents": true,
+    "horsehair_alpha_mode": "MASK",
+    "materials": [
+      {
+        "name": "Mat_OiledLeather",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronze",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronzeFiligree",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_HorsehairPlume",
+        "alphaMode": "MASK",
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_ObsidianSteel",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_InteriorLeatherLining",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": false,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      },
+      {
+        "name": "Mat_CharcoalCloth",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_WarriorSkin",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_WarriorEyes",
+        "alphaMode": "OPAQUE",
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      }
+    ],
+    "filament_1_56_0_compatible": true
+  },
+  "mobile_glb_audit": {
+    "file_bytes": 16490184,
+    "file_kib": 16103.7,
+    "file_mib": 15.73,
+    "byte_breakdown": {
+      "json_bytes": 397916,
+      "images_bytes": 5390616,
+      "images_mib": 5.14,
+      "animations_bytes": 407736,
+      "animations_kib": 398.2,
+      "geometry_and_skins_bytes": 10293888,
+      "geometry_and_skins_mib": 9.82
+    },
+    "image_breakdown": [
+      {
+        "name": "oiled_leather_normal",
+        "bytes": 328651,
+        "kib": 320.9
+      },
+      {
+        "name": "oiled_leather_orm",
+        "bytes": 254001,
+        "kib": 248.0
+      },
+      {
+        "name": "oiled_leather_albedo",
+        "bytes": 164367,
+        "kib": 160.5
+      },
+      {
+        "name": "bronze_normal",
+        "bytes": 82333,
+        "kib": 80.4
+      },
+      {
+        "name": "bronze_orm",
+        "bytes": 133408,
+        "kib": 130.3
+      },
+      {
+        "name": "bronze_albedo",
+        "bytes": 100102,
+        "kib": 97.8
+      },
+      {
+        "name": "bronze_filigree_normal",
+        "bytes": 139529,
+        "kib": 136.3
+      },
+      {
+        "name": "bronze_filigree_orm",
+        "bytes": 145013,
+        "kib": 141.6
+      },
+      {
+        "name": "bronze_filigree_albedo",
+        "bytes": 167644,
+        "kib": 163.7
+      },
+      {
+        "name": "horsehair_normal",
+        "bytes": 180989,
+        "kib": 176.7
+      },
+      {
+        "name": "horsehair_orm",
+        "bytes": 97954,
+        "kib": 95.7
+      },
+      {
+        "name": "horsehair_albedo_alpha",
+        "bytes": 78976,
+        "kib": 77.1
+      },
+      {
+        "name": "obsidian_normal",
+        "bytes": 292188,
+        "kib": 285.3
+      },
+      {
+        "name": "obsidian_orm",
+        "bytes": 221504,
+        "kib": 216.3
+      },
+      {
+        "name": "obsidian_albedo",
+        "bytes": 132131,
+        "kib": 129.0
+      },
+      {
+        "name": "charcoal_cloth_normal",
+        "bytes": 455157,
+        "kib": 444.5
+      },
+      {
+        "name": "charcoal_cloth_orm",
+        "bytes": 83498,
+        "kib": 81.5
+      },
+      {
+        "name": "charcoal_cloth_albedo",
+        "bytes": 92033,
+        "kib": 89.9
+      },
+      {
+        "name": "warrior_skin_normal",
+        "bytes": 729726,
+        "kib": 712.6
+      },
+      {
+        "name": "warrior_skin_orm",
+        "bytes": 808577,
+        "kib": 789.6
+      },
+      {
+        "name": "warrior_skin_albedo",
+        "bytes": 660952,
+        "kib": 645.5
+      },
+      {
+        "name": "warrior_eyes_albedo",
+        "bytes": 41883,
+        "kib": 40.9
+      }
+    ],
+    "gltf_version": 2,
+    "extensionsRequired": [],
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "image_count": 22,
+    "image_mime_types": [
+      "image/png"
+    ],
+    "webp_used": false,
+    "skins_count": 1,
+    "rig_joints_exported": 53,
+    "animations_exported": [
+      "entry_intro",
+      "idle_breathing",
+      "idle_heroic_shift",
+      "meditation_recovery",
+      "pr_achievement",
+      "protective_stance",
+      "rank_evolution",
+      "training_prep",
+      "victory_celebration"
+    ],
+    "animation_count": 9,
+    "mesh_count": 20,
+    "primitive_count": 49,
+    "material_count": 9,
+    "total_vertices": 148276,
+    "total_triangles": 154760,
+    "all_primitives_have_normals": true,
+    "all_primitives_have_tangents": true,
+    "horsehair_alpha_mode": "MASK",
+    "materials": [
+      {
+        "name": "Mat_OiledLeather",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronze",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronzeFiligree",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_HorsehairPlume",
+        "alphaMode": "MASK",
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_ObsidianSteel",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_InteriorLeatherLining",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": false,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      },
+      {
+        "name": "Mat_CharcoalCloth",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_WarriorSkin",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_WarriorEyes",
+        "alphaMode": "OPAQUE",
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      }
+    ],
+    "filament_1_56_0_compatible": true
+  },
+  "modular_30_rank_projection": {
+    "naive_c3_2_duplicated_mib": 698.4,
+    "shared_base_body_rig_anims_tex_mib": 7.82,
+    "avg_per_rank_equipment_delta_mib": 7.91,
+    "projected_30_ranks_total_mib": 245.12,
+    "savings_percent": 64.9
+  }
+}

@@ -1,0 +1,11 @@
+# Project Beast Mode — Phase 5.8H-L Local GPU Workstation Python Requirements
+# PyTorch & TorchVision (cu128 for RTX 5070 Ti Blackwell sm_120, e.g. torch 2.9.1+cu128
+# and torchvision 0.24.1+cu128) are detected and preserved automatically by setup.sh / setup.ps1.
+# If installing fresh without PyTorch already present, setup scripts install from:
+#   https://download.pytorch.org/whl/cu128
+
+numpy>=2.1.0,<2.4.0
+pillow>=11.0.0,<12.0.0
+trimesh>=4.5.0,<5.0.0
+pygltflib>=1.16.2,<2.0.0
+jsonschema>=4.22.0,<5.0.0

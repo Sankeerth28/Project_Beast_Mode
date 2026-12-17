@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 2,
+  "phase": "Stage C4 — Warrior Mastercraft Experimental Single-Character Android Integration",
+  "totalCharacters": 4,
+  "totalBytes": 17135972,
+  "experimentalSingleCharacter": {
+    "assetId": "warrior_rank3_c3_2b_mobile",
+    "pathId": "god_ascension",
+    "authorizedRankIndex": 2,
+    "authorizedRankLevel": 3,
+    "authorizedRankName": "Warrior",
+    "assetPath": "models/characters/warrior_rank3_c3_2b_mobile.glb",
+    "fileSizeBytes": 16490184,
+    "triangleCount": 154760,
+    "skinnedJointCount": 53,
+    "embeddedImageCount": 22,
+    "helmetToggleSupported": true,
+    "helmetDefaultOn": true,
+    "helmetRootNode": "WarriorRank3_Helmet_C3_1B_Root",
+    "helmetMeshNodes": [
+      "Helmet_ObsidianShell",
+      "Helmet_BronzeTrim",
+      "Helmet_DoubleChevron",
+      "Helmet_LaurelBranches",
+      "Helmet_CrestHolder",
+      "Helmet_HorsehairCrest"
+    ],
+    "sanctuaryEnvironment": {
+      "assetPath": "models/characters/ascension_sanctuary_c3_2b.glb",
+      "fileSizeBytes": 77160,
+      "meshCount": 5
+    },
+    "remaining29ConfigurationsAuthorized": false
+  },
+  "characters": [
+    {
+      "pathId": "god_ascension",
+      "displayName": "God Ascension",
+      "assetPath": "models/characters/god_ascension_character.glb",
+      "fileSizeBytes": 186764,
+      "triangleCount": 4364,
+      "skinnedJointCount": 21,
+      "equipmentNodes": [
+        "equip_chestplate",
+        "equip_pauldron_l",
+        "equip_pauldron_r",
+        "equip_gauntlet_l",
+        "equip_gauntlet_r",
+        "equip_greave_l",
+        "equip_greave_r",
+        "equip_crown",
+        "equip_cape",
+        "equip_aura_ring",
+        "equip_pedestal"
+      ],
+      "animationClips": [
+        {
+          "index": 0,
+          "name": "idle_breathing",
+          "durationSec": 3.2,
+          "looping": true
+        },
+        {
+          "index": 1,
+          "name": "idle_heroic_shift",
+          "durationSec": 4.0,
+          "looping": true
+        },
+        {
+          "index": 2,
+          "name": "entry_intro",
+          "durationSec": 1.8,
+          "looping": false
+        },
+        {
+          "index": 3,
+          "name": "training_prep",
+          "durationSec": 2.4,
+          "looping": true
+        },
+        {
+          "index": 4,
+          "name": "victory_celebration",
+          "durationSec": 2.2,
+          "looping": false
+        },
+        {
+          "index": 5,
+          "name": "pr_achievement",
+          "durationSec": 2.4,
+          "looping": false
+        },
+        {
+          "index": 6,
+          "name": "meditation_recovery",
+          "durationSec": 4.0,
+          "looping": true
+        },
+        {
+          "index": 7,
+          "name": "rank_evolution",
+          "durationSec": 2.6,
+          "looping": false
+        },
+        {
+          "index": 8,
+          "name": "protective_stance",
+          "durationSec": 2.8,
+          "looping": true
+        }
+      ],
+      "validation": {
+        "validGlb": true,
+        "nodes": 34,
+        "meshes": 12,
+        "materials": 12,
+        "animations": 9
+      }
+    },
+    {
+      "pathId": "goddess_ascension",
+      "displayName": "Goddess Ascension",
+      "assetPath": "models/characters/goddess_ascension_character.glb",
+      "fileSizeBytes": 194112,
+      "triangleCount": 4580,
+      "skinnedJointCount": 21,
+      "equipmentNodes": [
+        "equip_chestplate",
+        "equip_pauldron_l",
+        "equip_pauldron_r",
+        "equip_gauntlet_l",
+        "equip_gauntlet_r",
+        "equip_greave_l",
+        "equip_greave_r",
+        "equip_crown",
+        "equip_cape",
+        "equip_aura_ring",
+        "equip_pedestal"
+      ],
+      "animationClips": [
+        {
+          "index": 0,
+          "name": "idle_breathing",
+          "durationSec": 3.2,
+          "looping": true
+        },
+        {
+          "index": 1,
+          "name": "idle_heroic_shift",
+          "durationSec": 4.0,
+          "looping": true
+        },
+        {
+          "index": 2,
+          "name": "entry_intro",
+          "durationSec": 1.8,
+          "looping": false
+        },
+        {
+          "index": 3,
+          "name": "training_prep",
+          "durationSec": 2.4,
+          "looping": true
+        },
+        {
+          "index": 4,
+          "name": "victory_celebration",
+          "durationSec": 2.2,
+          "looping": false
+        },
+        {
+          "index": 5,
+          "name": "pr_achievement",
+          "durationSec": 2.4,
+          "looping": false
+        },
+        {
+          "index": 6,
+          "name": "meditation_recovery",
+          "durationSec": 4.0,
+          "looping": true
+        },
+        {
+          "index": 7,
+          "name": "rank_evolution",
+          "durationSec": 2.6,
+          "looping": false
+        },
+        {
+          "index": 8,
+          "name": "protective_stance",
+          "durationSec": 2.8,
+          "looping": true
+        }
+      ],
+      "validation": {
+        "validGlb": true,
+        "nodes": 34,
+        "meshes": 12,
+        "materials": 12,
+        "animations": 9
+      }
+    },
+    {
+      "pathId": "neutral_warrior",
+      "displayName": "Neutral Warrior",
+      "assetPath": "models/characters/neutral_warrior_character.glb",
+      "fileSizeBytes": 187752,
+      "triangleCount": 4352,
+      "skinnedJointCount": 21,
+      "equipmentNodes": [
+        "equip_chestplate",
+        "equip_pauldron_l",
+        "equip_pauldron_r",
+        "equip_gauntlet_l",
+        "equip_gauntlet_r",
+        "equip_greave_l",
+        "equip_greave_r",
+        "equip_crown",
+        "equip_cape",
+        "equip_aura_ring",
+        "equip_pedestal"
+      ],
+      "animationClips": [
+        {
+          "index": 0,
+          "name": "idle_breathing",
+          "durationSec": 3.2,
+          "looping": true
+        },
+        {
+          "index": 1,
+          "name": "idle_heroic_shift",
+          "durationSec": 4.0,
+          "looping": true
+        },
+        {
+          "index": 2,
+          "name": "entry_intro",
+          "durationSec": 1.8,
+          "looping": false
+        },
+        {
+          "index": 3,
+          "name": "training_prep",
+          "durationSec": 2.4,
+          "looping": true
+        },
+        {
+          "index": 4,
+          "name": "victory_celebration",
+          "durationSec": 2.2,
+          "looping": false
+        },
+        {
+          "index": 5,
+          "name": "pr_achievement",
+          "durationSec": 2.4,
+          "looping": false
+        },
+        {
+          "index": 6,
+          "name": "meditation_recovery",
+          "durationSec": 4.0,
+          "looping": true
+        },
+        {
+          "index": 7,
+          "name": "rank_evolution",
+          "durationSec": 2.6,
+          "looping": false
+        },
+        {
+          "index": 8,
+          "name": "protective_stance",
+          "durationSec": 2.8,
+          "looping": true
+        }
+      ],
+      "validation": {
+        "validGlb": true,
+        "nodes": 34,
+        "meshes": 12,
+        "materials": 12,
+        "animations": 9
+      }
+    }
+  ]
+}

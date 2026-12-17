@@ -1,0 +1,421 @@
+{
+  "stage": "Phase 7.1C - Stage C3.2 Precision Level 3 Warrior Vertical Slice",
+  "total_objects": 68,
+  "total_vertices": 71899,
+  "total_triangles": 139898,
+  "parts": {
+    "Armour_BackStraps": {
+      "vertices": 349,
+      "triangles": 630
+    },
+    "Armour_Boot_L_Foot": {
+      "vertices": 466,
+      "triangles": 888
+    },
+    "Armour_Boot_L_Shaft": {
+      "vertices": 672,
+      "triangles": 1344
+    },
+    "Armour_Boot_L_Straps": {
+      "vertices": 330,
+      "triangles": 636
+    },
+    "Armour_Boot_R_Foot": {
+      "vertices": 466,
+      "triangles": 888
+    },
+    "Armour_Boot_R_Shaft": {
+      "vertices": 672,
+      "triangles": 1344
+    },
+    "Armour_Boot_R_Straps": {
+      "vertices": 330,
+      "triangles": 636
+    },
+    "Armour_Chestplate_Shell": {
+      "vertices": 3328,
+      "triangles": 6656
+    },
+    "Armour_Chestplate_Trim": {
+      "vertices": 2216,
+      "triangles": 4332
+    },
+    "Armour_Gauntlet_L_HandWrap": {
+      "vertices": 320,
+      "triangles": 640
+    },
+    "Armour_Gauntlet_L_KnucklePlate": {
+      "vertices": 388,
+      "triangles": 756
+    },
+    "Armour_Gauntlet_L_Trim": {
+      "vertices": 1402,
+      "triangles": 2688
+    },
+    "Armour_Gauntlet_L_Vambrace": {
+      "vertices": 616,
+      "triangles": 1228
+    },
+    "Armour_Gauntlet_R_HandWrap": {
+      "vertices": 320,
+      "triangles": 640
+    },
+    "Armour_Gauntlet_R_KnucklePlate": {
+      "vertices": 388,
+      "triangles": 756
+    },
+    "Armour_Gauntlet_R_Trim": {
+      "vertices": 1402,
+      "triangles": 2688
+    },
+    "Armour_Gauntlet_R_Vambrace": {
+      "vertices": 616,
+      "triangles": 1228
+    },
+    "Armour_Greave_L": {
+      "vertices": 704,
+      "triangles": 1404
+    },
+    "Armour_Greave_L_Trim": {
+      "vertices": 562,
+      "triangles": 1104
+    },
+    "Armour_Greave_R": {
+      "vertices": 704,
+      "triangles": 1404
+    },
+    "Armour_Greave_R_Trim": {
+      "vertices": 562,
+      "triangles": 1104
+    },
+    "Armour_HipTasset_L_Tier0": {
+      "vertices": 324,
+      "triangles": 644
+    },
+    "Armour_HipTasset_L_Tier1": {
+      "vertices": 324,
+      "triangles": 644
+    },
+    "Armour_HipTasset_L_Tier2": {
+      "vertices": 324,
+      "triangles": 644
+    },
+    "Armour_HipTasset_L_Trim0": {
+      "vertices": 264,
+      "triangles": 492
+    },
+    "Armour_HipTasset_L_Trim1": {
+      "vertices": 264,
+      "triangles": 492
+    },
+    "Armour_HipTasset_L_Trim2": {
+      "vertices": 264,
+      "triangles": 492
+    },
+    "Armour_HipTasset_R_Tier0": {
+      "vertices": 324,
+      "triangles": 644
+    },
+    "Armour_HipTasset_R_Tier1": {
+      "vertices": 324,
+      "triangles": 644
+    },
+    "Armour_HipTasset_R_Tier2": {
+      "vertices": 324,
+      "triangles": 644
+    },
+    "Armour_HipTasset_R_Trim0": {
+      "vertices": 264,
+      "triangles": 492
+    },
+    "Armour_HipTasset_R_Trim1": {
+      "vertices": 264,
+      "triangles": 492
+    },
+    "Armour_HipTasset_R_Trim2": {
+      "vertices": 264,
+      "triangles": 492
+    },
+    "Armour_KneeCop_L": {
+      "vertices": 320,
+      "triangles": 636
+    },
+    "Armour_KneeCop_L_Trim": {
+      "vertices": 300,
+      "triangles": 564
+    },
+    "Armour_KneeCop_R": {
+      "vertices": 320,
+      "triangles": 636
+    },
+    "Armour_KneeCop_R_Trim": {
+      "vertices": 300,
+      "triangles": 564
+    },
+    "Armour_Pauldron_L_Lame0": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_L_Lame1": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_L_Lame2": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_L_Lame3": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_L_Trim0": {
+      "vertices": 532,
+      "triangles": 1020
+    },
+    "Armour_Pauldron_L_Trim1": {
+      "vertices": 288,
+      "triangles": 540
+    },
+    "Armour_Pauldron_L_Trim2": {
+      "vertices": 288,
+      "triangles": 540
+    },
+    "Armour_Pauldron_L_Trim3": {
+      "vertices": 288,
+      "triangles": 540
+    },
+    "Armour_Pauldron_R_Lame0": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_R_Lame1": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_R_Lame2": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_R_Lame3": {
+      "vertices": 400,
+      "triangles": 796
+    },
+    "Armour_Pauldron_R_Trim0": {
+      "vertices": 532,
+      "triangles": 1020
+    },
+    "Armour_Pauldron_R_Trim1": {
+      "vertices": 288,
+      "triangles": 540
+    },
+    "Armour_Pauldron_R_Trim2": {
+      "vertices": 288,
+      "triangles": 540
+    },
+    "Armour_Pauldron_R_Trim3": {
+      "vertices": 288,
+      "triangles": 540
+    },
+    "Armour_Waist_Belt": {
+      "vertices": 1024,
+      "triangles": 2048
+    },
+    "Armour_Waist_BeltHardware": {
+      "vertices": 1248,
+      "triangles": 2364
+    },
+    "Armour_Waist_FrontPteruges_Leather": {
+      "vertices": 840,
+      "triangles": 1656
+    },
+    "Armour_Waist_FrontPteruges_Trim": {
+      "vertices": 1260,
+      "triangles": 2304
+    },
+    "Armour_Waist_RearPteruges_Leather": {
+      "vertices": 840,
+      "triangles": 1656
+    },
+    "Armour_Waist_RearPteruges_Trim": {
+      "vertices": 1260,
+      "triangles": 2304
+    },
+    "Helmet_BronzeTrim": {
+      "vertices": 3672,
+      "triangles": 7284
+    },
+    "Helmet_CrestHolder": {
+      "vertices": 618,
+      "triangles": 1232
+    },
+    "Helmet_DoubleChevron": {
+      "vertices": 184,
+      "triangles": 360
+    },
+    "Helmet_HorsehairCrest": {
+      "vertices": 3656,
+      "triangles": 5544
+    },
+    "Helmet_LaurelBranches": {
+      "vertices": 1848,
+      "triangles": 3584
+    },
+    "Helmet_ObsidianShell": {
+      "vertices": 11270,
+      "triangles": 22536
+    },
+    "warrior_body": {
+      "vertices": 13380,
+      "triangles": 26756
+    },
+    "warrior_eyes": {
+      "vertices": 552,
+      "triangles": 1060
+    },
+    "warrior_trousers": {
+      "vertices": 2674,
+      "triangles": 5352
+    }
+  },
+  "pose_clearance_audit": {
+    "rest": {
+      "head_vs_helmet_breaches": 0,
+      "torso_vs_chestplate_breaches": 225,
+      "trousers_vs_tassets_breaches": 0
+    },
+    "idle_breathing": {
+      "head_vs_helmet_breaches": 0,
+      "torso_vs_chestplate_breaches": 200,
+      "trousers_vs_tassets_breaches": 0
+    },
+    "protective_stance": {
+      "head_vs_helmet_breaches": 0,
+      "torso_vs_chestplate_breaches": 193,
+      "trousers_vs_tassets_breaches": 0
+    },
+    "victory_celebration": {
+      "head_vs_helmet_breaches": 0,
+      "torso_vs_chestplate_breaches": 224,
+      "trousers_vs_tassets_breaches": 0
+    }
+  },
+  "glb_audit": {
+    "file_bytes": 24412896,
+    "file_kib": 23840.7,
+    "file_mib": 23.28,
+    "gltf_version": 2,
+    "extensionsRequired": [],
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "image_count": 22,
+    "image_mime_types": [
+      "image/png"
+    ],
+    "webp_used": false,
+    "skins_count": 1,
+    "rig_joints_exported": 53,
+    "animations_exported": [
+      "entry_intro",
+      "idle_breathing",
+      "idle_heroic_shift",
+      "meditation_recovery",
+      "pr_achievement",
+      "protective_stance",
+      "rank_evolution",
+      "training_prep",
+      "victory_celebration"
+    ],
+    "animation_count": 9,
+    "mesh_count": 68,
+    "total_vertices": 129362,
+    "total_triangles": 139898,
+    "all_primitives_have_normals": true,
+    "all_primitives_have_tangents": true,
+    "horsehair_alpha_mode": "MASK",
+    "materials": [
+      {
+        "name": "Mat_OiledLeather",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronze",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronzeFiligree",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_HorsehairPlume",
+        "alphaMode": "MASK",
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_ObsidianSteel",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_InteriorLeatherLining",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": false,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      },
+      {
+        "name": "Mat_CharcoalCloth",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_WarriorSkin",
+        "alphaMode": "OPAQUE",
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_WarriorEyes",
+        "alphaMode": "OPAQUE",
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      }
+    ],
+    "filament_1_56_0_compatible": true
+  }
+}

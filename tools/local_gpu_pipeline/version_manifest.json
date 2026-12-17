@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "5.8H-L-1.0",
+  "targetGpuArchitecture": {
+    "product": "NVIDIA GeForce RTX 5070 Ti",
+    "architecture": "Blackwell",
+    "computeCapability": "12.0",
+    "archTag": "sm_120",
+    "vramGb": 16,
+    "memoryType": "GDDR7"
+  },
+  "minimumNvidiaDriver": {
+    "windows": "572.16",
+    "linux": "570.86",
+    "notes": "Drivers below these versions lack CUDA 12.8 / OptiX Blackwell sm_120 support."
+  },
+  "pinnedDependencies": {
+    "python": {
+      "recommended": "3.11.11",
+      "minVersion": "3.11.0",
+      "maxExclusive": "3.14.0",
+      "notes": "Python 3.11–3.13 supported; 3.11 matches Blender 4.5 LTS embedded ABI."
+    },
+    "blender": {
+      "recommended": "4.5 LTS",
+      "minVersion": "4.5.0",
+      "maxExclusive": "5.0.0",
+      "cyclesDevicePriority": ["OPTIX", "CUDA", "CPU"],
+      "denoiser": "OPENIMAGEDENOISE"
+    },
+    "pytorch": {
+      "indexUrl": "https://download.pytorch.org/whl/cu128",
+      "torchMin": "2.7.0",
+      "torchvisionMin": "0.22.0",
+      "verifiedWorkstationVersion": {
+        "torch": "2.9.1+cu128",
+        "torchvision": "0.24.1+cu128"
+      },
+      "minimumCuda": "12.8",
+      "forbiddenCudaTags": ["cu118", "cu121", "cu124"],
+      "notes": "CUDA 12.8+ wheels (including 2.9.1+cu128 / 0.24.1+cu128) are required for Blackwell sm_120 native kernels. Existing verified cu128 installs must be preserved without downgrading."
+    },
+    "pythonPackages": {
+      "numpy": ">=2.1.0,<2.4.0",
+      "pillow": ">=11.0.0,<12.0.0",
+      "trimesh": ">=4.5.0,<5.0.0",
+      "pygltflib": ">=1.16.2,<2.0.0",
+      "jsonschema": ">=4.22.0,<5.0.0"
+    }
+  },
+  "compatibleAnatomicalAssets": {
+    "allowedLicenses": ["CC0-1.0", "MIT", "Apache-2.0", "BSD-3-Clause"],
+    "forbiddenRuntimeLicenses": ["CC-BY-SA-2.1-JP", "CC-BY-SA-4.0", "GPL-3.0", "AGPL-3.0", "NC"],
+    "approvedSources": [
+      {
+        "id": "warrior_c3_2b_stripped_hm08",
+        "license": "CC0-1.0 / MIT",
+        "path": "assets_src/characters/stage_c3_2b_warrior/warrior_rank3_c3_2b.blend",
+        "notes": "In-repo clean 26,756-tri MakeHuman hm08 anatomical base body + eyeballs."
+      },
+      {
+        "id": "makehuman_hm08_mpfb_data",
+        "license": "CC0-1.0",
+        "notes": "MakeHuman hm08 base.obj, morph targets, vertex groups & MPFB system CC0 assets (MPFB2 addon code is AGPLv3 build-time only and never bundled into GLB/APK)."
+      },
+      {
+        "id": "polyhaven_cc0_pbr",
+        "license": "CC0-1.0",
+        "notes": "Photo-scanned CC0 PBR maps for studio props, metal, rubber, and stone."
+      }
+    ],
+    "excludedSources": [
+      {
+        "id": "BodyParts3D",
+        "license": "CC-BY-SA-2.1-JP",
+        "reason": "Share-alike copyleft incompatible with proprietary Play Store APK asset bundling."
+      },
+      {
+        "id": "Z-Anatomy",
+        "license": "CC-BY-SA-4.0",
+        "reason": "Share-alike copyleft; usable only for private local study, never exported into app assets."
+      },
+      {
+        "id": "Mixamo",
+        "license": "Adobe Proprietary",
+        "reason": "Redistribution restrictions incompatible with open reproducible pipeline."
+      }
+    ]
+  },
+  "androidCompatibilityTarget": {
+    "filamentVersion": "1.56.0",
+    "maxMobileTexturePx": 1024,
+    "allowedImageMimeTypes": ["image/png", "image/jpeg"],
+    "forbiddenImageMimeTypes": ["image/webp"],
+    "forbiddenExtensionsRequired": ["KHR_draco_mesh_compression", "KHR_mesh_quantization"]
+  }
+}

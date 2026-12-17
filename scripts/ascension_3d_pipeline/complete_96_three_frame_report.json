@@ -1,0 +1,2603 @@
+{
+  "total_glbs_verified": 96,
+  "all_target_joints_present_count": 96,
+  "max_child_limb_world_scale_x_error": 0.015901126975708002,
+  "max_foot_ground_y_delta_m": 0.006159999999999999,
+  "max_100_frame_compounding_error": 2.220446049250313e-16,
+  "max_neutral_reset_error": 2.220446049250313e-16,
+  "max_hand_lateral_shift_cm": 2.2700000000000102,
+  "exercises": [
+    {
+      "file": "arnold_db_press.glb",
+      "sha256": "3344a54dfb8ceeb1292b30c244a428e4efb88331e2468229d567ef018af1ca00",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.82,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -20.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.82,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -20.96
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.39,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -18.9
+        }
+      },
+      "hand_lateral_shift_cm": 1.1,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "assisted_pull_up.glb",
+      "sha256": "3dae4d917a58e030ee57fc2c87fcb59af5ea66aa5e2bc86bc701f052266f938e",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.43,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 1.18,
+          "hand_l_x_cm": -31.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.4,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 1.18,
+          "hand_l_x_cm": -32.64
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.04,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 1.18,
+          "hand_l_x_cm": -29.13
+        }
+      },
+      "hand_lateral_shift_cm": 1.87,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "back_extension_45.glb",
+      "sha256": "ab59df3947888d43397b3cf4b6d4e9ff68cec88966d8a5bde6dee5a2491bf477",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.23,
+          "hand_l_x_cm": 8.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.23,
+          "hand_l_x_cm": 6.49
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.23,
+          "hand_l_x_cm": 9.72
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_bicep_curl.glb",
+      "sha256": "2bcff342f7fbce36cae67bfbc0bc71f7cb2bad2dc17aef12c9379a4d82548b68",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -23.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_chest_press.glb",
+      "sha256": "9a633edaa79925ca169fed4687b0a4ea1bc47b2d086867d53e6c7b6d8906be80",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.84,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -14.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.83,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -15.19
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.41,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -12.64
+        }
+      },
+      "hand_lateral_shift_cm": 1.36,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_glute_kickback.glb",
+      "sha256": "f4f91a366860a8980706476956192ea8ac88710424135cf83a10eda3577d1e1f",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -9.32
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -10.82
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -7.6
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_lat_pulldown.glb",
+      "sha256": "15d3a7875fd8b8a91d19ebd1bc0aed0accee4979e83cff82c2d8208cd9d466a2",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.43,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -34.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.4,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -35.46
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.04,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -32.33
+        }
+      },
+      "hand_lateral_shift_cm": 1.67,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_lateral_walk.glb",
+      "sha256": "8932375fc2b269b84be8fd0f1b526c3234f7db683be4d3205b0e4b66c43cc5db",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.07498,
+          "hand_l_x_cm": -8.56
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.07498,
+          "hand_l_x_cm": -10.06
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.07498,
+          "hand_l_x_cm": -6.84
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_pull_apart.glb",
+      "sha256": "22183375ccdc984377fc9e5783b9fb4f50786f7d5817189c726216d6ca007364",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.34,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -68.09
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.31,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -70.08
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 38.96,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -65.82
+        }
+      },
+      "hand_lateral_shift_cm": 2.27,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_seated_row.glb",
+      "sha256": "7063c2ee833b773d5aa396839a231231e73c3a4ff8940c13732e0bce7c2cdf3d",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.1,
+          "hand_l_x_cm": -22.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.1,
+          "hand_l_x_cm": -23.71
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.1,
+          "hand_l_x_cm": -20.05
+        }
+      },
+      "hand_lateral_shift_cm": 1.95,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_squat.glb",
+      "sha256": "8ff3b068da7e957549bcb7dca07efaed8fb2fd4ba932e3484b814da5ce61ff35",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -21.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -19.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "band_triceps_pushdown.glb",
+      "sha256": "817885669bcd62865327eceab7afe6ceb48944ca7e7fba432163ff0a57cf5c27",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -21.04
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.55
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -19.32
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "barbell_back_squat.glb",
+      "sha256": "c3f82cad186cc94217dbe80e848bd2d6478ac701f6d36a216f87465b32adefc4",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -38.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -39.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -36.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "barbell_bench_press.glb",
+      "sha256": "9c858356b811eefdc71c7c6e4666353dfb7698b234d18dc9813fd19f30404103",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.56,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -33.51
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.54,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -35.46
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.16,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -31.28
+        }
+      },
+      "hand_lateral_shift_cm": 2.23,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "barbell_bent_over_row.glb",
+      "sha256": "4a76f036212d8751a335d10359a032a245a98315284110f2456725d9a9e4288e",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -29.7
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.05
+        }
+      },
+      "hand_lateral_shift_cm": 1.95,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "barbell_front_squat.glb",
+      "sha256": "29dd2b610b8390e901582198114bd68ca3693034f6cb9c2c0835da4fb53c7dbb",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -24.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "bench_triceps_dip.glb",
+      "sha256": "c2d9926e7a0198d3d561af976560702308b766f7c9ad16a6e03dfa59c3864165",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -22.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -23.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -20.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "bent_over_db_rear_delt_fly.glb",
+      "sha256": "48b5e950300bbab0745d06067bdff69c8dca16cb62fe11a3efc1b4a919a460b6",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -70.38
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -72.02
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -68.51
+        }
+      },
+      "hand_lateral_shift_cm": 1.87,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "bird_dog.glb",
+      "sha256": "a297bf4e2812947822845f4d6b23bfd73218b56f71bd07e2c5ad351ad078124b",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.12017,
+          "hand_l_x_cm": -18.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.12017,
+          "hand_l_x_cm": -19.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.12017,
+          "hand_l_x_cm": -16.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "bodyweight_glute_bridge.glb",
+      "sha256": "6d4d9553b87b0dc88477f89cde27e7b6a99f9b1b2555d5fd800b344af99efeea",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.76
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.26
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.04
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "bodyweight_squat.glb",
+      "sha256": "e117006fba4cf2c1a4973da535b67d5bce284436ca39c122c23a50c87419e5c8",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -16.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -17.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -14.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "bulgarian_split_squat.glb",
+      "sha256": "4324f7fc0c5be4250cc2fa9db9362b504c8d381f9d269c59b957d14cdabc5b50",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.81
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.32
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.09
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "cable_bicep_curl.glb",
+      "sha256": "091a656cfc958e3b8e918d84414d47f8a01a6566dc9ef3886df9d7716f777f8a",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -21.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -19.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "cable_chest_fly.glb",
+      "sha256": "0029f1ebb5ec35295438256df07e4e8bda7ce2fa83d8f1d13c063d01893438e7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.84,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.0768,
+          "hand_l_x_cm": -23.71
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.83,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.0768,
+          "hand_l_x_cm": -24.82
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.41,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.0768,
+          "hand_l_x_cm": -22.45
+        }
+      },
+      "hand_lateral_shift_cm": 1.26,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "cable_crunch.glb",
+      "sha256": "62f1b9e01ad4452588ef05c2b39c1809743485df5fe1aef35d66797857391534",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.12,
+          "hand_l_x_cm": -13.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.12,
+          "hand_l_x_cm": -14.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.12,
+          "hand_l_x_cm": -11.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "cable_face_pull.glb",
+      "sha256": "3bbf3dc8cd036cf393e92c68f03a269318a14e321a0f4f5dc1e12f53769edd99",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08769,
+          "hand_l_x_cm": -27.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08769,
+          "hand_l_x_cm": -28.93
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08769,
+          "hand_l_x_cm": -24.79
+        }
+      },
+      "hand_lateral_shift_cm": 2.21,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "cable_glute_kickback.glb",
+      "sha256": "7e65b35e854e0b7ba24884c0753a8989592d774abe82bf9cf1a5b177c8fb6961",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -16.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -17.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -14.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "cable_lateral_raise.glb",
+      "sha256": "7c57d49936219e0b21504b925f624bd0bef82995a6f3f7cc0a118b88c23acb51",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.03,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.09184,
+          "hand_l_x_cm": -42.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.03,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.09162,
+          "hand_l_x_cm": -43.49
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.6,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.09216,
+          "hand_l_x_cm": -40.29
+        }
+      },
+      "hand_lateral_shift_cm": 1.71,
+      "foot_y_delta_m": 0.00032
+    },
+    {
+      "file": "cat_cow_mobility.glb",
+      "sha256": "5cd8e85ebf3440c02833d37a9562088a14308c42e924f73245cd0b013b201694",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -18.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -19.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -16.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "chest_dips.glb",
+      "sha256": "6887baec3be00f27e902b3e744f7add3dd4af525be3325c52c0817ba55012daf",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.04,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.34,
+          "hand_l_x_cm": -29.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.06,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.34,
+          "hand_l_x_cm": -30.58
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.6,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.34,
+          "hand_l_x_cm": -27.19
+        }
+      },
+      "hand_lateral_shift_cm": 1.81,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "chest_supported_row.glb",
+      "sha256": "1ec5a6efcbd5fd5e2bd2ad0ee219a0b21bf6d0e5571de48b782fefebd266d6e3",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.71,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.18,
+          "hand_l_x_cm": -34.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.7,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.18,
+          "hand_l_x_cm": -35.61
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.29,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.18,
+          "hand_l_x_cm": -32.16
+        }
+      },
+      "hand_lateral_shift_cm": 1.84,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "close_grip_push_up.glb",
+      "sha256": "5614c5dc8c7131c91778538c0b6c677bc52ccfa2f32845ce79e06be4e1c3e346",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08616,
+          "hand_l_x_cm": -8.5
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08616,
+          "hand_l_x_cm": -10.0
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08616,
+          "hand_l_x_cm": -6.78
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "conventional_deadlift.glb",
+      "sha256": "27af40170689b88ea4479510760d5ac0a4edaa7ad1d325e164a7833a36c70a36",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.0844,
+          "hand_l_x_cm": -27.91
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.0844,
+          "hand_l_x_cm": -29.42
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.0844,
+          "hand_l_x_cm": -26.19
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "db_hip_thrust.glb",
+      "sha256": "e6b6d3fbba1b8fee3fb71fcbf63198777e8bd5422d29109e37eb0010a560288f",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -18.02
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -19.52
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -16.3
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "db_lateral_raise.glb",
+      "sha256": "357588f8b0bb0433495623494296bf3205f83e6b880544577d415772b2cc065a",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.04,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08149,
+          "hand_l_x_cm": -66.89
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.06,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08149,
+          "hand_l_x_cm": -68.45
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.6,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08149,
+          "hand_l_x_cm": -65.1
+        }
+      },
+      "hand_lateral_shift_cm": 1.79,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "db_romanian_deadlift.glb",
+      "sha256": "5d862d0e93758e4da729e320ca929681ef86f1bef566112a1e2d050c4ddb4fe1",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -19.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -20.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -17.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "db_skullcrusher.glb",
+      "sha256": "2566561ccfdb6a4d1a5a1f7ae8cd9c3c8c0230a70e64aa27f3c4d3da4e20a6ab",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -21.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -22.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -19.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "db_standing_calf_raise.glb",
+      "sha256": "880e7ce3274e84b00ed2e9de5f98dafa996b6e5d0ac3a15e03c3b2209150359f",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.30827,
+          "hand_l_x_cm": -26.52
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.30827,
+          "hand_l_x_cm": -28.02
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.30827,
+          "hand_l_x_cm": -24.8
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "db_thruster.glb",
+      "sha256": "7ada97b7198ba2054148034d60cdbf7376ff0fc77a6313cfa79139f50ce0df7a",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.07272,
+          "hand_l_x_cm": -23.99
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.07272,
+          "hand_l_x_cm": -25.49
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.07272,
+          "hand_l_x_cm": -22.27
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "dead_bug.glb",
+      "sha256": "da295af84aef48815b09d486807927ed849d56c8b0572d685d62b9cb3e1cadde",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.46563,
+          "hand_l_x_cm": -19.02
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.46563,
+          "hand_l_x_cm": -20.52
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.46563,
+          "hand_l_x_cm": -17.3
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "ez_bar_bicep_curl.glb",
+      "sha256": "891ce7bffe85c96261c921f5e775e07587acee26211c9e1bc22348e0d01b3532",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -23.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -20.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "farmer_carry.glb",
+      "sha256": "05a25cf874f479135aa42a0c3ea534f4cd72af43944111f9a9ca50802e1b470a",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.0748,
+          "hand_l_x_cm": -28.32
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.07484,
+          "hand_l_x_cm": -29.83
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.07475,
+          "hand_l_x_cm": -26.6
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 5e-05
+    },
+    {
+      "file": "flat_db_bench_press.glb",
+      "sha256": "78203ad33b93d93e78f4702d895d468faefdf46a3b76787ed7cd68c662d38fe6",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.62,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -17.24
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.61,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -19.1
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.21,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -15.11
+        }
+      },
+      "hand_lateral_shift_cm": 2.13,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "flat_machine_chest_press.glb",
+      "sha256": "e0fcb41c91f1c99e9431e0838bda0b4ca9a23a5eacfb51aff69882211587bae6",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.98,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -21.02
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.99,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -22.4
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.54,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -19.46
+        }
+      },
+      "hand_lateral_shift_cm": 1.56,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "forearm_plank.glb",
+      "sha256": "150912c275fa40980428b767e6387903c0012003c77a45417828bdb82c9f1706",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.09112,
+          "hand_l_x_cm": -14.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.09112,
+          "hand_l_x_cm": -15.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.09112,
+          "hand_l_x_cm": -12.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "goblet_squat.glb",
+      "sha256": "2d9aa8e068f7398671419a4ec780460b89be6c79caf3efe4ffaf510c4e1b74d2",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -9.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -10.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -7.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "hammer_curl.glb",
+      "sha256": "e5d86ac7069a9b1e4b6e2a39f9159cb6994a79ed4160b9ea5189b998a5c3f644",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08341,
+          "hand_l_x_cm": -24.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08341,
+          "hand_l_x_cm": -25.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08341,
+          "hand_l_x_cm": -22.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "hanging_knee_raise.glb",
+      "sha256": "f0c1fd3973b6a43e14e21fd8fd2ddbd9061b192966344272bb3eca3a45676153",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.96,
+          "hand_l_x_cm": -26.95
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.96,
+          "hand_l_x_cm": -28.45
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.96,
+          "hand_l_x_cm": -25.23
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "hip_90_90_switches.glb",
+      "sha256": "e695cc4ffeac771cd64ec41ec844e8b5ddb70a66e4d24f75e6147d2cdb44a436",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -27.16
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.59
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.53
+        }
+      },
+      "hand_lateral_shift_cm": 1.63,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "hip_thrust.glb",
+      "sha256": "f5e840605c2ab9c03850687591c9c4c82aa1c9cea4127dd511749993387edbdf",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -28.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -29.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -26.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "incline_db_curl.glb",
+      "sha256": "9b18d1c325d94723748b9fb70ce955ded6b572613f91058fba3df468d4a56169",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.11483,
+          "hand_l_x_cm": -26.01
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.11483,
+          "hand_l_x_cm": -27.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.11483,
+          "hand_l_x_cm": -24.29
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "incline_dumbbell_press.glb",
+      "sha256": "81c141f078afd32095889c360623a7fa36d9acc5b2c520adf29809713b9e0f5d",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.62,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.11908,
+          "hand_l_x_cm": -17.57
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.61,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.11908,
+          "hand_l_x_cm": -19.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.21,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.11908,
+          "hand_l_x_cm": -15.37
+        }
+      },
+      "hand_lateral_shift_cm": 2.2,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "incline_machine_press.glb",
+      "sha256": "e01ead577628290e32b348fd8933b1398d05204fa5c3a2c59e3d479519c0fa91",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -19.44
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -20.95
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -17.72
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "incline_push_up.glb",
+      "sha256": "822cb931fa6d0d02d774410435a6b57f627b64f10fad6c2e5b0af08586053f58",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.78,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -28.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.77,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -29.63
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.35,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -26.14
+        }
+      },
+      "hand_lateral_shift_cm": 1.86,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "incline_treadmill_walk.glb",
+      "sha256": "b009c4c0d5da548d0af28002f9091ebc63694f586b8776365c7520992e01b8f6",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.29328,
+          "hand_l_x_cm": -25.01
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.29328,
+          "hand_l_x_cm": -26.52
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.29328,
+          "hand_l_x_cm": -23.29
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "inverted_row.glb",
+      "sha256": "4f8c90a3fadbbec500c41b1cab4375c37520bd3c4a701537e644a8e55d6a96fc",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -29.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -30.75
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -27.0
+        }
+      },
+      "hand_lateral_shift_cm": 2.0,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "jump_rope_conditioning.glb",
+      "sha256": "a70819ceb7d06d816a00ec0b53bef7b7f0d8d9a33f9ef28342091d5b03547a50",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.07793,
+          "hand_l_x_cm": -34.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.07793,
+          "hand_l_x_cm": -35.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.07793,
+          "hand_l_x_cm": -32.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "kettlebell_db_swing.glb",
+      "sha256": "3ba60c7b1c1060a01af7a69523c7a3f4d313025ff8152a321467222f91bdf0c7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08913,
+          "hand_l_x_cm": -6.9
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08913,
+          "hand_l_x_cm": -8.41
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08913,
+          "hand_l_x_cm": -5.18
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "lat_pulldown.glb",
+      "sha256": "7958fd4c304974538c0b7cbd93ef37616c356b9a93a587ecefc96a92c30342e6",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.43,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.15939,
+          "hand_l_x_cm": -40.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.4,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.15939,
+          "hand_l_x_cm": -41.49
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.04,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.15939,
+          "hand_l_x_cm": -38.29
+        }
+      },
+      "hand_lateral_shift_cm": 1.71,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "leg_extension.glb",
+      "sha256": "a81e3137e5b70f0d684218de28b97464cd7ddeb2a778a3d37439987bf3e9bae1",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.5161,
+          "hand_l_x_cm": -24.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.5161,
+          "hand_l_x_cm": -25.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.5161,
+          "hand_l_x_cm": -22.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "leg_press_hack_squat.glb",
+      "sha256": "645c13812702745a93963a277b6fde5dbb34af009b0cb099ffc1a0e191e434d8",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.98047,
+          "hand_l_x_cm": -30.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.98047,
+          "hand_l_x_cm": -31.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.98047,
+          "hand_l_x_cm": -28.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "lying_leg_curl.glb",
+      "sha256": "6ed475d9ab9946bd48a83e33f4d0dcc5870908fe42f52a0948083ad23652222e",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.93087,
+          "hand_l_x_cm": -25.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.93087,
+          "hand_l_x_cm": -26.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.93087,
+          "hand_l_x_cm": -23.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "machine_hip_abduction.glb",
+      "sha256": "8b7b928287bc267d7d2400a9770cf212106e17970ab7347059108d8d08d0155d",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.22,
+          "hand_l_x_cm": -31.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.22,
+          "hand_l_x_cm": -32.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.22,
+          "hand_l_x_cm": -29.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "mountain_climber_controlled.glb",
+      "sha256": "bd422efa4e58f07e035f8bf2a74f8cda74dce60f3b55a92b78f57d55b3fc79e7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08705,
+          "hand_l_x_cm": -21.02
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08705,
+          "hand_l_x_cm": -22.52
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08705,
+          "hand_l_x_cm": -19.3
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "overhead_triceps_ext.glb",
+      "sha256": "6aece44f258f783842a31d3bbeeae6f1840dc7815e38ebfccd85fbbe72e9af8e",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08334,
+          "hand_l_x_cm": -16.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08334,
+          "hand_l_x_cm": -17.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08334,
+          "hand_l_x_cm": -14.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "pallof_press.glb",
+      "sha256": "9822779e86976eeebc568b3ba6995637fc542e87515022fdc73829ba3d1b8490",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": 4.36
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": 2.86
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": 6.08
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "pec_deck_fly.glb",
+      "sha256": "6534fee100a8a54cea063f784b39a36af7a05805d5ee13360e3b5f3fd5a4e0c9",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -23.44
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -24.94
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -21.72
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "pike_push_up.glb",
+      "sha256": "256a64a37cb278f33b09591df770911e3948444d26d164158741760399a8fca3",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.63,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.09638,
+          "hand_l_x_cm": -27.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.61,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.09638,
+          "hand_l_x_cm": -28.72
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.22,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.09638,
+          "hand_l_x_cm": -25.03
+        }
+      },
+      "hand_lateral_shift_cm": 1.97,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "preacher_curl.glb",
+      "sha256": "061a780747062a1b19f7016c5beb159f61d32a4b3fcdf723896f15a41a5bb13b",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -19.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -20.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -17.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "pull_up.glb",
+      "sha256": "0fa760b95a9c61add26f2ceffd1e4932507807e5a1586b7799edd5108751c215",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.43,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.94,
+          "hand_l_x_cm": -33.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.4,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.94,
+          "hand_l_x_cm": -34.62
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.04,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.94,
+          "hand_l_x_cm": -31.15
+        }
+      },
+      "hand_lateral_shift_cm": 1.85,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "push_up.glb",
+      "sha256": "f065f70de5cdb76951ab89333f17681bc8a3c39e988c7e7787af70a65fb95b63",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.71,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.1,
+          "hand_l_x_cm": -28.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.7,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.1,
+          "hand_l_x_cm": -29.66
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.29,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.1,
+          "hand_l_x_cm": -26.1
+        }
+      },
+      "hand_lateral_shift_cm": 1.9,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "reverse_crunch.glb",
+      "sha256": "02e39043ccc97c447c5c53fd314fb1f36ab22bbe3a1adb70b0d81dd90076d840",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.47269,
+          "hand_l_x_cm": -36.66
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.47269,
+          "hand_l_x_cm": -38.17
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.47269,
+          "hand_l_x_cm": -34.94
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "reverse_lunge.glb",
+      "sha256": "04b4920e234c6649fe06467127f2d9f81652eaa5731676f8885c62fbe6c471de",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.79
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.3
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.07
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "reverse_pec_deck.glb",
+      "sha256": "03e0c42c032a5d41121c354f539979c7e53b4c70f69acd120a401ed7823511f7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -63.49
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -65.04
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -61.73
+        }
+      },
+      "hand_lateral_shift_cm": 1.76,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "romanian_deadlift.glb",
+      "sha256": "5bf96e799586fc067f113e803a3253b35de51d819b9fc2c3f355e849c3f2e5d3",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.62,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.03028,
+          "hand_l_x_cm": -26.8
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.61,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.03028,
+          "hand_l_x_cm": -28.56
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.21,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.03028,
+          "hand_l_x_cm": -24.78
+        }
+      },
+      "hand_lateral_shift_cm": 2.02,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "rowing_ergometer_intervals.glb",
+      "sha256": "f10f0ea92a01f46e56446310d5b0f308d5c06365aa30dbe67c59ffce33235eeb",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.3009,
+          "hand_l_x_cm": -18.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.3009,
+          "hand_l_x_cm": -19.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.3009,
+          "hand_l_x_cm": -16.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "seated_cable_row.glb",
+      "sha256": "29dcfa00e4c95886c2515fb097c2ba0ea687a73ed0a1374df08ae0e464b2b791",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.54,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.36,
+          "hand_l_x_cm": -7.5
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.52,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.36,
+          "hand_l_x_cm": -9.23
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.14,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.36,
+          "hand_l_x_cm": -5.53
+        }
+      },
+      "hand_lateral_shift_cm": 1.97,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "seated_calf_raise.glb",
+      "sha256": "206bc811e116d2dd5b8c6719a034954ec874c009540ca584cd51f0e6d5ece50c",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.24,
+          "hand_l_x_cm": -18.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.24,
+          "hand_l_x_cm": -19.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.24,
+          "hand_l_x_cm": -16.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "seated_leg_curl.glb",
+      "sha256": "463f8764057f0baab2e19e0190c07ac6495edfe1fad17943d0d89cc320a2b694",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.17631,
+          "hand_l_x_cm": -24.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.17631,
+          "hand_l_x_cm": -25.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.17631,
+          "hand_l_x_cm": -22.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "seated_shoulder_press.glb",
+      "sha256": "9dba8602dfd5c0055647d12a696df0299c3cdb4ae47d17e4c418fa16da2c5ae7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.99,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -18.02
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.0,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -19.02
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.55,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -16.87
+        }
+      },
+      "hand_lateral_shift_cm": 1.15,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "side_plank.glb",
+      "sha256": "59ff1295966af5973a43fba2f2e16c90ccee84b38cdcd1cb5c53035fbaa6f461",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.085,
+          "hand_l_x_cm": -44.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08906,
+          "hand_l_x_cm": -44.3
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.0789,
+          "hand_l_x_cm": -43.65
+        }
+      },
+      "hand_lateral_shift_cm": 0.35,
+      "foot_y_delta_m": 0.0061
+    },
+    {
+      "file": "single_arm_cable_pulldown.glb",
+      "sha256": "5c8e484c5088138b14c5251d450467bec4aa920c0ae37380aeec257deff12721",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -22.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -23.49
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.09,
+          "hand_l_x_cm": -20.3
+        }
+      },
+      "hand_lateral_shift_cm": 1.7,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "single_arm_db_row.glb",
+      "sha256": "114170ec4caddf3837880e964f8276cfd1a7356716075c0954e353beea681b35",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.9,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.48,
+          "hand_l_x_cm": -17.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.88,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.48,
+          "hand_l_x_cm": -18.48
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.49,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.48,
+          "hand_l_x_cm": -15.31
+        }
+      },
+      "hand_lateral_shift_cm": 1.69,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "single_leg_bw_calf_raise.glb",
+      "sha256": "17ae3c6ee42ab98629c0ad9ff081644eaac09346e4e160726365b80d24ee0e99",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.30968,
+          "hand_l_x_cm": -27.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.30968,
+          "hand_l_x_cm": -28.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.30968,
+          "hand_l_x_cm": -25.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "single_leg_db_rdl.glb",
+      "sha256": "a0a26a29faf658fc7e68c8edc6edc706cb6ac400e77ca2d488eca78cd89306f7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -23.5
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -20.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "single_leg_glute_bridge.glb",
+      "sha256": "1b25d245bce5f48b9fd1dbcf73f93594209fbc990d67173a6aff7676746d6265",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.83
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.33
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.11
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "slider_hamstring_curl.glb",
+      "sha256": "244285fdd4bde0420700315a7398e66e8d4e89ff5d14961ce0ad78329b7648ef",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.66
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -28.16
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -24.94
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "standing_barbell_ohp.glb",
+      "sha256": "b17587cf5d591033edfc261c21f534a57d775b6f2eb21d7a4097185e62b84ece",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.76,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -27.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.75,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -27.87
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.34,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -26.01
+        }
+      },
+      "hand_lateral_shift_cm": 0.99,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "standing_calf_raise.glb",
+      "sha256": "1d1eb7a7e545a1fb1b3a0dbc2a307e2b527f47e463df4a8c3d09fbafa07a6680",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.29587,
+          "hand_l_x_cm": -24.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.29587,
+          "hand_l_x_cm": -25.51
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.29587,
+          "hand_l_x_cm": -22.28
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "step_up_glute_bias.glb",
+      "sha256": "c8ff4db3ce22d15e4623db8b1ad4446becd8007b9f50204c5ba4b48a0569d706",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.52,
+          "hand_l_x_cm": -26.76
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.52,
+          "hand_l_x_cm": -28.27
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.52,
+          "hand_l_x_cm": -25.04
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "straight_arm_cable_pulldown.glb",
+      "sha256": "356e61656479cfb02775ac8c6e04dbc7789764b050dfa2ccbd73668130023457",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 42.43,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -23.0
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 45.4,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -24.26
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.04,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -21.56
+        }
+      },
+      "hand_lateral_shift_cm": 1.44,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "thoracic_open_book.glb",
+      "sha256": "d3ca598c19412d28eb79baa0762e4105376b338d3d70637af4a294e2eb2a6ef7",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08,
+          "hand_l_x_cm": -33.34
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08411,
+          "hand_l_x_cm": -31.92
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.07384,
+          "hand_l_x_cm": -34.95
+        }
+      },
+      "hand_lateral_shift_cm": 1.61,
+      "foot_y_delta_m": 0.00616
+    },
+    {
+      "file": "trap_bar_deadlift.glb",
+      "sha256": "a27a59a287906a3551c69b7ed296e6404f7fbf78eda718493d2edd6156db6d41",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.08447,
+          "hand_l_x_cm": -29.76
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.08447,
+          "hand_l_x_cm": -31.26
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.08447,
+          "hand_l_x_cm": -28.04
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "triceps_rope_pushdown.glb",
+      "sha256": "e521353276b492eb5af39fc23d52bc342863341410d8b8e07390a4c8f19b5469",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -23.84
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -25.34
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -22.12
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "walking_lunge.glb",
+      "sha256": "039ff9874484346c680f058c1e70b8278fc8b2e436ca2cbf17333e185362ca95",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.0709,
+          "hand_l_x_cm": -26.71
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.0709,
+          "hand_l_x_cm": -28.21
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.0709,
+          "hand_l_x_cm": -24.99
+        }
+      },
+      "hand_lateral_shift_cm": 1.72,
+      "foot_y_delta_m": 0.0
+    },
+    {
+      "file": "worlds_greatest_stretch.glb",
+      "sha256": "2934336e3e41d3c33d866c4c8dadd2e654098807f47012a606d80ccf2a88c9dd",
+      "missing_joints": [],
+      "metrics": {
+        "NEUTRAL": {
+          "shoulder_span_cm": 43.0,
+          "hip_span_cm": 21.0,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -30.62
+        },
+        "MASCULINE": {
+          "shoulder_span_cm": 46.01,
+          "hip_span_cm": 20.16,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -31.33
+        },
+        "FEMININE": {
+          "shoulder_span_cm": 39.56,
+          "hip_span_cm": 22.26,
+          "foot_l_y_m": 0.075,
+          "hand_l_x_cm": -29.81
+        }
+      },
+      "hand_lateral_shift_cm": 0.81,
+      "foot_y_delta_m": 0.0
+    }
+  ]
+}

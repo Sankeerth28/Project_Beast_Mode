@@ -70,7 +70,10 @@ data class CoachContextSnapshot(
     val physiologicalSexForEquations: String = "UNSPECIFIED",
     val offlineSymptomReadinessNote: String? = null,
     // Strictly null unless user separately opted into sharing wellness summary with Gemini AI
-    val consentedAiWellnessSummary: String? = null
+    val consentedAiWellnessSummary: String? = null,
+    // Phase 7D — Verified local Room context & Beast Guardian active safety alerts
+    val verifiedAutomationContext: String = "",
+    val guardianSafetyAlertsCsv: String = ""
 )
 
 /**
@@ -256,6 +259,12 @@ class BeastCoachEngine {
         if (!s.consentedAiWellnessSummary.isNullOrBlank()) {
             appendLine("Consented Wellness Context: ${s.consentedAiWellnessSummary}")
         }
+        if (s.guardianSafetyAlertsCsv.isNotBlank()) {
+            appendLine("BEAST GUARDIAN ACTIVE SAFETY ALERTS (NEVER OVERRIDE): ${s.guardianSafetyAlertsCsv}")
+        }
+        if (s.verifiedAutomationContext.isNotBlank()) {
+            appendLine("Verified 7-Day Automation Context: ${s.verifiedAutomationContext}")
+        }
     }
 
     /** Public accessor for privacy verification in unit tests. */
@@ -274,6 +283,21 @@ class BeastCoachEngine {
         // Medical red flags check first
         if (listOf("chest pain", "faint", "fainted", "breathless", "can't breathe", "severe dizziness", "sharp chest").any { it in q }) {
             return "URGENT SAFETY NOTE: Chest pain, fainting, or severe breathlessness requires immediate medical evaluation by a qualified doctor or emergency clinic. Do NOT train through these symptoms."
+        }
+
+        // Beast Guardian non-override enforcement when user asks to push through flagged pain/injury
+        if (s.guardianSafetyAlertsCsv.isNotBlank() &&
+            listOf("push through", "ignore pain", "heavy", "max out", "override guardian", "train anyway", "workout today").any { it in q }
+        ) {
+            return buildString {
+                appendLine("BEAST GUARDIAN SAFETY PRIORITY:")
+                appendLine("• Active discomfort/restriction logged: ${s.guardianSafetyAlertsCsv}.")
+                appendLine("• Beast Coach NEVER overrides Beast Guardian safety flags. Avoid painful loading on the affected area.")
+                appendLine("• Safer options right now: switch to an unaffected body region, complete a gentle Reset/Mobility flow, or take a Rest-Protected recovery day (zero XP or attribute penalty).")
+                if (s.verifiedAutomationContext.isNotBlank()) {
+                    appendLine("\n${s.verifiedAutomationContext}")
+                }
+            }.trim()
         }
 
         val elevatedWhr = when {

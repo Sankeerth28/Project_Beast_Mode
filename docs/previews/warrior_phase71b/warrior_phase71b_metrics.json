@@ -1,0 +1,49 @@
+{
+  "file_size_bytes": 5034140,
+  "file_size_mib": 4.8,
+  "triangles": 73812,
+  "joint_count": 53,
+  "animation_count": 9,
+  "animations": [
+    "idle_breathing",
+    "idle_heroic_shift",
+    "entry_intro",
+    "training_prep",
+    "victory_celebration",
+    "pr_achievement",
+    "meditation_recovery",
+    "rank_evolution",
+    "protective_stance"
+  ],
+  "material_count": 13,
+  "materials": [
+    "mat_aura",
+    "mat_cape",
+    "mat_warrior_tunic",
+    "mat_warrior_leather",
+    "mat_cuirass_primary",
+    "mat_armor_accent",
+    "mat_armor_primary",
+    "mat_warrior_meander",
+    "mat_pedestal_stone",
+    "mat_pedestal_ring",
+    "mat_warrior_skin",
+    "mat_warrior_eyes",
+    "mat_warrior_hair"
+  ],
+  "embedded_image_count": 29,
+  "node_count": 69,
+  "equipment_nodes_present": [
+    "equip_aura_ring",
+    "equip_cape",
+    "equip_chestplate",
+    "equip_crown",
+    "equip_gauntlet_l",
+    "equip_gauntlet_r",
+    "equip_greave_l",
+    "equip_greave_r",
+    "equip_pauldron_l",
+    "equip_pauldron_r",
+    "equip_pedestal"
+  ]
+}

@@ -2,6 +2,156 @@
 
 All notable changes across phases are documented below with verified build/test metrics.
 
+## [Ascension 4.0 — Phase 7.1B: Professional Blender 4.2 + CC0 Character Art Pipeline & Level 3 Warrior Vertical Slice (`v2.4.2-beta`)] (2026-12-15)
+### Rebuilt & Upgraded
+- **Replaced Procedural Character Pipeline with Headless Blender 4.2.9 LTS + CC0 1.0 Asset Pipeline (`build_warrior_blender.py`, `render_warrior_cycles_previews.py`, `blender_warrior_pipeline.py`, `warrior_rank3_source.blend`, `warrior_rank3_vertical_slice.glb`)**:
+  - Built **one** studio-grade **Level 3 Warrior** vertical slice on MakeHuman/MPFB2 CC0 `hm08` anatomical human topology (`13,380` base quads), articulated MakeHuman high-poly eyes (`brown_eye.png`), MakeHuman **53-bone Game Engine Rig**, and photo-scanned Poly Haven CC0 1.0 PBR maps (`metal_plate_02`, `brown_leather`, `cotton_jersey`, `castle_wall_slates`) plus `1024×1024` skin/stubble/brow/lip maps (`73,812` smooth triangles, `4.80 MiB` GLB, `29` embedded JPEG PBR images, `13` Principled BSDF materials, `11` modular `equip_*` nodes, `9` animation clips, `0` tangent errors).
+  - Delivered editable packed Blender source (`assets_src/characters/warrior_rank3_source.blend`) and 10 honest Cycles raytraced previews rendered directly from the exported `.glb` (`docs/previews/warrior_phase71b/`), including Front, 3/4, Side, Rear, Face close-up, Armour close-up, Chamber hero, Idle & Victory animation strips, and Before-and-After comparison.
+  - Upgraded `blender_warrior_pipeline.py` with standalone zero-Blender `--validate-glb` verification for external artist/studio `.glb` imports alongside headless Blender `.blend -> .glb` export.
+- **Obsidian Sanctuary Lighting & Section 12 Default Presentation Policy (`FilamentCharacterViewport.kt`, `Character3DAssetManifest.kt`, `AscensionCharacterChamberStage.kt`)**:
+  - Added filmic ACES `ColorGrading` (`ToneMapping.ACES_LEGACY`) with deterministic native cleanup and tuned Obsidian Sanctuary 4-light + warm-obsidian IBL staging to showcase satin bronze, leather, and skin detail.
+  - Enforced Section 12 default presentation policy via `hasApprovedProfessional3DAsset(style)`: unupgraded character styles (`GODDESS_ASCENSION`, `NEUTRAL_WARRIOR`) now default to their preserved high-quality **2D Studio Portraits** rather than showing legacy procedural mannequins. **Expansion to remaining 29 rank/style configurations remains strictly gated pending user visual approval.**
+
+### Verified Metrics
+- **Automated Tests**: **304 / 304 passing** across **48** suites (`0` failures, `0` errors, `0` skipped — updated Phase 7.1B Blender GLB validation + new Section 12 default presentation policy & 30-portrait integrity tests).
+- **Android Lint**: **0 errors**, **191 warnings**.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **140.67 MiB** (`147,505,105` bytes; **`-0.37 MiB`** vs `v2.4.1-beta`), `versionCode = 19`, `versionName = "2.4.2-beta"`, SHA-256 `dec492304bf0468af352c9671e70d094c21b16a58ebe5661f207b89986f03e1b`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical — seamless in-place upgrade over `v2.4.1-beta`).
+- **Physical Device Hardware QA**: Real-time Filament 1.56.0 GPU rendering of the 73,812-triangle Level 3 Warrior on physical Android hardware remains pending installation and user visual approval (`docs/PHASE_7_1B_PROFESSIONAL_CHARACTER_PIPELINE_REPORT.md`).
+
+---
+
+## [Ascension 4.0 — Phase 7.1A: Physical-Device Camera/Inset Hotfix (`BUG-71-01`/`02`) & Level 3 Warrior 3D Vertical Slice (`BUG-71-03`) (`v2.4.1-beta`)] (2026-12-15)
+### Fixed & Reconstructed
+- **Camera Overlay & App-Wide Edge-to-Edge Inset Hotfix (`BUG-71-01`, `BUG-71-02` — `EdgeToEdgeDialogSupport.kt`, `FuelScannerCameraOverlay.kt`, `QuickLogScreen.kt`, `MainActivity.kt`, `OnboardingScreen.kt`, `AscensionOverlays.kt`, `AscensionDesignComponents.kt`, fullscreen 3D/safety/ceremony dialogs)**:
+  - Fixed Android 14–16 (`targetSdk = 36`) edge-to-edge clipping by replacing default `decorFitsSystemWindows = true` fullscreen `Dialog` windows with `EdgeToEdgeFullscreenDialog` (`decorFitsSystemWindows = false`, `MATCH_PARENT`, `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`, transparent system bars) and `WindowInsets.safeDrawing`.
+  - Refactored `FuelScannerCameraOverlay` into a responsive 3-zone layout (`FuelCameraChromeLayout` & `FuelCaptureReviewLayout`) so targeting reticles and review previews scale flexibly inside `weight(1f)` and bottom shutter/gallery/cancel/retake/confirm controls sit strictly above gesture and 3-button navigation bars (`>= 48dp` touch targets) across compact, tall, landscape, cutout, and `1.5x–2.0x` font scales.
+  - Eliminated double-applied bottom insets on `ModalBottomSheet` overlays (`contentWindowInsets = { WindowInsets(0) }`) and made `CameraFallbackStateCard` scrollable.
+- **Level 3 Warrior 3D Vertical Slice & Ascension Chamber Redesign (`BUG-71-03` — `warrior_rank3_vertical_slice.glb`, `generate_warrior_vertical_slice.py`, `blender_warrior_pipeline.py`, `Character3DAssetManifest.kt`, `FilamentCharacterViewport.kt`, `AscensionCharacterChamberStage.kt`)**:
+  - Reconstructed **one** Level 3 Warrior 3D vertical slice (`31,728` smooth triangles, `3.02 MiB` GLB, `24` embedded glTF 2.0 PNG PBR maps [BaseColor + tangent-space Normal + ORM] across 8 material sets, `TEXCOORD_0` + `TANGENT`, sculpted anatomy & 5-finger fists, antique bronze pectoral/6-pack cuirass with Greek-key border, 3-tier pauldrons, pleated charcoal tunic, fluted greaves, carved obsidian pedestal, canonical `21`-joint skeleton, `11` equipment nodes, and `9` upgraded 25-keyframe clips).
+  - Fixed Level 3 Warrior (`rankIndex = 2`) armour progression so the full cuirass + pauldrons + greaves render at Level 3, upgraded Filament studio lighting (4-light Obsidian Sanctuary rig + preserved PBR textures), added 4 camera inspection focus presets (`Full`, `Face`, `Armour`, `Back`), and moved all raw engineering telemetry out of primary gameplay HUD into a collapsed-by-default `"Developer 3D Diagnostics"` panel.
+  - Published real GLB-rendered visual previews (`docs/previews/warrior_vertical_slice/`), honest container toolchain documentation (no Blender/ZBrush in container), and zero-code-change Blender 4.x studio drop-in script (`blender_warrior_pipeline.py`). **Expansion to remaining 29 ranks is intentionally gated pending user visual approval.**
+
+### Verified Metrics
+- **Automated Tests**: **303 / 303 passing** across **48** suites (`0` failures, `0` errors, `0` skipped — includes 11 new Phase 7.1A Compose/Robolectric inset & Warrior GLB validation tests).
+- **Android Lint**: **0 errors**, **191 warnings**.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **141.04 MiB** (`147,890,673` bytes; `+0.37 MiB` vs `v2.4.0-beta`), `versionCode = 18`, `versionName = "2.4.1-beta"`, SHA-256 `8ee4eafb3395423cb896f63a08cd8b212239411aa753c78ed9e93b7bb4f5e7c1`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical — seamless in-place upgrade over `v2.4.0-beta`).
+- **Physical Device Hardware QA**: Live OEM camera inset rendering and Filament GPU rendering of the Level 3 Warrior vertical slice remain pending physical-device sign-off (`docs/PHYSICAL_DEVICE_TEST_CHECKLIST_ASCENSION4.md`).
+
+---
+
+## [Ascension 4.0 — Phase 6.2 (Nutrition Reliability & CameraX Fuel Scanner) & Phase 7 (Living 3D Characters, Ascension RPG & Intelligent Automation) (`v2.4.0-beta`)] (2026-12-15)
+### Added & Resolved (All 7 User-Reported Defects Addressed)
+- **Phase 6.2 — Nutrition Reliability & Live CameraX Fuel Scanner (`v2.3.2-beta` checkpoint -> `v2.4.0-beta`)**:
+  - Replaced unreliable barcode scanning & gallery-redirected meal capture with a dedicated fullscreen **CameraX 1.5.0** live preview (`FuelScannerCameraOverlay.kt`), live **ML Kit** barcode analyzer, torch toggle, tap-to-focus, Capture Review, and EXIF-safe bounded decoding.
+  - Built GS1 check-digit validation (`FuelScannerIntelligence.kt`) with deterministic lookup cascade: Local Room -> Offline Indian Catalog -> Optional Open Food Facts API v2 -> Honest Unknown manual entry.
+  - Added Indian FSSAI OCR nutrition label extraction with editable pre-save confirmation and fixed exact `activeDate` propagation across quick logging, barcode logging, and OCR logging.
+- **Phase 7A — Living 3D Characters (`FilamentCharacterViewport.kt`, `AscensionCharacterChamberStage.kt`, `Character3DAssetManifest.kt`)**:
+  - Generated 3 rigged & animated glTF 2.0 character models (`god_ascension_character.glb`, `goddess_ascension_character.glb`, `neutral_warrior_character.glb` — 21 joints, 11 bone-parented modular equipment nodes, 9 animation clips each) plus visual 3-angle & animation review sheets.
+  - Built interactive 3D Ascension Chamber & Fullscreen 3D Studio reusing the single-owner Filament 1.56.0 lifecycle, live equipment rank evolution, live PBR cosmetic tinting, 360° touch orbit/zoom, instant 1-tap toggle to all 30 preserved 2D portraits, and automatic fallback in Performance / Reduced Motion / low-end GPU environments.
+- **Phase 7B–7C — Ascension RPG Engine, Room v8 (`66` tables) & Dashboard Upgrade (`AscensionRpgEngine.kt`, `AscensionRpgHubComponents.kt`, `HomeDashboardScreen.kt`, `CharacterEvolutionScreen.kt`)**:
+  - Upgraded Room **v7 → v8** (`59 → 66` tables via lossless `MIGRATION_7_8`) and Backup Schema **v8** (backward-compatible with v1–v7).
+  - Delivered 7 rest-protected non-clinical Virtual RPG Attributes (hideable, zero penalty during injury/pregnancy/ED-support), 6-branch / 18-node Skill Tree (cosmetic-only unlocks), 24 progression-earned 3D cosmetics (zero pay-to-win/loot boxes), swappable zero-penalty Dynamic Quests, 6 pausable Boss Campaigns, and idempotent Reward Coordinator + Undo.
+  - Upgraded `HomeDashboardScreen` into the Ascension Command Centre (Offline Morning Briefing, Compact Mode toggle, Active RPG Quest/Campaign strip) and added the 4th `RPG` tab + Live 3D Cosmetic Wardrobe to `CharacterEvolutionScreen`.
+- **Phase 7D–7E — Intelligent Automation, Coach Grounding & Motion Tokens (`BeastAutomationEngine.kt`, `AutomationControlCentreScreen.kt`, `BeastCoachEngine.kt`, `BeastMotion.kt`, `BeastWidgetSnapshot.kt`)**:
+  - Built `BeastAutomationEngine` (Offline Morning Briefing, Smart Training Prep, plural/synonym allergy-safe Smart Nutrition Prep, Automatic 7d/30d Summaries, Verified Coach Context) and `AutomationControlCentreScreen` (`BeastRoute.AUTOMATION_CENTRE`, 32nd route) with independent toggles (haptics/SFX default OFF) and honest WorkManager/Doze disclosure.
+  - Enforced hard Beast Guardian non-override safety priority inside `BeastCoachEngine` and surfaced lightweight read-only RPG Quest status in `BeastWidgetSnapshot`.
+
+### Verified Metrics
+- **Automated Tests**: **292 / 292 passing** across **47** suites (`0` failures, `0` errors, `0` skipped).
+- **Android Lint**: **0 errors**, **191 warnings**.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **140.67 MiB** (`147,500,928` bytes), `versionCode = 17`, `versionName = "2.4.0-beta"`, SHA-256 `2b6edbe034d741d945ca98b45b400b514ebcf37ae7237786f45523de5e794f1c`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical).
+- **Physical Device Hardware QA**: CameraX optical capture, Filament 3D GPU rendering, launcher widgets, and OEM WorkManager/Doze behavior remain pending physical-device testing (`docs/PHYSICAL_DEVICE_TEST_CHECKLIST_ASCENSION4.md`).
+
+---
+
+## [Ascension 3.0 — Phase 5.8G: Ascension Field Test & Final Training System Acceptance (`v2.3.1-beta`)] (2026-12-14)
+### Audited, Hardened & Fixed (6 Genuine Defects Resolved: `BUG-58G-01` .. `BUG-58G-06`)
+- **Zero Beast Guardian Safety Bypasses (`BUG-58G-01`, `BUG-58G-03` — `BeastCentralLoggingService.kt`, `BeastWidgets.kt`)**:
+  - Added `activeGuardianBlockForWorkout(...)` blocking widget/Quick-Log workout starts and silent set logging whenever today's latest readiness check-in is `EMERGENCY_GUIDANCE` or `SEEK_MEDICAL_ASSESSMENT`, a same-day `STOPPED_SAFETY` lifecycle log is active, or the focused exercise loads an active `PAIN` / `CLINICIAN_RESTRICTION` body region — with strictly privacy-sanitized responses (zero region/note leakage).
+  - Updated `recordSafetyStop(...)` to pause any active workout draft (`pausedAtMs = now`, `restTimerEndAtMs = null`) and cancel the ongoing workout notification.
+  - Updated `BeastWidgetUpdater.buildWorkoutViews` to hide live set controls and display `"OPEN SAFETY GUIDANCE"` when `guardianWidgetStatus == "Session Paused"`.
+- **Biometric App-Lock Hardening (`BUG-58G-02` — `QuickLogActivity.kt`)**: Re-evaluated `biometricLockEnabled` inside `onNewIntent(intent)` so switching from a non-sensitive Quick Log mode to a sensitive mode (`MODE_PRIVATE_WELLNESS`, `MODE_BODY`, `MODE_JOURNAL`, `MODE_EXPENSE`) cannot bypass biometric lock.
+- **Accessibility & Clean Lint Reduction (`BUG-58G-04`, `BUG-58G-05`, `BUG-58G-06`)**:
+  - Raised all **59** `9sp`/`10sp` text declarations across 14 `widget_*.xml` layouts to `11sp` (eliminating all 59 `SmallSp` Lint warnings).
+  - Converted all **11** manual `SharedPreferences.edit()...apply()` calls in `WidgetPreferencesStore.kt` to `androidx.core.content.edit { ... }` (eliminating all 11 `UseKtx` Lint warnings).
+  - Removed **4** orphaned pre-Phase-6 shortcut strings from `strings.xml` (reducing `UnusedResources` from 5 to 1).
+  - Reduced total Android Lint warnings **`264 -> 190` (-74 warnings)** with **0 errors** and **0 blanket suppressions**.
+- **Complete 123-Exercise Inspection & Acceptance Documentation**:
+  - Generated missing 5-frame motion trajectory strips for the original 50 models (`docs/previews/stage_ab_trajectory_preview_1..3.png`) and a 12-movement complex spotlight inspection plate (`docs/previews/complex_movements_deep_inspection.png`), plus binary kinematic audit `scripts/ascension_3d_pipeline/phase58g_123_kinematic_audit.json` (0 zero-motion dynamic models; transparently documented minor `8.76°` loop seam on `warmup_leg_swings_lat`).
+  - Published complete Phase 5.8G acceptance suite (`Phase58GAscensionFieldTestAcceptanceTest`, 5 comprehensive tests) and 7 formal acceptance/field-test documents (`COMPLETE_123_EXERCISE_ACCEPTANCE_MATRIX.md`, `PHASE_5_8G_TRAINING_LIFECYCLE_REGRESSION_REPORT.md`, `PHASE_5_8G_BEAST_GUARDIAN_SAFETY_REPORT.md`, `CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md`, `PHASE_5_8G_DATABASE_MIGRATION_REPORT.md`, `PHASE_5_8G_WIDGET_ACCEPTANCE_REPORT.md`, `PHASE_5_8G_LINT_AND_PERFORMANCE_REPORT.md`, `SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md`).
+  - Bumped `versionCode` `14 -> 15` (`2.3.1-beta`) and exported sanitized source archive `exports/Project_Beast_Mode_v2.3.1-beta_Phase58G_source.zip` while preserving `v2.3.0-beta` checkpoint artifacts.
+
+### Verified Metrics
+- **Automated Tests**: **274 / 274 passing** across **44** suites (`0` failures, `0` errors, `0` skipped).
+- **Android Lint**: **0 errors**, **190 warnings** *(down 74 from 264, zero suppressions)*.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **115.49 MiB** (`121,102,666` bytes), SHA-256 `ae8bbc18c68cb87572d70b6d69da224f2c4eb919a7b4e3652a5ead0b944f76f5`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical).
+- **Physical Device GPU, Launcher, 7-Day Field Test & Clinical Sign-Off**: **NOT YET EXECUTED ON HARDWARE** (`deviceRenderedVerified = 0/123`, `techniqueValidated = 0/123`).
+
+---
+
+## [Ascension 3.0 — Phase 5.8D/E (96/96 Complete 3D Library) & Phase 5.8F (PRIME, TRAIN, RECOVER & Beast Guardian) (`v2.3.0-beta`)] (2026-12-14)
+### Added & Completed
+- **Phase 5.8 Stages D & E — Complete 96/96 Original Animated 3D Exercise Library (`scripts/ascension_3d_pipeline/`, `app/src/main/assets/models/`, `Exercise3DAssetManifest.kt`)**:
+  - Generated **25** Stage D (lower-body/glute/unilateral) + **21** Stage E (core/conditioning/mobility) animated procedural skinned glTF 2.0 GLB models and `240×150` thumbnails, bringing the original catalog to **96 / 96 animated exercises** (`17,495,620` B / `16.69 MiB` GLBs, `1,394,304` B thumbnails, `0` remaining non-animated original exercises) while preserving all 50 prior Stage A/B/C GLBs & thumbnails byte-for-byte.
+  - Added isometric `ISOMETRIC_STATIC_HOLD` tagging, Front/Side/Rear contact sheets, 5-frame motion trajectories, and 3-frame anatomical transform verification (`max_child_limb_world_scale_x_error = 0.0159`, `max_foot_ground_y_delta_m = 0.00616 m`, `max_100_frame_compounding_error = 2.22e-16`).
+- **Phase 5.8F — PRIME, TRAIN, RECOVER & Beast Guardian (`BeastGuardianSafetyEngine.kt`, `PrimeWarmupEngine.kt`, `CooldownAndMobilityEngine.kt`, `RecoveryMovementCatalog.kt`, `ActiveWorkoutScreen.kt`, `PrimeRecoverGuardianComponents.kt`, `GuardianSafetyDialogAndRecovery.kt`, `LifestyleScreens.kt`)**:
+  - Implemented the unified 6-stage training lifecycle **`READINESS → PRIME → RAMP-UP → TRAIN → RESET → RECOVER`** with non-destructive phase-bar switching, gender-neutral equipment-aware PRIME warm-ups, 1-tap `isWarmup = true` progressive ramp-up sets (isolated from working volume/e1RM/PRs/XP), completed-work RESET cooldowns (suppressed on active pain/red flags), Active Recovery vs. Complete Rest Day modes, and explicitly labeled **Heuristic Muscle Recovery Estimates**.
+  - Built deterministic offline **Beast Guardian** safety engine: 5-level conservative decision hierarchy, 10 explicit red flags, 15-region Front/Back `InteractiveBodyMap` (zero green "cleared" state), conservative exercise-loading filter (including treadmill/cycling/rowing), streak-protected Safe Stops, non-undoable Quick Log safety guard, and privacy-sanitized widget/notification labels.
+  - Added **27** deduplicated Stage F4 prep/recovery animated 3D models (`4,316,476` B / `4.12 MiB` GLBs, `404,628` B thumbnails) + **12** reused original-96 IDs = **123 / 123** expanded unique 3D models (`21,812,096` B / `20.80 MiB` GLBs, `0` duplicates).
+  - Upgraded **Room Schema v6 → v7** (`56 → 59` tables via lossless `MIGRATION_6_7`), **Backup Schema v7** (v5/v6 backward compatible), **38** total achievements (`+5` Phase 5.8F), and upgraded the **Train Command Widget** with phase badge, lightweight `56dp×36dp` static thumbnail, non-destructive 3D demo overlay deep-link (`MainActivity`), and whitelisted `ACTION_WORKOUT_SAFETY_STOP` broadcast.
+- **Verification & Documentation**: Added `Phase58Complete96Exercise3DTest` (4 tests) and `Phase58FPrimeTrainRecoverGuardianTest` (8 tests), bumped `versionCode` `11 -> 14` (`2.3.0-beta`), published 11 new Phase 5.8D/E & 5.8F docs, and exported sanitized source archive `exports/Project_Beast_Mode_v2.3.0-beta_Phase58F_Complete_source.zip`.
+
+### Verified Metrics
+- **Automated Tests**: **269 / 269 passing** across **43** suites (`0` failures, `0` errors, `0` skipped).
+- **Android Lint**: **0 errors**, **264 warnings**.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **115.48 MiB** (`121,087,990` bytes), SHA-256 `5767a0bf15c939798e08c4ddd46b4702574988894a4084d9e20dac176f03d37c`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical).
+- **Physical Device GPU & Clinical Sign-Off**: **NOT TESTED** (`deviceRenderedVerified = 0/123`, `techniqueValidated = 0/123`).
+
+---
+
+## [Ascension 3.0 — Phase 6.1: Beast Intelligence — Instant Logging Acceptance & Reliability (`v2.2.1-beta`)] (2026-12-09)
+### Audited & Fixed (19 Genuine Defects Resolved: `BUG-61-01` .. `BUG-61-19`)
+- **AI Nutrition Accuracy, Portion Honesty & Convenience (`AiNutritionEngine.kt`, `BeastAiNutritionService.kt`, `BeastCommandRouter.kt`, `AiMealReviewCard.kt`, `BeastViewModel.kt`, `NutritionScreen.kt`)**:
+  - Audited **52 realistic multilingual nutrition commands** (English, Hindi/Hinglish, Telugu/Tenglish, mixed-language, Indian household meals, raw/cooked weights, units, oils/milk/sugar, homemade recipes, packaged foods, repeat meals, missing quantities, unknown foods, allergies & vegan guardrails) against IFCT 2017 / USDA FDC references (**52/52 passing**).
+  - Wired saved user `recipes` (`HOMEMADE_RECIPE`) and `packagedFoodBarcodes` (`BARCODE_LOCAL`) into natural-language parsing with exact full-name / whole-word matching (`BUG-61-05`, `BUG-61-13`, `BUG-61-14`, `BUG-61-19`).
+  - Fixed dry dal resolution (`dry_dal_mixed`), word-number regex (`dosa`/`aloo`/`annam`), iterative conversational prefix stripping (`"For lunch I ate..."`), compound multi-word dish priority (`"aloo paratha"`, `"green tea"`), and `"in <qty>"` splitting (`BUG-61-11`..`BUG-61-18`).
+  - Added missing-quantity clarification prompts (never silently assumes unspecified portions), unselected `0 kcal` `UNKNOWN_NEEDS_INPUT` placeholders (never fabricates macros), inline `g`/`kcal`/`P` editing in `AiMealReviewCard`, 1-tap `quickLogSavedShortcut` for allergy-clean combos, and raised `BeastAiNutritionService` `maxOutputTokens` to `4096`.
+- **Transactional Universal Undo Across All 10 Action Types (`BeastCentralLoggingService.kt`, `BeastDao.kt`)**: Reconciled dependent daily habits (`hydration`, `calorie_logging`, `protein_floor`, `creatine`, `sleep_target`, `workout_or_recovery`), daily XP (`xp_water_`, `xp_protein_`, `xp_sleep_`), `sideWaterMl`, `remainingServings`, manual habits, recovery/rest-day snapshots, and active workout `restTimerEndAtMs`, while preserving completed historical sessions & milestone achievements (`BUG-61-01`).
+- **12-Step Live Workout Widget & Safety Hardening (`BeastWidgetSnapshot.kt`, `BeastRepository.kt`, `BeastWidgets.kt`, `QuickLogActivity.kt`, `BeastSmartSuggestionsEngine.kt`, `QuickLogScreen.kt`, `QuickLogPanels.kt`)**: Added previous performance (`Last ...`), active-only elapsed duration across pauses/process death (`Paused · Xm`), load-type formatting (`KG`/`LB`/`BODYWEIGHT`/`TIMED`/`DISTANCE`), idempotent `finishWorkoutSession`, valid `"full_body_3day"` fallback (`BUG-61-12`), `FLAG_MEDICAL_SUPERVISION` + under-18 (`age < 18`) guardrails, strict read-only widget button hiding (`BUG-61-08`), and elimination of `QuickLogActivity` biometric pre-unlock flash.
+- **Backup Schema v6 & Honest Cloud AI Disclosure (`BackupExportManager.kt`, `ReportsSettingsBackupScreens.kt`)**: Upgraded backups to `BACKUP_SCHEMA_VERSION = 6` exporting/restoring `savedMealCombos` & `packagedFoodBarcodes` with full v1–v5 backward compatibility (`BUG-61-07`); added accurate Google/Firebase AI Logic external data-handling disclosure in Settings (`BUG-61-10`).
+- **Verification & Artifacts (`Phase61Nutrition50CommandAuditTest`, `Phase61WorkoutUndoMigrationPrivacyTest`, `Phase61PersonaEndToEndLoggingTest`, `docs/PHASE_6_1_ACCEPTANCE_AUDIT_REPORT.md`)**: Bumped `versionCode` `10 -> 11` (`2.2.1-beta`) preserving package ID, signing key, 30 character portraits, and 50 animated 3D models; exported sanitized source archive `exports/Project_Beast_Mode_v2.2.1-beta_Phase61_source.zip`.
+
+### Verified Metrics
+- **Automated Tests**: **257 / 257 passing** across **41** suites (`146` Engine Unit + `38` Room SQLite Integration + `73` Robolectric UI/Asset/Release; `0` failures, `0` skipped).
+- **Android Lint**: **0 errors**, **255 warnings**.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **110.27 MiB** (`115,625,055` bytes), SHA-256 `2b5e0ef17995507a427e4ebd8001e1f4ac88ee4c300c3a975f4cc629d64bfb08`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical).
+- **Physical Device, Launcher & Live Firebase AI Verification**: **NOT TESTED** — awaiting manual physical-device acceptance testing via `docs/WIDGET_DEVICE_TEST_CHECKLIST.md` and `docs/3D_DEVICE_TEST_CHECKLIST.md`.
+
+---
+
+## [Ascension 3.0 — Phase 6: Beast Intelligence, AI Nutrition & Instant Logging System (`v2.2.0-beta`)] (2026-12-09)
+### Added & Upgraded ("LESS LOGGING. MORE LIVING.")
+- **Phase 6A — Offline-First AI Nutrition Intelligence (`AiNutritionEngine.kt`, `BeastAiNutritionService.kt`, `AiMealReviewCard.kt`, `NutritionScreen.kt`)**: Added deterministic multi-item EN/HI/TE natural-language meal parser with Indian household measures (`katori`, `bowl`, `cup`, `glass`, `spoon`, `plate`, `piece`, `handful`, `scoop`, `g`, `ml`), raw-vs-cooked awareness, interactive clarification chips, relative-date (`yesterday`) & repeat-meal resolution, inline hydration extraction, saved meal combos (`saved_meal_combos`), local packaged barcode catalog (`packaged_food_barcodes`), on-device ML Kit Nutrition Label OCR, and optional Firebase AI Logic (`gemini-4-hydrogen` -> `gemini-3.5-flash-lite` failover) for structured JSON text & ephemeral meal photo previews (strictly OFF by default with separate consents, daily cap, local verified cache, uncertainty ranges, and zero auto-saving).
+- **Phase 6B — Ascension Native Widget System 2.0 (`BeastWidgets.kt`, `BeastWidgetSnapshot.kt`, `WidgetPreferencesStore.kt`, `BeastNotificationHelper.kt`)**: Upgraded all 12 existing widgets and added 3 new interactive widgets (**15 total**: Live Dual-Mode Interactive Workout with weight/reps/log set/undo/next/pause/finish, Fuel Command Nutrition, Hydration `+100/+250/+500/Bottle/Undo`, Discipline 1-tap habit check, Privacy-aware Body Progress, Supplements Quick Log, Sleep & Recovery, and Beast Command Centre), responsive `onAppWidgetOptionsChanged`, security action allowlist, `FLAG_IMMUTABLE` PendingIntents, and 3-action ongoing active workout notification (`Log Set`, `Pause/Resume`, `Next`).
+- **Phase 6C — Universal Quick Log & Command Router (`QuickLogActivity.kt`, `QuickLogScreen.kt`, `QuickLogPanels.kt`, `BeastCommandRouter.kt`, `shortcuts.xml`)**: Added lightweight contextual logging activity launched from widgets, app shortcuts, notifications, Home Dashboard, and Android Share Sheet (`ACTION_SEND` text/image) with deterministic command routing across water, sets, workouts, sleep, cardio, supplements, expenses, and meals, plus `BiometricPrompt` gate for sensitive modes.
+- **Phase 6D–6F — Local Smart Suggestions, Central Logging Service, Room v6 & Privacy Controls (`BeastSmartSuggestionsEngine.kt`, `BeastCentralLoggingService.kt`, `BeastDatabase.kt`, `HomeDashboardScreen.kt`, `ReportsSettingsBackupScreens.kt`)**: Added Room schema **v6** (**56 tables**) with non-destructive `MIGRATION_5_6`, atomic `clientActionId`-deduplicated logging + universal Undo, history-driven smart suggestions honoring diet/allergies/ED guardrails, clinical safety workout widget blocks, zero-menstrual widget privacy firewall, and Settings controls for widget increments, bottle size, read-only mode, sensitive unlock gate, and AI quotas.
+- **Phase 6G — Automated Verification & Documentation**: Added 3 test suites (`Phase6AiNutritionEngineTest`, `Phase6WidgetsAndQuickLogRobolectricTest`, `Phase6PersonaRegressionTest` covering all 15 synthetic personas `P01`–`P15`), bumped `versionCode` `9 -> 10` (`2.2.0-beta`), published 7 new Phase 6 docs (`docs/PHASE_6_BEAST_INTELLIGENCE.md`, `AI_NUTRITION_ARCHITECTURE.md`, `INTERACTIVE_WIDGET_SYSTEM.md`, `QUICK_LOG_SYSTEM.md`, `AI_PRIVACY_AND_SECURITY.md`, `WIDGET_DEVICE_TEST_CHECKLIST.md`, `PHASE_6_TEST_REPORT.md`), and exported sanitized archive `exports/Project_Beast_Mode_v2.2.0-beta_Phase6_source.zip`.
+
+### Verified Metrics
+- **Automated Tests**: **249 / 249 passing** across **38** suites (`0` failures, `0` errors, `0` skipped).
+- **Android Lint**: **0 errors**, **255 warnings**.
+- **Debug Beta APK**: `app/build/outputs/apk/debug/app-debug.apk` — **110.22 MiB** (`115,575,903` bytes), SHA-256 `83fae3834c73e041183c9af8e4b4495e148341043970364778c6aa8088c72b28`.
+- **Signing Cert SHA-256**: `85:33:9C:70:BC:B3:D3:A8:78:2C:0B:2B:69:11:85:9A:2D:A0:63:5A:B3:2D:FE:4B:56:9C:ED:2D:5E:10:F4:72` (identical).
+- **Physical Device & Launcher Verification**: **NOT TESTED** — awaiting manual physical-device acceptance testing via `docs/WIDGET_DEVICE_TEST_CHECKLIST.md` and `docs/3D_DEVICE_TEST_CHECKLIST.md`.
+
+---
+
 ## [Ascension 3.0 — Phase 5.9.1: Residual Corrections & Complete User Journey Verification (`v2.1.6-beta`)] (2026-12-08)
 ### Added & Fixed (7 Residual Defects Resolved: `BUG-591-01` .. `BUG-591-07`)
 - **Authoritative XP Progression Spec (`docs/XP_PROGRESSION_SPECIFICATION.md`)**: Reconciled every XP & rank consumer across `AscensionEngine`, Room defaults, `RankUpEventCoordinator`, Character screens, and 12 widgets on the single authoritative curve (`0, 500, 1500, 2500, 5000, 10000, 20000, 35000, 50000, 100000`) and verified exact `t-1`, `t`, `t+1` boundaries across all 10 ranks × 3 styles + Room widget snapshots.

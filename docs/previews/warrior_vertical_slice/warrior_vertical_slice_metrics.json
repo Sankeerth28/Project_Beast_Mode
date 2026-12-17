@@ -1,0 +1,20 @@
+{
+  "assetPath": "models/characters/warrior_rank3_vertical_slice.glb",
+  "fileSizeBytes": 3171140,
+  "fileSizeKiB": 3096.82,
+  "triangleCount": 31728,
+  "skinnedJointCount": 21,
+  "equipmentNodeCount": 11,
+  "animationClipCount": 9,
+  "embeddedImageCount": 24,
+  "materialCount": 12,
+  "textureSets": [
+    "face_skin",
+    "body_skin",
+    "hair",
+    "weathered_bronze",
+    "tunic_charcoal",
+    "leather_strap",
+    "obsidian_stone"
+  ]
+}

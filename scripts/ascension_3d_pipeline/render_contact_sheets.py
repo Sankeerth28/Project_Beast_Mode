@@ -319,6 +319,7 @@ def build_trajectory_sheet(
     total_sheets: int,
     recipes: List[PilotExerciseRecipe],
     output_path: str,
+    stage_banner: str = "BEAST MODE STAGE C ANIMATION TRAJECTORY",
 ) -> int:
     """Generates a 5-frame animation trajectory review strip (Start -> Mid -> Peak -> Return -> End)."""
     tile_w, tile_h = 148, 112
@@ -337,7 +338,7 @@ def build_trajectory_sheet(
     fill_rect(canvas, cw, ch, 0, 0, cw, header_h - 4, (22, 26, 35))
     draw_text(
         canvas, cw, ch, 12, 10,
-        f"BEAST MODE STAGE C ANIMATION TRAJECTORY - STRIP {sheet_num}/{total_sheets}",
+        f"{stage_banner} - STRIP {sheet_num}/{total_sheets}",
         (244, 185, 66), scale=1,
     )
     draw_text(
@@ -423,10 +424,57 @@ def build_anatomy_comparison_sheet(output_path: str) -> int:
     return write_png_rgb_file(output_path, cw, ch, canvas)
 
 
+def render_stage_pack(
+    stage_label: str,
+    prefix: str,
+    recipes: List[PilotExerciseRecipe],
+    contact_chunk_size: int = 9,
+    traj_chunk_size: int = 9,
+) -> None:
+    contact_chunks = [recipes[i : i + contact_chunk_size] for i in range(0, len(recipes), contact_chunk_size)]
+    for idx, chunk in enumerate(contact_chunks, start=1):
+        out_path = os.path.join(PREVIEWS_DIR, f"{prefix}_contact_sheet_{idx}.png")
+        size_b = build_contact_sheet(
+            idx, len(contact_chunks), f"BEAST MODE PHASE 5.8 {stage_label}", chunk, out_path,
+            stage_tag_fn=lambda _r: stage_label,
+        )
+        print(f"  [{stage_label:7s} SHEET {idx}/{len(contact_chunks)}] {out_path} ({size_b:,} bytes)")
+
+    traj_chunks = [recipes[i : i + traj_chunk_size] for i in range(0, len(recipes), traj_chunk_size)]
+    for idx, chunk in enumerate(traj_chunks, start=1):
+        out_path = os.path.join(PREVIEWS_DIR, f"{prefix}_trajectory_preview_{idx}.png")
+        size_b = build_trajectory_sheet(
+            idx, len(traj_chunks), chunk, out_path,
+            stage_banner=f"BEAST MODE {stage_label} ANIMATION TRAJECTORY",
+        )
+        print(f"  [{stage_label:7s} TRAJ  {idx}/{len(traj_chunks)}] {out_path} ({size_b:,} bytes)")
+
+
 def main() -> None:
     os.makedirs(PREVIEWS_DIR, exist_ok=True)
-    stage_c_only = "--stage-c-only" in sys.argv
+    args = set(sys.argv[1:])
 
+    if "--stage-d-only" in args:
+        from stage_d_recipes import STAGE_D_RECIPES
+        assert len(STAGE_D_RECIPES) == 25
+        render_stage_pack("STAGE D", "stage_d", STAGE_D_RECIPES, contact_chunk_size=9, traj_chunk_size=9)
+        print("SUCCESS: Stage D Front/Side/Rear contact sheets (3) + 5-frame trajectory strips (3) generated.")
+        return
+
+    if "--stage-e-only" in args:
+        from stage_e_recipes import STAGE_E_RECIPES
+        assert len(STAGE_E_RECIPES) == 21
+        render_stage_pack("STAGE E", "stage_e", STAGE_E_RECIPES, contact_chunk_size=7, traj_chunk_size=11)
+        print("SUCCESS: Stage E Front/Side/Rear contact sheets (3) + 5-frame trajectory strips (2) generated.")
+        return
+
+    if "--stage-f-only" in args:
+        from stage_f_recipes import STAGE_F_RECIPES
+        render_stage_pack("STAGE F", "stage_f", STAGE_F_RECIPES, contact_chunk_size=8, traj_chunk_size=10)
+        print(f"SUCCESS: Stage F contact sheets + trajectory strips generated for {len(STAGE_F_RECIPES)} new movements.")
+        return
+
+    stage_c_only = "--stage-c-only" in args
     if not stage_c_only:
         all_27 = list(PILOT_RECIPES) + list(STAGE_B_RECIPES)
         assert len(all_27) == 27
@@ -441,24 +489,11 @@ def main() -> None:
         print(f"  [ANATOMY SHEET       ] {anat_path} ({anat_b:,} bytes)")
 
     assert len(STAGE_C_RECIPES) == 23
-    chunks_c = [STAGE_C_RECIPES[0:8], STAGE_C_RECIPES[8:16], STAGE_C_RECIPES[16:23]]
-    for idx, chunk in enumerate(chunks_c, start=1):
-        out_path = os.path.join(PREVIEWS_DIR, f"stage_c_contact_sheet_{idx}.png")
-        size_b = build_contact_sheet(
-            idx, 3, "BEAST MODE PHASE 5.8 STAGE C", chunk, out_path,
-            stage_tag_fn=lambda _r: "STAGE C",
-        )
-        print(f"  [STAGE C SHEET  {idx}/3] {out_path} ({size_b:,} bytes)")
-
-    traj_chunks = [STAGE_C_RECIPES[0:12], STAGE_C_RECIPES[12:23]]
-    for idx, chunk in enumerate(traj_chunks, start=1):
-        out_path = os.path.join(PREVIEWS_DIR, f"stage_c_trajectory_preview_{idx}.png")
-        size_b = build_trajectory_sheet(idx, 2, chunk, out_path)
-        print(f"  [STAGE C TRAJ   {idx}/2] {out_path} ({size_b:,} bytes)")
-
+    render_stage_pack("STAGE C", "stage_c", STAGE_C_RECIPES, contact_chunk_size=8, traj_chunk_size=12)
     print("SUCCESS: Stage C Front/Side/Rear contact sheets (3) + 5-frame trajectory strips (2) generated.")
 
 
 if __name__ == "__main__":
     main()
+
 

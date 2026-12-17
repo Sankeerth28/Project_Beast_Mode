@@ -1,0 +1,267 @@
+{
+  "neutral": {
+    "yaw_deg": 0.0,
+    "pitch_deg": 0.0,
+    "helmet_world_forward": [
+      0.0,
+      -0.9994,
+      -0.0349
+    ],
+    "collisions": {
+      "warrior_body": {
+        "target_object": "warrior_body",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 28,
+        "min_surface_distance_mm": 1392.26,
+        "max_penetration_mm": 14.57
+      },
+      "warrior_eyes": {
+        "target_object": "warrior_eyes",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1557.0,
+        "max_penetration_mm": 0.0
+      },
+      "warrior_hair_cap": {
+        "target_object": "warrior_hair_cap",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 326,
+        "min_surface_distance_mm": 1607.42,
+        "max_penetration_mm": 14.79
+      },
+      "equip_chestplate": {
+        "target_object": "equip_chestplate",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1391.55,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_l": {
+        "target_object": "equip_pauldron_l",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_r": {
+        "target_object": "equip_pauldron_r",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      }
+    }
+  },
+  "yaw_left_22": {
+    "yaw_deg": 22.0,
+    "pitch_deg": 0.0,
+    "helmet_world_forward": [
+      0.3735,
+      -0.9269,
+      -0.0381
+    ],
+    "collisions": {
+      "warrior_body": {
+        "target_object": "warrior_body",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 30,
+        "min_surface_distance_mm": 1392.22,
+        "max_penetration_mm": 14.95
+      },
+      "warrior_eyes": {
+        "target_object": "warrior_eyes",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1556.08,
+        "max_penetration_mm": 0.0
+      },
+      "warrior_hair_cap": {
+        "target_object": "warrior_hair_cap",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 326,
+        "min_surface_distance_mm": 1607.79,
+        "max_penetration_mm": 14.79
+      },
+      "equip_chestplate": {
+        "target_object": "equip_chestplate",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1391.24,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_l": {
+        "target_object": "equip_pauldron_l",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_r": {
+        "target_object": "equip_pauldron_r",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      }
+    }
+  },
+  "yaw_right_22": {
+    "yaw_deg": -22.0,
+    "pitch_deg": 0.0,
+    "helmet_world_forward": [
+      -0.3735,
+      -0.9269,
+      -0.0381
+    ],
+    "collisions": {
+      "warrior_body": {
+        "target_object": "warrior_body",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 33,
+        "min_surface_distance_mm": 1392.29,
+        "max_penetration_mm": 14.95
+      },
+      "warrior_eyes": {
+        "target_object": "warrior_eyes",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1556.08,
+        "max_penetration_mm": 0.0
+      },
+      "warrior_hair_cap": {
+        "target_object": "warrior_hair_cap",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 326,
+        "min_surface_distance_mm": 1607.79,
+        "max_penetration_mm": 14.79
+      },
+      "equip_chestplate": {
+        "target_object": "equip_chestplate",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1391.51,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_l": {
+        "target_object": "equip_pauldron_l",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_r": {
+        "target_object": "equip_pauldron_r",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      }
+    }
+  },
+  "pitch_down_14": {
+    "yaw_deg": 0.0,
+    "pitch_deg": -14.0,
+    "helmet_world_forward": [
+      0.0,
+      -0.9781,
+      0.2079
+    ],
+    "collisions": {
+      "warrior_body": {
+        "target_object": "warrior_body",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 41,
+        "min_surface_distance_mm": 1391.41,
+        "max_penetration_mm": 14.57
+      },
+      "warrior_eyes": {
+        "target_object": "warrior_eyes",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1574.65,
+        "max_penetration_mm": 0.0
+      },
+      "warrior_hair_cap": {
+        "target_object": "warrior_hair_cap",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 326,
+        "min_surface_distance_mm": 1580.57,
+        "max_penetration_mm": 14.79
+      },
+      "equip_chestplate": {
+        "target_object": "equip_chestplate",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1391.79,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_l": {
+        "target_object": "equip_pauldron_l",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_r": {
+        "target_object": "equip_pauldron_r",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      }
+    }
+  },
+  "pitch_up_14": {
+    "yaw_deg": 0.0,
+    "pitch_deg": 14.0,
+    "helmet_world_forward": [
+      0.0,
+      -0.9613,
+      -0.2756
+    ],
+    "collisions": {
+      "warrior_body": {
+        "target_object": "warrior_body",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 29,
+        "min_surface_distance_mm": 1392.26,
+        "max_penetration_mm": 14.6
+      },
+      "warrior_eyes": {
+        "target_object": "warrior_eyes",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1536.44,
+        "max_penetration_mm": 0.0
+      },
+      "warrior_hair_cap": {
+        "target_object": "warrior_hair_cap",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 326,
+        "min_surface_distance_mm": 1624.92,
+        "max_penetration_mm": 14.79
+      },
+      "equip_chestplate": {
+        "target_object": "equip_chestplate",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 1391.77,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_l": {
+        "target_object": "equip_pauldron_l",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      },
+      "equip_pauldron_r": {
+        "target_object": "equip_pauldron_r",
+        "target_verts_inside_helmet_wall": 0,
+        "helmet_verts_inside_target": 0,
+        "min_surface_distance_mm": 999000.0,
+        "max_penetration_mm": 0.0
+      }
+    }
+  }
+}

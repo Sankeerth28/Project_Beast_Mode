@@ -68,7 +68,7 @@ class AscensionPhase5StageDUnitTest {
     @Test
     fun trophyHallCatalog_providesMeaningfulIconsAndUniqueMilestoneSigilsAcrossAll33Achievements() {
         val seeded = BeastSeedData.defaultAchievements()
-        assertEquals(33, seeded.size)
+        assertEquals(38, seeded.size)
 
         val base = AscensionEngine.evaluateAchievements(
             catalog = seeded,
@@ -93,7 +93,7 @@ class AscensionPhase5StageDUnitTest {
             prs = emptyList()
         )
 
-        assertEquals(33, items.size)
+        assertEquals(38, items.size)
         // Every seeded achievement has a concise, real-definition milestone sigil
         items.forEach { item ->
             assertTrue(

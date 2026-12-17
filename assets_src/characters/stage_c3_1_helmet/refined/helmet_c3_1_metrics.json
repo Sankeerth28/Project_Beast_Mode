@@ -1,0 +1,26 @@
+{
+  "component": "Rank 3 Warrior Corinthian Helmet (Stage C3.1 Proof-of-Sculpt v2)",
+  "source_reconstruction": "stabilityai/TripoSR (MIT) + facebook/dino-vitb16 (Apache 2.0) + PyMCubes (BSD-3)",
+  "refinement_tool": "Blender 4.2.9 LTS",
+  "highpoly_verts": 41161,
+  "highpoly_tris": 82010,
+  "lowpoly_verts": 2935,
+  "lowpoly_tris": 5788,
+  "uv_layers": 1,
+  "uv_method": "Smart UV Project (66 deg angle limit, 0.012 island margin, 3D object-space baked normals)",
+  "dimensions_meters": {
+    "width_x": 0.2021,
+    "depth_y": 0.3395,
+    "height_z": 0.389
+  },
+  "wearable_interior_cavity": true,
+  "bilateral_symmetry": true,
+  "master_textures_2k": [
+    "assets_src/characters/stage_c3_1_helmet/refined/helmet_albedo_2k.png",
+    "assets_src/characters/stage_c3_1_helmet/refined/helmet_normal_2k.png",
+    "assets_src/characters/stage_c3_1_helmet/refined/helmet_orm_2k.png"
+  ],
+  "mobile_glb_path": "assets_src/characters/stage_c3_1_helmet/refined/warrior_rank3_helmet_c3_1.glb",
+  "mobile_glb_bytes": 815836,
+  "mobile_glb_kib": 796.7
+}

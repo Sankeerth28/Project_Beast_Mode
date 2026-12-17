@@ -26,6 +26,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.core.BeastCalculations
 import com.example.core.CultCommandEngine
+import com.example.core.ExerciseTimerEngine
+import com.example.core.ExerciseTrackingTypes
 import com.example.data.db.*
 import com.example.ui.components.AscensionStatCard
 import com.example.ui.components.AscensionSurfaceCard
@@ -483,9 +485,12 @@ fun ActiveExerciseSectionCard(
     onDeleteSet: (WorkoutSetEntity) -> Unit,
     onAddWorkingSet: (WorkoutSetEntity) -> Unit,
     onAddWarmupSet: (WorkoutSetEntity) -> Unit,
+    onGenerateRampUpSets: (() -> Unit)? = null,
     is3DExpanded: Boolean? = null,
     onToggle3DExpanded: (() -> Unit)? = null,
-    onGraphicsQualityChange: ((AscensionGraphicsQuality) -> Unit)? = null
+    onGraphicsQualityChange: ((AscensionGraphicsQuality) -> Unit)? = null,
+    timerStatesByKey: Map<String, ExerciseTimerStateEntity> = emptyMap(),
+    timerCallbacks: ExerciseTimerCallbacks? = null
 ) {
     val cs = MaterialTheme.colorScheme
     val colors = AscensionTheme.colors
@@ -723,13 +728,17 @@ fun ActiveExerciseSectionCard(
 
             setsForExercise.forEach { setItem ->
                 val prevHint = if (!setItem.isWarmup) {
-                    TrainPresenters.formatPreviousSetHint(previousBestBySetNum[setItem.setNumber])
+                    TrainPresenters.formatPreviousSetHint(previousBestBySetNum[setItem.setNumber], exercise)
                 } else null
+                val timerKey = ExerciseTimerEngine.createKey(setItem.sessionId, setItem.id)
 
-                ActiveWorkoutSetRow(
+                AdaptiveExerciseSetRow(
                     setItem = setItem,
+                    exercise = exercise,
                     previousHint = prevHint,
                     defaultRestSec = defaultRestSec,
+                    timerState = timerStatesByKey[timerKey],
+                    timerCallbacks = timerCallbacks,
                     onUpdateSet = onUpdateSet,
                     onToggleComplete = onToggleComplete,
                     onDuplicate = onDuplicateSet,
@@ -762,6 +771,19 @@ fun ActiveExerciseSectionCard(
                             .testTag("add_warmup_$exerciseId")
                     ) {
                         Text("+ Warmup")
+                    }
+                }
+                if (onGenerateRampUpSets != null && setsForExercise.none { it.isWarmup }) {
+                    FilledTonalButton(
+                        onClick = onGenerateRampUpSets,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("generate_rampup_$exerciseId")
+                    ) {
+                        Icon(Icons.Default.Whatshot, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Generate Smart Ramp-Up Sets (Excluded from PRs)")
                     }
                 }
             }
@@ -826,25 +848,50 @@ fun WorkoutCompletionSummaryDialog(
                         accentColor = cs.primary,
                         modifier = Modifier.weight(1f)
                     )
-                    AscensionStatCard(
-                        label = "REPS",
-                        value = "${preview.totalReps}",
-                        accentColor = cs.tertiary,
-                        modifier = Modifier.weight(1f)
-                    )
+                    if (preview.totalReps > 0 || preview.totalTimedSec <= 0) {
+                        AscensionStatCard(
+                            label = "REPS",
+                            value = "${preview.totalReps}",
+                            accentColor = cs.tertiary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else {
+                        AscensionStatCard(
+                            label = "HOLD / TIME",
+                            value = TrainPresenters.formatDurationClock(preview.totalTimedSec.toLong()),
+                            accentColor = cs.tertiary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (preview.totalVolumeKg > 0.0) {
+                        AscensionStatCard(
+                            label = "TONNAGE",
+                            value = "${preview.totalVolumeKg.roundToInt()} kg",
+                            accentColor = cs.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else if (preview.totalTimedSec > 0 && preview.totalReps > 0) {
+                        AscensionStatCard(
+                            label = "TIMED WORK",
+                            value = TrainPresenters.formatDurationClock(preview.totalTimedSec.toLong()),
+                            accentColor = cs.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else {
+                        AscensionStatCard(
+                            label = "COMPLETED",
+                            value = "${preview.completedWorkingSets} sets",
+                            accentColor = cs.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                     AscensionStatCard(
-                        label = "TONNAGE",
-                        value = "${preview.totalVolumeKg.roundToInt()} kg",
-                        accentColor = cs.primary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    AscensionStatCard(
-                        label = "DURATION",
+                        label = "SESSION TIME",
                         value = TrainPresenters.formatDurationClock(preview.elapsedSec),
                         accentColor = colors.spartanGold,
                         modifier = Modifier.weight(1f)
@@ -872,14 +919,14 @@ fun WorkoutCompletionSummaryDialog(
                         )
                         if (preview.estimatedNewPrCount > 0) {
                             Text(
-                                text = "New Est. 1RM PR(s): ${preview.newPrExerciseNames.joinToString(", ")}",
+                                text = "New Personal Record(s): ${preview.newPrExerciseNames.joinToString(", ")}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.spartanGold,
                                 fontWeight = FontWeight.Bold
                             )
                         } else if (!graphicsConfig.reducedMotion) {
                             Text(
-                                text = "Consistency logged • Sets & tonnage saved locally to Room.",
+                                text = "Consistency logged • Metrics saved locally to Room.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = cs.onSurfaceVariant
                             )

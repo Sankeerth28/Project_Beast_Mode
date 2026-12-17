@@ -1,0 +1,130 @@
+{
+  "stage": "Phase 7.1C - Stage C3.1B Precision Helmet Reconstruction",
+  "parts": {
+    "Helmet_ObsidianShell": {
+      "vertices": 11270,
+      "triangles": 22536,
+      "faces": 11422
+    },
+    "Helmet_BronzeTrim": {
+      "vertices": 3672,
+      "triangles": 7284,
+      "faces": 3732
+    },
+    "Helmet_DoubleChevron": {
+      "vertices": 184,
+      "triangles": 360,
+      "faces": 192
+    },
+    "Helmet_LaurelBranches": {
+      "vertices": 1848,
+      "triangles": 3584,
+      "faces": 2012
+    },
+    "Helmet_CrestHolder": {
+      "vertices": 618,
+      "triangles": 1232,
+      "faces": 630
+    },
+    "Helmet_HorsehairCrest": {
+      "vertices": 3656,
+      "triangles": 5544,
+      "faces": 2772
+    }
+  },
+  "total_vertices": 21248,
+  "total_triangles": 40540,
+  "glb_audit": {
+    "file_bytes": 8975056,
+    "file_kib": 8764.7,
+    "gltf_version": 2,
+    "extensionsRequired": [],
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "image_count": 12,
+    "image_mime_types": [
+      "image/png"
+    ],
+    "webp_used": false,
+    "total_vertices": 35399,
+    "total_triangles": 40540,
+    "all_primitives_have_normals": true,
+    "all_primitives_have_tangents": true,
+    "horsehair_alpha_mode": "MASK",
+    "horsehair_alpha_cutoff": 0.4000000059604645,
+    "materials": [
+      {
+        "name": "Mat_AntiqueBronze",
+        "alphaMode": "OPAQUE",
+        "alphaCutoff": null,
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_AntiqueBronzeFiligree",
+        "alphaMode": "OPAQUE",
+        "alphaCutoff": null,
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_HorsehairPlume",
+        "alphaMode": "MASK",
+        "alphaCutoff": 0.4000000059604645,
+        "doubleSided": true,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_ObsidianSteel",
+        "alphaMode": "OPAQUE",
+        "alphaCutoff": null,
+        "doubleSided": false,
+        "hasBaseColorTex": true,
+        "hasMetallicRoughnessTex": true,
+        "hasNormalTex": true,
+        "hasOcclusionTex": true
+      },
+      {
+        "name": "Mat_InteriorLeatherLining",
+        "alphaMode": "OPAQUE",
+        "alphaCutoff": null,
+        "doubleSided": false,
+        "hasBaseColorTex": false,
+        "hasMetallicRoughnessTex": false,
+        "hasNormalTex": false,
+        "hasOcclusionTex": false
+      }
+    ],
+    "filament_1_56_0_compatible": true
+  },
+  "texture_files": {
+    "obsidian": {
+      "albedo": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/obsidian_albedo.png",
+      "normal": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/obsidian_normal.png",
+      "orm": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/obsidian_orm.png"
+    },
+    "bronze": {
+      "albedo": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/bronze_albedo.png",
+      "normal": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/bronze_normal.png",
+      "orm": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/bronze_orm.png",
+      "filigree_albedo": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/bronze_filigree_albedo.png",
+      "filigree_normal": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/bronze_filigree_normal.png",
+      "filigree_orm": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/bronze_filigree_orm.png"
+    },
+    "horsehair": {
+      "albedo_alpha": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/horsehair_albedo_alpha.png",
+      "normal": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/horsehair_normal.png",
+      "orm": "/app/applet/assets_src/characters/stage_c3_1b_helmet/textures/horsehair_orm.png"
+    }
+  }
+}

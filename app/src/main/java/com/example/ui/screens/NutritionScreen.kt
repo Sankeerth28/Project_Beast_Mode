@@ -17,24 +17,36 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.QuickLogActivity
+import com.example.core.AiNutritionEngine
 import com.example.core.AscensionEngine
 import com.example.core.BeastCalculations
 import com.example.core.DateUtils
+import com.example.core.FuelScannerIntelligence
+import com.example.core.PersonalizationEngine
 import com.example.core.PersonalizedNutritionEngine
 import com.example.data.ai.BeastCoachEngine
 import com.example.data.db.FoodItemEntity
 import com.example.data.db.RecipeEntity
 import com.example.ui.BeastAppState
 import com.example.ui.BeastViewModel
+import com.example.ui.components.AiMealReviewCard
 import com.example.ui.components.BeastBadge
 import com.example.ui.components.BeastCard
 import com.example.ui.components.BeastEmptyState
 import com.example.ui.components.BeastMetricRing
+import com.example.ui.scanner.BarcodeLookupStatusCard
+import com.example.ui.scanner.DetailedNutritionLabelReviewCard
+import com.example.ui.scanner.FuelCaptureMode
+import com.example.ui.scanner.FuelScannerActionStrip
+import com.example.ui.scanner.FuelScannerCameraOverlay
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalBeastColors
 import org.json.JSONArray
@@ -73,7 +85,41 @@ fun NutritionScreen(
     var showCustomFoodDialog by remember { mutableStateOf(false) }
     var showRecipeBuilder by remember { mutableStateOf(false) }
 
-    // Ascension 2.0: Optional Voice Food Logging (zero RECORD_AUDIO permission via RecognizerIntent)
+    val context = LocalContext.current
+    val pendingAiReview by viewModel.pendingAiMealReview.collectAsStateWithLifecycle()
+    val pendingBarcodeLookup by viewModel.pendingBarcodeLookup.collectAsStateWithLifecycle()
+    val pendingDetailedOcr by viewModel.pendingDetailedOcrLabel.collectAsStateWithLifecycle()
+    val aiMealStatus by viewModel.aiMealStatusMessage.collectAsStateWithLifecycle()
+    val aiMealLoading by viewModel.aiMealLoading.collectAsStateWithLifecycle()
+    val quickUndoAvailable by viewModel.quickLogUndoAvailable.collectAsStateWithLifecycle()
+    var aiMealInput by remember { mutableStateOf("") }
+    var cameraCaptureMode by remember { mutableStateOf<FuelCaptureMode?>(null) }
+    var galleryPickPurpose by remember { mutableStateOf("MEAL") } // "MEAL" or "OCR"
+    var pendingConsentPhotoSource by remember { mutableStateOf<String?>(null) } // "CAMERA" or "GALLERY"
+    var prefillBarcodeForOcr by remember { mutableStateOf("") }
+    var manualBarcodeEntryDialog by remember { mutableStateOf(false) }
+    var manualBarcodeInput by remember { mutableStateOf("") }
+
+    val edSafetyActive = remember(state.personalizationProfile?.safetyFlagsCsv) {
+        PersonalizationEngine.FLAG_ED_SUPPORT in PersonalizationEngine.parseCsvSet(
+            state.personalizationProfile?.safetyFlagsCsv.orEmpty()
+        )
+    }
+    val smartShortcuts = remember(
+        state.foodLogs, state.savedMealCombos, activeDate, selectedMealCat, activeDiet, activeAllergies
+    ) {
+        AiNutritionEngine.buildSmartMealShortcuts(
+            foodLogs = state.foodLogs,
+            savedCombos = state.savedMealCombos,
+            todayIso = activeDate,
+            currentMealCategory = selectedMealCat,
+            dietaryPreference = activeDiet,
+            allergiesCsv = activeAllergies,
+            limit = 5
+        )
+    }
+
+    // Ascension 2.0 + Phase 6.2: Optional Voice Food Logging (zero RECORD_AUDIO permission via RecognizerIntent)
     var spokenTextDraft by remember { mutableStateOf<String?>(null) }
     val voiceLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -82,12 +128,18 @@ fun NutritionScreen(
             val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             val spoken = matches?.firstOrNull()?.trim()
             if (!spoken.isNullOrBlank()) {
-                spokenTextDraft = spoken
+                aiMealInput = spoken
+                viewModel.analyzeMealTextForReview(
+                    input = spoken,
+                    preferCloudAi = state.settings.aiCoachEnabled && state.settings.aiConsentGranted,
+                    mealCategory = selectedMealCat,
+                    targetDateIso = activeDate
+                )
             }
         }
     }
 
-    // Ascension 2.0: Optional AI Meal Photo Analysis (OFF by default, requires opt-in)
+    // Ascension 2.0 + Phase 6.2: Explicit Gallery Picker (separated strictly from live CameraX capture!)
     var showAiPhotoConsentDialog by remember { mutableStateOf(false) }
     var aiPhotoAnalyzing by remember { mutableStateOf(false) }
     var aiPhotoEstimate by remember { mutableStateOf<BeastCoachEngine.MealPhotoEstimate?>(null) }
@@ -96,19 +148,35 @@ fun NutritionScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            aiPhotoAnalyzing = true
             aiPhotoError = null
-            viewModel.analyzeMealPhotoWithAi(
-                sourceUri = uri,
-                onResult = { estimate ->
-                    aiPhotoAnalyzing = false
-                    aiPhotoEstimate = estimate
-                },
-                onError = { error ->
-                    aiPhotoAnalyzing = false
-                    aiPhotoError = error
-                }
-            )
+            if (galleryPickPurpose == "OCR") {
+                viewModel.parseNutritionLabelUriForReview(uri)
+            } else {
+                viewModel.analyzeMealPhotoForReview(
+                    sourceUri = uri,
+                    mealCategory = selectedMealCat,
+                    targetDateIso = activeDate
+                )
+            }
+        }
+    }
+
+    fun requestMealCameraCapture() {
+        if (state.settings.aiMealPhotoEnabled && state.settings.aiMealPhotoConsent) {
+            cameraCaptureMode = FuelCaptureMode.MEAL_PHOTO
+        } else {
+            pendingConsentPhotoSource = "CAMERA"
+            showAiPhotoConsentDialog = true
+        }
+    }
+
+    fun requestMealGalleryPick() {
+        if (state.settings.aiMealPhotoEnabled && state.settings.aiMealPhotoConsent) {
+            galleryPickPurpose = "MEAL"
+            mealPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } else {
+            pendingConsentPhotoSource = "GALLERY"
+            showAiPhotoConsentDialog = true
         }
     }
 
@@ -191,6 +259,169 @@ fun NutritionScreen(
                         }
                     }
 
+                    // Phase 6A: Instant AI, Natural-Language, Voice, Barcode & Repeat Meal Logger
+                    item(key = "phase6_instant_meal_logger") {
+                        BeastCard(accentBorder = beast.lime.copy(alpha = 0.45f)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("INSTANT AI & NLP MEAL LOG", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                                if (quickUndoAvailable) {
+                                    TextButton(
+                                        onClick = { viewModel.undoLatestQuickLog() },
+                                        modifier = Modifier.testTag("nutrition_quick_undo_btn")
+                                    ) {
+                                        Text("UNDO LAST", color = beast.warning, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = aiMealInput,
+                                onValueChange = { aiMealInput = it },
+                                placeholder = { Text("e.g. '2 boiled eggs, 1 katori dal & 2 chapatis' or 'same breakfast'") },
+                                singleLine = false,
+                                maxLines = 2,
+                                modifier = Modifier.fillMaxWidth().testTag("nutrition_ai_nlp_input")
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = {
+                                        viewModel.analyzeMealTextForReview(
+                                            input = aiMealInput,
+                                            preferCloudAi = false,
+                                            mealCategory = selectedMealCat,
+                                            targetDateIso = activeDate
+                                        )
+                                    },
+                                    enabled = !aiMealLoading && aiMealInput.isNotBlank(),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("nutrition_nlp_parse_btn")
+                                ) {
+                                    Text(if (aiMealLoading) "Parsing..." else "Parse Meal")
+                                }
+                                if (state.settings.aiCoachEnabled && state.settings.aiConsentGranted) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            viewModel.analyzeMealTextForReview(
+                                                input = aiMealInput,
+                                                preferCloudAi = true,
+                                                mealCategory = selectedMealCat,
+                                                targetDateIso = activeDate
+                                            )
+                                        },
+                                        enabled = !aiMealLoading && aiMealInput.isNotBlank(),
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("nutrition_ai_cloud_parse_btn")
+                                    ) {
+                                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("AI")
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = { manualBarcodeEntryDialog = true },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("nutrition_scan_label_btn")
+                                ) {
+                                    Icon(Icons.Default.Dialpad, contentDescription = "Enter barcode manually", modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Code")
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            FuelScannerActionStrip(
+                                isBusy = aiMealLoading || aiPhotoAnalyzing,
+                                onCaptureMealPhoto = { requestMealCameraCapture() },
+                                onScanBarcode = { cameraCaptureMode = FuelCaptureMode.BARCODE },
+                                onScanNutritionLabel = { cameraCaptureMode = FuelCaptureMode.NUTRITION_LABEL },
+                                onSelectFromGallery = { requestMealGalleryPick() }
+                            )
+                            if (smartShortcuts.isNotEmpty()) {
+                                Spacer(Modifier.height(8.dp))
+                                Text("1-TAP REPEAT & SAVED COMBOS", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
+                                Spacer(Modifier.height(4.dp))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(smartShortcuts, key = { it.id }) { shortcut ->
+                                        AssistChip(
+                                            onClick = {
+                                                if (shortcut.comboId != null) {
+                                                    viewModel.quickLogSavedShortcut(shortcut, targetDateIso = activeDate)
+                                                } else {
+                                                    viewModel.previewMealShortcut(shortcut, targetDateIso = activeDate)
+                                                }
+                                            },
+                                            label = { Text(shortcut.title) },
+                                            modifier = Modifier.testTag("nutrition_shortcut_${shortcut.id}")
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Phase 6.2 Barcode Lookup Feedback Card (Invalid / Unknown / Matched source)
+                    pendingBarcodeLookup?.let { lookup ->
+                        item(key = "phase62_barcode_lookup") {
+                            BarcodeLookupStatusCard(
+                                result = lookup,
+                                onScanLabelForBarcode = { code ->
+                                    prefillBarcodeForOcr = code
+                                    cameraCaptureMode = FuelCaptureMode.NUTRITION_LABEL
+                                },
+                                onCreateManuallyForBarcode = { code ->
+                                    prefillBarcodeForOcr = code
+                                    viewModel.dismissBarcodeLookup()
+                                    // Open editable detailed label form pre-filled with this barcode
+                                    viewModel.setManualDetailedOcrForm(code)
+                                },
+                                onRetryScan = { cameraCaptureMode = FuelCaptureMode.BARCODE },
+                                onDismiss = { viewModel.dismissBarcodeLookup() }
+                            )
+                        }
+                    }
+
+                    // Phase 6.2 Detailed Editable Nutrition Label OCR Review Card
+                    pendingDetailedOcr?.let { label ->
+                        item(key = "phase62_detailed_ocr") {
+                            DetailedNutritionLabelReviewCard(
+                                label = label,
+                                prefillBarcode = prefillBarcodeForOcr,
+                                onSavePackagedFood = { entity ->
+                                    viewModel.saveScannedPackagedFoodAndPreview(
+                                        entity = entity,
+                                        mealCategory = selectedMealCat,
+                                        targetDateIso = activeDate
+                                    )
+                                    prefillBarcodeForOcr = ""
+                                },
+                                onDismiss = { viewModel.dismissDetailedOcrLabel() }
+                            )
+                        }
+                    }
+
+                    // Inline Editable Meal Review & Confirmation Card (Zero auto-save!)
+                    pendingAiReview?.let { review ->
+                        item(key = "phase6_ai_meal_review") {
+                            AiMealReviewCard(
+                                review = review,
+                                statusMessage = aiMealStatus,
+                                edSafetyActive = edSafetyActive,
+                                onToggleItem = { viewModel.togglePendingMealReviewItem(it) },
+                                onScaleItemGrams = { id, grams -> viewModel.scalePendingMealReviewItemGrams(id, grams) },
+                                onApplyClarification = { id, opt -> viewModel.applyPendingMealReviewClarification(id, opt) },
+                                onConfirmSave = { comboName ->
+                                    viewModel.confirmPendingMealReview(comboName)
+                                    aiMealInput = ""
+                                },
+                                onDismiss = { viewModel.dismissPendingMealReview() },
+                                onEditItemMacros = { id, kcal, prot, grams ->
+                                    viewModel.updatePendingMealReviewItemMacros(id, kcal, prot, grams)
+                                }
+                            )
+                        }
+                    }
+
                     // Daily Macro Summary Ring + Remaining
                     item {
                         val remKcal = state.goals.dailyCalories - totalKcal.roundToInt()
@@ -199,29 +430,39 @@ fun NutritionScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 BeastMetricRing(
                                     progress = (totalKcal / state.goals.dailyCalories.coerceAtLeast(1)).toFloat(),
-                                    centerValue = "${totalKcal.roundToInt()}",
-                                    centerSubtitle = "kcal",
+                                    centerValue = if (edSafetyActive) "FUEL" else "${totalKcal.roundToInt()}",
+                                    centerSubtitle = if (edSafetyActive) "balanced" else "kcal",
                                     ringColor = beast.lime,
                                     size = 90.dp
                                 )
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        if (remKcal >= 0) "$remKcal kcal remaining" else "${-remKcal} kcal over estimate",
+                                        if (edSafetyActive) "Nourishment logged cleanly (${dayLogs.size} entries)"
+                                        else if (remKcal >= 0) "$remKcal kcal remaining"
+                                        else "${-remKcal} kcal over estimate",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = if (remKcal >= 0) beast.lime else beast.recovery,
+                                        color = if (remKcal >= 0 || edSafetyActive) beast.lime else beast.recovery,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text(
-                                        "Protein: ${BeastCalculations.round1(totalProt)}g / ${state.goals.proteinTargetG}g (Gap ${BeastCalculations.round1(remProt)}g)",
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = beast.gold
-                                    )
-                                    Text(
-                                        "Carbs ${totalCarbs.roundToInt()}g • Fat ${totalFat.roundToInt()}g • Fibre ${totalFibre.roundToInt()}g",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = beast.textMuted
-                                    )
+                                    if (!edSafetyActive) {
+                                        Text(
+                                            "Protein: ${BeastCalculations.round1(totalProt)}g / ${state.goals.proteinTargetG}g (Gap ${BeastCalculations.round1(remProt)}g)",
+                                            fontFamily = JetBrainsMonoFontFamily,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = beast.gold
+                                        )
+                                        Text(
+                                            "Carbs ${totalCarbs.roundToInt()}g • Fat ${totalFat.roundToInt()}g • Fibre ${totalFibre.roundToInt()}g",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = beast.textMuted
+                                        )
+                                    } else {
+                                        Text(
+                                            "ED Support Mode active — calorie deficits hidden for safe nourishment.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = beast.textMuted
+                                        )
+                                    }
                                 }
                             }
                             Spacer(Modifier.height(10.dp))
@@ -254,19 +495,13 @@ fun NutritionScreen(
                                     Text("Voice Log")
                                 }
                                 OutlinedButton(
-                                    onClick = {
-                                        if (state.settings.aiMealPhotoEnabled) {
-                                            mealPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                        } else {
-                                            showAiPhotoConsentDialog = true
-                                        }
-                                    },
-                                    enabled = !aiPhotoAnalyzing,
-                                    modifier = Modifier.weight(1f).height(44.dp).testTag("nutrition_ai_photo_btn")
+                                    onClick = { requestMealCameraCapture() },
+                                    enabled = !aiPhotoAnalyzing && !aiMealLoading,
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("nutrition_ai_photo_btn")
                                 ) {
                                     Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(if (aiPhotoAnalyzing) "Analyzing..." else "AI Meal Photo")
+                                    Text(if (aiPhotoAnalyzing || aiMealLoading) "Analyzing..." else "Capture Meal")
                                 }
                             }
                             aiPhotoError?.let { err ->
@@ -1277,13 +1512,98 @@ fun NutritionScreen(
                             carbsG = carbsInput.toDoubleOrNull() ?: 0.0,
                             fatG = fatInput.toDoubleOrNull() ?: 0.0,
                             fibreG = 0.0,
-                            notes = "Voice quick-log ($activeDate)"
+                            notes = "Voice quick-log ($activeDate)",
+                            dateIso = activeDate
                         )
                     }
                     spokenTextDraft = null
                 }) { Text("Save Log") }
             },
             dismissButton = { TextButton(onClick = { spokenTextDraft = null }) { Text("Cancel") } }
+        )
+    }
+
+    // LIVE CAMERAX FUEL SCANNER OVERLAY (Meal Photo / Live Barcode / Nutrition Label)
+    cameraCaptureMode?.let { mode ->
+        FuelScannerCameraOverlay(
+            mode = mode,
+            onImageConfirmed = { bmp ->
+                cameraCaptureMode = null
+                if (mode == FuelCaptureMode.NUTRITION_LABEL) {
+                    viewModel.parseNutritionLabelBitmapForReview(bmp)
+                } else {
+                    viewModel.analyzeMealPhotoBitmapForReview(
+                        bitmap = bmp,
+                        mealCategory = selectedMealCat,
+                        targetDateIso = activeDate,
+                        ensurePhotoConsentEnabled = true
+                    )
+                }
+            },
+            onBarcodeDetected = { digits ->
+                cameraCaptureMode = null
+                prefillBarcodeForOcr = digits
+                viewModel.lookupPackagedBarcodeForReview(
+                    rawBarcode = digits,
+                    mealCategory = selectedMealCat,
+                    targetDateIso = activeDate
+                )
+            },
+            onSwitchToManualBarcode = {
+                cameraCaptureMode = null
+                manualBarcodeEntryDialog = true
+            },
+            onSelectFromGalleryExplicit = {
+                cameraCaptureMode = null
+                galleryPickPurpose = if (mode == FuelCaptureMode.NUTRITION_LABEL) "OCR" else "MEAL"
+                mealPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onDismiss = { cameraCaptureMode = null }
+        )
+    }
+
+    // MANUAL BARCODE ENTRY DIALOG
+    if (manualBarcodeEntryDialog) {
+        AlertDialog(
+            onDismissRequest = { manualBarcodeEntryDialog = false },
+            title = { Text("Enter Product Barcode") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Enter an 8–14 digit EAN/UPC barcode. Checks local cache, offline Indian pack catalog, and optional Open Food Facts (ODbL v1.0).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = beast.textMuted
+                    )
+                    OutlinedTextField(
+                        value = manualBarcodeInput,
+                        onValueChange = { manualBarcodeInput = it.filter { c -> c.isDigit() }.take(18) },
+                        label = { Text("Barcode digits (e.g. 8901262010016)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("nutrition_manual_barcode_input")
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val code = manualBarcodeInput.trim()
+                        if (code.isNotBlank()) {
+                            prefillBarcodeForOcr = code
+                            viewModel.lookupPackagedBarcodeForReview(
+                                rawBarcode = code,
+                                mealCategory = selectedMealCat,
+                                targetDateIso = activeDate
+                            )
+                            manualBarcodeEntryDialog = false
+                            manualBarcodeInput = ""
+                        }
+                    },
+                    enabled = manualBarcodeInput.length >= 6
+                ) { Text("Lookup Barcode") }
+            },
+            dismissButton = {
+                TextButton(onClick = { manualBarcodeEntryDialog = false }) { Text("Cancel") }
+            }
         )
     }
 
@@ -1294,18 +1614,26 @@ fun NutritionScreen(
             title = { Text("Enable Optional AI Meal Photo?") },
             text = {
                 Text(
-                    "AI Meal Photo Analysis is OFF by default. When enabled, a selected meal photo is sent to Gemini via Firebase AI Logic to estimate calories and macros as an approximate range. Estimates can vary with hidden oils and portion sizes — always review and edit before logging. Private progress photos and vision board images are NEVER uploaded.",
+                    "AI Meal Photo Analysis is OFF by default. When enabled, a captured or selected meal photo is analyzed ephemerally (temp camera files are deleted automatically) to estimate calories and macros as an approximate range. Estimates can vary with hidden oils and portion sizes — always review and edit before logging. Private progress photos and vision board images are NEVER uploaded.",
                     style = MaterialTheme.typography.bodySmall
                 )
             },
             confirmButton = {
                 Button(onClick = {
+                    val src = pendingConsentPhotoSource
                     viewModel.saveSettings(
                         state.settings.copy(aiMealPhotoEnabled = true, aiMealPhotoConsent = true)
                     )
                     showAiPhotoConsentDialog = false
-                    mealPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }) { Text("Enable & Pick Meal Photo") }
+                    if (src == "GALLERY") {
+                        galleryPickPurpose = "MEAL"
+                        mealPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    } else {
+                        cameraCaptureMode = FuelCaptureMode.MEAL_PHOTO
+                    }
+                }) {
+                    Text(if (pendingConsentPhotoSource == "GALLERY") "Enable & Open Gallery" else "Enable & Open Camera")
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showAiPhotoConsentDialog = false }) { Text("Keep Offline") }
@@ -1355,7 +1683,8 @@ fun NutritionScreen(
                         carbsG = carbsEdit.toDoubleOrNull() ?: est.estimatedCarbsG,
                         fatG = fatEdit.toDoubleOrNull() ?: est.estimatedFatG,
                         fibreG = fibreEdit.toDoubleOrNull() ?: est.estimatedFibreG,
-                        notes = "AI meal photo estimate (user verified, $activeDate)"
+                        notes = "AI meal photo estimate (user verified, $activeDate)",
+                        dateIso = activeDate
                     )
                     aiPhotoEstimate = null
                 }) { Text("Confirm & Log") }

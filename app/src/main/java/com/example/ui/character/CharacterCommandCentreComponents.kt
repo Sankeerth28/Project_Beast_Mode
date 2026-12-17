@@ -887,9 +887,8 @@ fun CharacterInspectionDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    com.example.ui.components.EdgeToEdgeFullscreenDialog(
+        onDismissRequest = onDismiss
     ) {
         Surface(
             color = Color(0xFF08090D),
@@ -900,7 +899,7 @@ fun CharacterInspectionDialog(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .systemBarsPadding()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

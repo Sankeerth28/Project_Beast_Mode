@@ -20,13 +20,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.core.BeastCalculations
 import com.example.core.CultCommandEngine
+import com.example.core.ExerciseTrackingTypes
 import com.example.data.db.ExerciseEntity
 import com.example.ui.BeastAppState
 import com.example.ui.BeastViewModel
 import androidx.compose.ui.platform.LocalContext
+import com.example.core.PrepRecoveryCatalog.PrepRecoveryMovement
 import com.example.ui.components.BeastEmptyState
 import com.example.ui.three_d.Ascension3DSessionCoordinator
 import com.example.ui.three_d.AscensionGraphicsPreferences
+import com.example.ui.three_d.FullscreenExercise3DDialog
 import com.example.ui.three_d.nextSingleActive3DExerciseId
 import kotlinx.coroutines.launch
 
@@ -90,15 +93,38 @@ fun ActiveWorkoutScreen(
             }
     }
 
-    val previousSetsByExercise = remember(state.allSets, session.id) {
+    val previousSetsByExercise = remember(state.allSets, session.id, exercisesById) {
         val historical = state.allSets.filter {
-            it.sessionId != session.id && it.isCompleted && !it.isWarmup && it.reps > 0
+            it.sessionId != session.id && it.isCompleted && !it.isWarmup &&
+                ExerciseTrackingTypes.hasLoggedEffort(it, exercisesById[it.exerciseId])
         }
         historical.groupBy { it.exerciseId }.mapValues { (_, list) ->
             val latestSessionId = list.maxByOrNull { it.timestamp }?.sessionId
             list.filter { it.sessionId == latestSessionId }
                 .associateBy { it.setNumber }
         }
+    }
+
+    val timerStatesByKey = remember(state.exerciseTimerStates) {
+        state.exerciseTimerStates.associateBy { it.timerKey }
+    }
+
+    val timerCallbacks = remember(session.id) {
+        ExerciseTimerCallbacks(
+            onStartOrResume = { set, ex, modeOverride, targetOverride ->
+                viewModel.startOrResumeExerciseTimer(set, ex, modeOverride, targetOverride)
+            },
+            onPause = { key -> viewModel.pauseExerciseTimer(key) },
+            onReset = { key -> viewModel.resetExerciseTimer(key) },
+            onSetMode = { set, ex, mode -> viewModel.setExerciseTimerMode(set, ex, mode) },
+            onAdjustTarget = { set, ex, delta -> viewModel.adjustExerciseTimerTarget(set, ex, delta) },
+            onSwitchSide = { key -> viewModel.switchExerciseTimerSide(key, continueRunning = true) },
+            onToggleAutoSwitch = { set, ex -> viewModel.toggleExerciseTimerAutoSwitch(set, ex) },
+            onToggleSound = { set, ex -> viewModel.toggleExerciseTimerSound(set, ex) },
+            onCommitToSet = { set, key, actualSec, leftSec, rightSec, restSec ->
+                viewModel.commitExerciseTimerToSet(set, session, key, actualSec, leftSec, rightSec, restSec)
+            }
+        )
     }
 
     val workingSets = remember(sessionSets) { sessionSets.filter { !it.isWarmup } }
@@ -112,7 +138,23 @@ fun ActiveWorkoutScreen(
     var activeJumpIndex by remember { mutableIntStateOf(0) }
     // Enforces at most ONE active Filament 3D renderer across the entire Active Workout list
     var expanded3DExerciseId by remember(session.id) { mutableStateOf<String?>(null) }
+    var showGuardianDialog by remember { mutableStateOf(false) }
+    var previewPrepMovement by remember { mutableStateOf<PrepRecoveryMovement?>(null) }
     val context = LocalContext.current
+    val plannedExerciseEntities = remember(groupedExercises, exercisesById) {
+        groupedExercises.mapNotNull { exercisesById[it.first] }
+    }
+    val activeDiscomfortCount = remember(state.bodyDiscomfortReports) {
+        state.bodyDiscomfortReports.count { it.isActive }
+    }
+    val normalizedPhase = remember(state.activeLifecyclePhase) {
+        when (state.activeLifecyclePhase.uppercase()) {
+            "READINESS" -> "READINESS"
+            "PRIME" -> "PRIME"
+            "RESET", "RECOVER" -> "RESET"
+            else -> "MAIN"
+        }
+    }
 
     DisposableEffect(session.id) {
         onDispose {
@@ -155,12 +197,89 @@ fun ActiveWorkoutScreen(
             }
         )
 
-        ActiveRestTimerBanner(
-            session = session,
-            onSetRestSeconds = { sec -> viewModel.setRestTimer(session, sec) }
+        WorkoutLifecyclePhaseBar(
+            activePhase = normalizedPhase,
+            stoppedForSafety = state.activeSessionStoppedForSafety,
+            activeDiscomfortCount = activeDiscomfortCount,
+            onSelectPhase = { viewModel.setActiveLifecyclePhase(it) },
+            onOpenGuardian = { showGuardianDialog = true }
         )
 
-        if (groupedExercises.isNotEmpty()) {
+        if (normalizedPhase == "READINESS") {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                ReadinessCheckinPanel(
+                    state = state,
+                    session = session,
+                    plannedExercises = plannedExerciseEntities,
+                    onSubmitCheckin = { energy, soreness, fatigue, sleepOverride, availMin, redFlags ->
+                        viewModel.submitReadinessCheckin(
+                            sessionId = session.id,
+                            energy = energy,
+                            soreness = soreness,
+                            fatigue = fatigue,
+                            sleepHoursSelfReported = sleepOverride,
+                            availableMinutes = availMin,
+                            redFlags = redFlags,
+                            plannedExercises = plannedExerciseEntities
+                        )
+                    },
+                    onProceedToPrime = { viewModel.setActiveLifecyclePhase("PRIME") },
+                    onOpenGuardian = { showGuardianDialog = true },
+                    onStopSafely = { reason -> viewModel.triggerGuardianSafetyStop(session.id, reason) }
+                )
+            }
+        } else if (normalizedPhase == "PRIME") {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                PrimeWarmupPanel(
+                    state = state,
+                    session = session,
+                    plannedExercises = plannedExerciseEntities,
+                    onPreview3D = { mov ->
+                        Ascension3DSessionCoordinator.disposeCurrentSessionIfAny("prime_3d_preview")
+                        expanded3DExerciseId = null
+                        previewPrepMovement = mov
+                    },
+                    onCompleteWarmup = { durSec, summary, doneIds ->
+                        viewModel.completePrimeWarmup(session.id, durSec, summary, doneIds, skipped = false)
+                    },
+                    onSkipWarmup = {
+                        viewModel.completePrimeWarmup(session.id, 0, "Skipped PRIME", emptyList(), skipped = true)
+                    },
+                    onOpenGuardian = { showGuardianDialog = true },
+                    onUpsertPhaseTimer = { viewModel.upsertPhaseTimerState(it) },
+                    onDeletePhaseTimer = { viewModel.deleteExerciseTimerState(it) }
+                )
+            }
+        } else if (normalizedPhase == "RESET") {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                ResetCooldownPanel(
+                    state = state,
+                    session = session,
+                    sessionSets = sessionSets,
+                    stoppedForSafety = state.activeSessionStoppedForSafety,
+                    onPreview3D = { mov ->
+                        Ascension3DSessionCoordinator.disposeCurrentSessionIfAny("reset_3d_preview")
+                        expanded3DExerciseId = null
+                        previewPrepMovement = mov
+                    },
+                    onCompleteCooldown = { durSec, summary, doneIds ->
+                        viewModel.completeResetCooldown(session.id, durSec, summary, doneIds, skipped = false)
+                    },
+                    onSkipCooldown = {
+                        viewModel.completeResetCooldown(session.id, 0, "Skipped RESET", emptyList(), skipped = true)
+                    },
+                    onOpenGuardian = { showGuardianDialog = true },
+                    onUpsertPhaseTimer = { viewModel.upsertPhaseTimerState(it) },
+                    onDeletePhaseTimer = { viewModel.deleteExerciseTimerState(it) }
+                )
+            }
+        } else {
+            ActiveRestTimerBanner(
+                session = session,
+                onSetRestSeconds = { sec -> viewModel.setRestTimer(session, sec) }
+            )
+
+            if (groupedExercises.isNotEmpty()) {
             Surface(
                 color = cs.surface,
                 tonalElevation = 1.dp,
@@ -235,27 +354,39 @@ fun ActiveWorkoutScreen(
                 val prevSetsMap = previousSetsByExercise[exerciseId].orEmpty()
 
                 val overloadHint = remember(exerciseId, state.allSets, state.sleepLogs, ex) {
+                    val type = ex?.let { ExerciseTrackingTypes.resolveForExercise(it) }
+                        ?: exSets.firstOrNull()?.let { ExerciseTrackingTypes.resolveForSet(it, ex) }
+                    val desc = type?.let { ExerciseTrackingTypes.descriptorFor(it) }
                     val pastCompleted = state.allSets
-                        .filter { it.sessionId != session.id && it.exerciseId == exerciseId && it.isCompleted && !it.isWarmup && it.reps > 0 }
+                        .filter {
+                            it.sessionId != session.id && it.exerciseId == exerciseId &&
+                                it.isCompleted && !it.isWarmup &&
+                                ExerciseTrackingTypes.hasLoggedEffort(it, ex)
+                        }
                         .sortedByDescending { it.timestamp }
-                    if (pastCompleted.isNotEmpty()) {
+                    if (pastCompleted.isNotEmpty() && desc != null) {
                         val sessionIdsOrdered = pastCompleted.map { it.sessionId }.distinct()
                         val lastSessionSets = pastCompleted.filter { it.sessionId == sessionIdsOrdered.first() }
                         val priorSessionSets = sessionIdsOrdered.getOrNull(1)?.let { sid ->
                             pastCompleted.filter { it.sessionId == sid }
                         }
-                        val avgSleep = state.sleepLogs.take(5).map { it.durationHours }.takeIf { it.isNotEmpty() }?.average()
-                        BeastCalculations.evaluateOverload(
-                            recentWorkingSets = lastSessionSets.map {
-                                BeastCalculations.SetPerformance(it.weightKg, it.reps, it.rir, it.isWarmup)
-                            },
-                            previousSessionTopWeight = priorSessionSets?.maxOfOrNull { it.weightKg },
-                            previousSessionTotalReps = priorSessionSets?.sumOf { it.reps },
-                            targetRepMin = exSets.firstOrNull()?.targetRepMin ?: 8,
-                            targetRepMax = exSets.firstOrNull()?.targetRepMax ?: 12,
-                            loadType = ex?.loadType ?: "DUMBBELL_PER_HAND",
-                            recentAvgSleepHours = avgSleep
-                        ).rationale
+                        if (desc.supportsTonnage && desc.usesReps) {
+                            val avgSleep = state.sleepLogs.take(5).map { it.durationHours }.takeIf { it.isNotEmpty() }?.average()
+                            BeastCalculations.evaluateOverload(
+                                recentWorkingSets = lastSessionSets.map {
+                                    BeastCalculations.SetPerformance(it.weightKg, it.reps, it.rir, it.isWarmup)
+                                },
+                                previousSessionTopWeight = priorSessionSets?.maxOfOrNull { it.weightKg },
+                                previousSessionTotalReps = priorSessionSets?.sumOf { it.reps },
+                                targetRepMin = exSets.firstOrNull()?.targetRepMin ?: 8,
+                                targetRepMax = exSets.firstOrNull()?.targetRepMax ?: 12,
+                                loadType = ex?.loadType ?: "DUMBBELL_PER_HAND",
+                                recentAvgSleepHours = avgSleep
+                            ).rationale
+                        } else {
+                            val lastSummary = ExerciseTrackingTypes.formatLoggedSet(lastSessionSets.first(), "KG", ex)
+                            "Last logged: $lastSummary (${desc.progressionRuleLabel})"
+                        }
                     } else null
                 }
 
@@ -311,7 +442,16 @@ fun ActiveWorkoutScreen(
                     onDuplicateSet = { s -> viewModel.duplicateWorkoutSet(s) },
                     onDeleteSet = { s -> viewModel.deleteWorkoutSet(s) },
                     onAddWorkingSet = { tpl -> viewModel.addSetToExercise(session.id, tpl, isWarmup = false) },
-                    onAddWarmupSet = { tpl -> viewModel.addSetToExercise(session.id, tpl, isWarmup = true) }
+                    onAddWarmupSet = { tpl -> viewModel.addSetToExercise(session.id, tpl, isWarmup = true) },
+                    onGenerateRampUpSets = if (ex != null && ExerciseTrackingTypes.descriptorFor(ExerciseTrackingTypes.resolveForExercise(ex)).supportsTonnage) {
+                        {
+                            val targetKg = exSets.firstOrNull { !it.isWarmup && it.weightKg > 0.0 }?.weightKg
+                                ?: prevSetsMap.values.maxOfOrNull { it.weightKg }?.takeIf { it > 0.0 }
+                            viewModel.generateAndAddRampUpSets(session.id, ex, targetKg)
+                        }
+                    } else null,
+                    timerStatesByKey = timerStatesByKey,
+                    timerCallbacks = timerCallbacks
                 )
             }
 
@@ -344,16 +484,45 @@ fun ActiveWorkoutScreen(
                 }
             }
         }
+        }
+    }
+
+    if (showGuardianDialog) {
+        GuardianSafetyCentreDialog(
+            state = state,
+            sessionId = session.id,
+            onSaveDiscomfort = { regionKey, side, kind, sev, onset, swelling, clinician, notes ->
+                viewModel.saveBodyDiscomfortReport(regionKey, side, kind, sev, onset, swelling, clinician, notes)
+            },
+            onResolveDiscomfort = { id -> viewModel.resolveBodyDiscomfortReport(id) },
+            onTriggerSafetyStop = { reason -> viewModel.triggerGuardianSafetyStop(session.id, reason) },
+            onDismiss = { showGuardianDialog = false }
+        )
+    }
+
+    previewPrepMovement?.let { mov ->
+        FullscreenExercise3DDialog(
+            exerciseId = mov.id,
+            exerciseName = mov.displayName,
+            primaryMuscle = mov.targetMuscles.firstOrNull() ?: "Mobility",
+            secondaryMuscles = mov.targetMuscles.drop(1).joinToString(", "),
+            equipment = mov.requiredEquipment,
+            techniqueCues = mov.coachingCue,
+            safetyNotes = mov.safetyPrecaution,
+            onGraphicsQualityChange = { tier -> AscensionGraphicsPreferences.setQuality(context, tier) },
+            onDismiss = { previewPrepMovement = null }
+        )
     }
 
     if (showFinishDialog) {
-        val preview = remember(session, sessionSets, state.personalRecords, state.xpTransactions) {
+        val preview = remember(session, sessionSets, state.personalRecords, state.xpTransactions, exercisesById) {
             TrainPresenters.buildSessionCompletionPreview(
                 session = session,
                 sessionSets = sessionSets,
                 existingPrs = state.personalRecords,
                 existingXpTransactions = state.xpTransactions,
-                nowMs = System.currentTimeMillis()
+                nowMs = System.currentTimeMillis(),
+                exercisesById = exercisesById
             )
         }
         WorkoutCompletionSummaryDialog(
