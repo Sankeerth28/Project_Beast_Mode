@@ -1111,9 +1111,9 @@ object BackupExportManager {
                 dao.upsertSettings(
                     cur.copy(
                         darkTheme = st.optBoolean("darkTheme", cur.darkTheme),
-                        aiCoachEnabled = st.optBoolean("aiCoachEnabled", cur.aiCoachEnabled),
-                        aiConsentGranted = st.optBoolean("aiConsentGranted", cur.aiConsentGranted),
-                        aiShareSummaryLogs = st.optBoolean("aiShareSummaryLogs", cur.aiShareSummaryLogs),
+                        aiCoachEnabled = false,
+                        aiConsentGranted = false,
+                        aiShareSummaryLogs = false,
                         gamificationEnabled = st.optBoolean("gamificationEnabled", cur.gamificationEnabled),
                         hiddenDashboardCardsCsv = st.optString("hiddenDashboardCardsCsv", cur.hiddenDashboardCardsCsv),
                         dashboardCardOrderCsv = st.optString("dashboardCardOrderCsv", cur.dashboardCardOrderCsv),
@@ -1141,8 +1141,8 @@ object BackupExportManager {
                         notificationSoundEnabled = st.optBoolean("notificationSoundEnabled", cur.notificationSoundEnabled),
                         notificationVibrateEnabled = st.optBoolean("notificationVibrateEnabled", cur.notificationVibrateEnabled),
                         comebackThresholdDays = st.optInt("comebackThresholdDays", cur.comebackThresholdDays),
-                        aiMealPhotoEnabled = st.optBoolean("aiMealPhotoEnabled", cur.aiMealPhotoEnabled),
-                        aiMealPhotoConsent = st.optBoolean("aiMealPhotoConsent", cur.aiMealPhotoConsent),
+                        aiMealPhotoEnabled = false,
+                        aiMealPhotoConsent = false,
                         customRankThresholdsCsv = st.optString("customRankThresholdsCsv", cur.customRankThresholdsCsv),
                         selectedEmblemStyle = st.optString("selectedEmblemStyle", cur.selectedEmblemStyle),
                         selectedTitleOverride = st.optString("selectedTitleOverride", cur.selectedTitleOverride),
@@ -1151,8 +1151,8 @@ object BackupExportManager {
                         cultLocationRadiusMeters = st.optInt("cultLocationRadiusMeters", cur.cultLocationRadiusMeters),
                         widgetPrivacyHideCultValue = st.optBoolean("widgetPrivacyHideCultValue", cur.widgetPrivacyHideCultValue),
                         lastHealthConnectOriginsCsv = st.optString("lastHealthConnectOriginsCsv", cur.lastHealthConnectOriginsCsv),
-                        aiInBodyEnabled = st.optBoolean("aiInBodyEnabled", cur.aiInBodyEnabled),
-                        aiInBodyConsent = st.optBoolean("aiInBodyConsent", cur.aiInBodyConsent),
+                        aiInBodyEnabled = false,
+                        aiInBodyConsent = false,
                         updatedAt = System.currentTimeMillis()
                     )
                 )
@@ -2168,7 +2168,7 @@ object BackupExportManager {
                         irregularCycleMode = wp.optBoolean("irregularCycleMode", false),
                         privateCycleRemindersEnabled = wp.optBoolean("privateCycleRemindersEnabled", false),
                         showOnWidgets = false, // Always enforce widget exclusion on restore
-                        shareWithAiConsent = wp.optBoolean("shareWithAiConsent", false),
+                        shareWithAiConsent = false,
                         trackPcos = wp.optBoolean("trackPcos", false),
                         trackEndometriosis = wp.optBoolean("trackEndometriosis", false),
                         trackPerimenopause = wp.optBoolean("trackPerimenopause", false),

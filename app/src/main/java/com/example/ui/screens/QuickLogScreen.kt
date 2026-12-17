@@ -39,7 +39,6 @@ import com.example.core.FuelScannerIntelligence
 import com.example.core.InBodyScannerEngine
 import com.example.core.PersonalizationEngine
 import com.example.data.BeastRepository
-import com.example.data.ai.BeastAiInBodyService
 import com.example.data.ai.BeastAiNutritionService
 import com.example.data.backup.BackupExportManager
 import com.example.data.db.*
@@ -114,32 +113,9 @@ fun QuickLogScreen(
     val expenses by repository.expenses.collectAsStateWithLifecycle(initialValue = emptyList())
     val recoveryLogs by repository.recoveryLogs.collectAsStateWithLifecycle(initialValue = emptyList())
     val inBodyReports by repository.inBodyReports.collectAsStateWithLifecycle(initialValue = emptyList())
-    val aiInBodyService = remember { BeastAiInBodyService() }
     val inBodyWorkflow = rememberInBodyScannerWorkflow(
         existingReports = inBodyReports,
         defaultHeightCm = profile?.heightCm,
-        aiInBodyOptedIn = settings?.aiInBodyEnabled == true && settings?.aiInBodyConsent == true,
-        onSetAiInBodyConsent = { enabled ->
-            scope.launch(Dispatchers.IO) {
-                val cur = repository.dao.getSettingsOnce() ?: AppSettingsEntity()
-                repository.dao.upsertSettings(
-                    cur.copy(
-                        aiInBodyEnabled = enabled,
-                        aiInBodyConsent = enabled,
-                        updatedAt = System.currentTimeMillis()
-                    )
-                )
-            }
-        },
-        onEnhanceWithAi = { rawOcrText, draft, onResult ->
-            scope.launch {
-                val redacted = InBodyScannerEngine.redactPiiForCloudAi(rawOcrText)
-                val res = withContext(Dispatchers.IO) {
-                    aiInBodyService.enhanceMissingFields(redacted, draft, repository.dao)
-                }
-                onResult(res.draft, res.statusMessage)
-            }
-        },
         onSaveScanAtomic = { report, attachBitmap, syncToMeasurements, replaceExistingId, onDone ->
             scope.launch {
                 val res = withContext(Dispatchers.IO) {

@@ -22,7 +22,6 @@ import com.example.core.PersonalizationEngine
 import com.example.core.PersonalizedWorkoutGenerator
 import com.example.core.WomensHealthEngine
 import com.example.data.BeastRepository
-import com.example.data.ai.BeastAiInBodyService
 import com.example.data.ai.BeastAiNutritionService
 import com.example.data.ai.BeastCoachEngine
 import com.example.data.ai.CoachContextSnapshot
@@ -181,7 +180,6 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     val repository = BeastRepository(database.dao(), database)
     private val coachEngine = BeastCoachEngine()
     private val aiNutritionService = BeastAiNutritionService()
-    private val aiInBodyService = BeastAiInBodyService()
     val centralLoggingService = BeastCentralLoggingService(application, repository)
     private var lastAiCallAtMs: Long = 0L
 
@@ -1328,31 +1326,6 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     fun saveInBodyReport(report: InBodyReportEntity) = viewModelScope.launch {
         repository.dao.insertInBodyReport(report)
         notify("InBody report saved (${report.testDate}).")
-    }
-
-    fun setInBodyCloudAiConsent(enabled: Boolean) = viewModelScope.launch {
-        withContext(Dispatchers.IO) {
-            val cur = repository.dao.getSettingsOnce() ?: _state.value.settings
-            repository.dao.upsertSettings(
-                cur.copy(
-                    aiInBodyEnabled = enabled,
-                    aiInBodyConsent = enabled,
-                    updatedAt = System.currentTimeMillis()
-                )
-            )
-        }
-    }
-
-    fun enhanceInBodyDraftWithAi(
-        rawOcrText: String,
-        draft: InBodyScannerEngine.ParsedInBodyDraft,
-        onResult: (InBodyScannerEngine.ParsedInBodyDraft, String) -> Unit
-    ) = viewModelScope.launch {
-        val redacted = InBodyScannerEngine.redactPiiForCloudAi(rawOcrText)
-        val res = withContext(Dispatchers.IO) {
-            aiInBodyService.enhanceMissingFields(redacted, draft, repository.dao)
-        }
-        onResult(res.draft, res.statusMessage)
     }
 
     fun checkInBodyConflict(

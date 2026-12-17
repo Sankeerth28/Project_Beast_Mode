@@ -285,7 +285,7 @@ object InBodyScannerEngine {
             provenance["weightKg"] = Provenance.DERIVED_CHECK
         }
 
-        val redacted = redactPiiForCloudAi(cleanedRaw)
+        val redacted = redactRecognizedIdentifiersForLocalPreview(cleanedRaw)
         val baseDraft = ParsedInBodyDraft(
             testDate = parsedDate,
             testTime = parsedTime,
@@ -461,7 +461,7 @@ object InBodyScannerEngine {
     /**
      * Strips names, patient/member IDs, phone numbers, emails, and DOB lines before optional cloud AI fallback.
      */
-    fun redactPiiForCloudAi(rawText: String): String {
+    private fun redactRecognizedIdentifiersForLocalPreview(rawText: String): String {
         return rawText.lines()
             .mapNotNull { line ->
                 val trimmed = line.trim()

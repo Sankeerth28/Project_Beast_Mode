@@ -73,13 +73,6 @@ class InBodyScannerWorkflowController(
 fun rememberInBodyScannerWorkflow(
     existingReports: List<InBodyReportEntity>,
     defaultHeightCm: Double?,
-    aiInBodyOptedIn: Boolean,
-    onSetAiInBodyConsent: (Boolean) -> Unit,
-    onEnhanceWithAi: (
-        rawOcrText: String,
-        draft: ParsedInBodyDraft,
-        onResult: (ParsedInBodyDraft, String) -> Unit
-    ) -> Unit,
     onSaveScanAtomic: (
         report: InBodyReportEntity,
         attachBitmap: Bitmap?,
@@ -99,10 +92,6 @@ fun rememberInBodyScannerWorkflow(
     var editingReportId by remember { mutableStateOf(0L) }
     var existingPhotoPath by remember { mutableStateOf<String?>(null) }
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var isAiBusy by remember { mutableStateOf(false) }
-    var aiStatusNote by remember { mutableStateOf<String?>(null) }
-    var showAiConsentDialog by remember { mutableStateOf(false) }
-    var pendingAiTriggerDraft by remember { mutableStateOf<ParsedInBodyDraft?>(null) }
     var pendingConflict by remember { mutableStateOf<PendingConflictState?>(null) }
 
     fun recyclePreviewAndClearTemp() {
@@ -134,7 +123,6 @@ fun rememberInBodyScannerWorkflow(
             }
             editingReportId = 0L
             existingPhotoPath = null
-            aiStatusNote = null
             activeDraft = parsed
             isScanning = false
         }
@@ -181,7 +169,6 @@ fun rememberInBodyScannerWorkflow(
                     }
                     editingReportId = 0L
                     existingPhotoPath = null
-                    aiStatusNote = "Extracted from ${res.pageCount} page PDF locally."
                     activeDraft = parsed
                     isScanning = false
                 }
@@ -221,7 +208,6 @@ fun rememberInBodyScannerWorkflow(
             },
             launchManual = { existing ->
                 previewBitmap = null
-                aiStatusNote = null
                 if (existing != null) {
                     editingReportId = existing.id
                     existingPhotoPath = existing.photoPath
@@ -238,16 +224,6 @@ fun rememberInBodyScannerWorkflow(
                 }
             }
         )
-    }
-
-    fun executeAiEnhance(draftToEnhance: ParsedInBodyDraft) {
-        isAiBusy = true
-        aiStatusNote = "Sending PII-redacted OCR text to Gemini AI fallback..."
-        onEnhanceWithAi(draftToEnhance.sanitizedOcrText, draftToEnhance) { updatedDraft, msg ->
-            isAiBusy = false
-            aiStatusNote = msg
-            activeDraft = updatedDraft
-        }
     }
 
     fun commitEntity(
@@ -306,17 +282,7 @@ fun rememberInBodyScannerWorkflow(
             isEditing = editingReportId > 0L,
             existingPhotoPath = existingPhotoPath,
             previewBitmap = previewBitmap,
-            isAiBusy = isAiBusy,
-            aiStatusNote = aiStatusNote,
             onDraftChange = { activeDraft = it },
-            onRequestAiEnhance = {
-                if (aiInBodyOptedIn) {
-                    executeAiEnhance(currentDraft)
-                } else {
-                    pendingAiTriggerDraft = currentDraft
-                    showAiConsentDialog = true
-                }
-            },
             onConfirmSave = { validatedDraft, saveThumbnail, syncToMeasurements ->
                 val entity = InBodyScannerEngine.draftToEntity(
                     draft = validatedDraft,
@@ -374,22 +340,6 @@ fun rememberInBodyScannerWorkflow(
                 commitEntity(pending.entity, saveThumbnail = pending.saveThumbnail, syncToMeasurements = pending.syncToMeasurements, replaceId = null)
             },
             onDismiss = { pendingConflict = null }
-        )
-    }
-
-    // Separate Opt-In Consent Dialog for InBody Cloud AI Fallback
-    if (showAiConsentDialog) {
-        InBodyAiConsentDialog(
-            onConfirmEnable = {
-                onSetAiInBodyConsent(true)
-                showAiConsentDialog = false
-                pendingAiTriggerDraft?.let { executeAiEnhance(it) }
-                pendingAiTriggerDraft = null
-            },
-            onDecline = {
-                showAiConsentDialog = false
-                pendingAiTriggerDraft = null
-            }
         )
     }
 
@@ -506,46 +456,6 @@ private fun AcquisitionActionButton(
 }
 
 @Composable
-fun InBodyAiConsentDialog(
-    onConfirmEnable: () -> Unit,
-    onDecline: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDecline,
-        title = { Text("Enable Optional InBody Cloud AI?") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "Offline ML Kit OCR already works with zero internet calls. If a printout has complex columns or missing values, you can optionally send only PII-redacted OCR text (names, phones, emails, and IDs stripped) to Gemini via Firebase AI Logic.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Text(
-                    "This consent is strictly separate from Meal Photo AI and AI Coach, and can be turned off anytime in Settings.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = LocalBeastColors.current.gold
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirmEnable,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_ai_consent_enable_btn")
-            ) {
-                Text("Enable & Extract")
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDecline,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_ai_consent_decline_btn")
-            ) {
-                Text("Keep 100% Offline")
-            }
-        }
-    )
-}
-
-@Composable
 fun InBodyConflictDialog(
     candidate: InBodyReportEntity,
     conflict: DuplicateCheckResult,
@@ -630,10 +540,7 @@ fun InBodyReviewDialog(
     isEditing: Boolean,
     existingPhotoPath: String?,
     previewBitmap: Bitmap?,
-    isAiBusy: Boolean,
-    aiStatusNote: String?,
     onDraftChange: (ParsedInBodyDraft) -> Unit,
-    onRequestAiEnhance: () -> Unit,
     onConfirmSave: (validatedDraft: ParsedInBodyDraft, saveThumbnail: Boolean, syncToMeasurements: Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -852,34 +759,7 @@ fun InBodyReviewDialog(
                     }
                 }
 
-                // Optional Cloud AI Fallback button (only when OCR text exists)
-                if (draft.sanitizedOcrText.isNotBlank()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    onDraftChange(buildCurrentDraft())
-                                    onRequestAiEnhance()
-                                },
-                                enabled = !isAiBusy,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("inbody_ai_enhance_btn")
-                            ) {
-                                if (isAiBusy) {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Extracting Missing Fields...")
-                                } else {
-                                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp), tint = beast.gold)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Enhance Missing Fields with AI (Redacted)")
-                                }
-                            }
-                            aiStatusNote?.let { note ->
-                                Text(note, style = MaterialTheme.typography.labelSmall, color = beast.lime)
-                            }
-                        }
-                    }
-                }
+                item { Text("Cloud extraction is unavailable. Review or enter missing measurements on this device.") }
 
                 // Section 1: Metadata
                 item {
@@ -1089,7 +969,7 @@ fun InBodyReviewDialog(
                     val finalized = buildCurrentDraft()
                     onConfirmSave(finalized, saveThumbnailPrivately, syncToMeasurements)
                 },
-                enabled = weightOk && verifiedConfirmed && !isAiBusy,
+                enabled = weightOk && verifiedConfirmed,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_confirm_save_btn")
             ) {
                 Text(if (isEditing) "Update Scan" else "Save Confirmed Scan")

@@ -367,20 +367,10 @@ fun SettingsScreen(
                             modifier = Modifier.testTag("settings_ai_meal_photo_switch")
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Optional InBody Cloud AI Fallback", style = MaterialTheme.typography.bodyMedium)
-                            Text("OFF by default. On explicit tap only, sends PII-redacted InBody OCR text (names/IDs/phones stripped) to Gemini via Firebase AI Logic.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
-                        }
-                        Switch(
-                            checked = state.settings.aiInBodyEnabled && state.settings.aiInBodyConsent,
-                            onCheckedChange = { viewModel.setInBodyCloudAiConsent(it) },
-                            modifier = Modifier.testTag("settings_ai_inbody_switch")
-                        )
-                    }
+                    Text("InBody scanning and review run on this device. Cloud extraction is unavailable.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Cloud AI Privacy Disclosure: When optional Gemini AI, Meal Photo Analysis, or InBody Cloud AI Fallback is enabled, only your meal text/resized meal photo, dietary/allergy restrictions, or PII-redacted InBody OCR text are transmitted to Google Firebase AI Logic / Gemini under Google's service terms. Women's Health, private journal, finance, raw PDFs, and progress photos are never sent.",
+                        "Cloud AI Privacy Disclosure: When optional Gemini AI, or Meal Photo Analysis is enabled, only your meal text/resized meal photo, dietary/allergy restrictions are transmitted to Google Firebase AI Logic / Gemini under Google's service terms. Women's Health, private journal, finance, raw PDFs, and progress photos are never sent.",
                         style = MaterialTheme.typography.labelSmall,
                         color = beast.textMuted
                     )

@@ -250,7 +250,7 @@ class BeastAiNutritionService {
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            Log.w(TAG, "AI meal text analysis failed, falling back offline", e)
+            Log.w(TAG, "AI meal text analysis failed, falling back offline")
             AiMealAnalysisResult(
                 review = offlineReview,
                 usedCloudAi = false,
@@ -354,7 +354,7 @@ class BeastAiNutritionService {
             )
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            Log.w(TAG, "AI meal photo analysis failed", e)
+            Log.w(TAG, "AI meal photo analysis failed")
             AiMealAnalysisResult(
                 review = AiNutritionEngine.ParsedMealReview(
                     originalInput = optionalNote.ifBlank { "Meal Photo" },
@@ -450,12 +450,12 @@ class BeastAiNutritionService {
             return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
-            Log.w(TAG, "Primary AI nutrition model timed out, failing over", e)
+            Log.w(TAG, "Primary AI nutrition model timed out, failing over")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (!isTransient(e)) throw e
-            Log.w(TAG, "Primary AI nutrition model hit transient failure, failing over", e)
+            Log.w(TAG, "Primary AI nutrition model hit transient failure, failing over")
         }
         return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
     }

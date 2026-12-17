@@ -1,5 +1,14 @@
 # AI, Widget & Instant Logging Privacy and Security Model (Phase 6F)
 
+## Phase 6.3.1 InBody privacy
+
+InBody OCR and editable review run on device. Cloud extraction is unavailable because validated measurements alone cannot recover missing or ambiguous entries. The outbound InBody payload is empty. The local OCR preview may contain identifiers. Keep it local and out of logs and crash metadata.
+
+Backup import clears imported permissions for Coach, meal photo, InBody and wellness sharing. Restored health records and other settings remain supported. Room stays at version 9.
+
+Any future InBody cloud operation requires a documented purpose, a strict measurement allowlist, exact payload preview and fresh consent. Measurements remain sensitive health information. Missing or ambiguous values require local review.
+
+
 ## 1. Strict Opt-In Consent Boundaries
 - **Offline by Default**: Both AI Text Nutrition (`aiCoachEnabled && aiConsentGranted`) and AI Meal Photo Analysis (`aiMealPhotoEnabled && aiMealPhotoConsent`) default to **`false`**.
 - **Separate Text vs Photo Consents**: Enabling text coaching/parsing does NOT enable photo analysis, and vice versa.

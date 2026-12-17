@@ -138,12 +138,12 @@ class BeastCoachEngine {
             return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
-            Log.w(TAG, "Primary Gemini model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over", e)
+            Log.w(TAG, "Primary Gemini model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (!isTransientAiFailure(e)) throw e
-            Log.w(TAG, "Primary Gemini model hit transient error; failing over", e)
+            Log.w(TAG, "Primary Gemini model hit transient error; failing over")
         }
         return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
     }
@@ -252,9 +252,6 @@ class BeastCoachEngine {
         if (s.safetyFlagsCsv.isNotBlank()) appendLine("Active Safety Guardrails: ${s.safetyFlagsCsv}")
         appendLine("Weekly Discipline Score: ${s.disciplineScore}/100 (${s.disciplineLabel}) | Total PRs logged: ${s.prCount}")
         appendLine("Monthly Fitness Spend: ₹${s.monthSpentInr.roundToInt()} / Budget ₹${s.monthlyBudgetInr.roundToInt()} | Disposable headroom: ₹${s.disposableIncomeInr.roundToInt()}")
-        if (s.latestVisceralFat != null || s.latestWhr != null) {
-            appendLine("Historical InBody indicators: Visceral Fat ${s.latestVisceralFat ?: "N/A"}, WHR ${s.latestWhr ?: "N/A"}")
-        }
         // Sensitive menstrual/reproductive data is strictly EXCLUDED unless separately consented
         if (!s.consentedAiWellnessSummary.isNullOrBlank()) {
             appendLine("Consented Wellness Context: ${s.consentedAiWellnessSummary}")

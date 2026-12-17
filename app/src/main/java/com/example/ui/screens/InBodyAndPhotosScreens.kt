@@ -64,11 +64,6 @@ fun InBodyScreen(
     val workflow = rememberInBodyScannerWorkflow(
         existingReports = state.inBodyReports,
         defaultHeightCm = state.profile.heightCm,
-        aiInBodyOptedIn = state.settings.aiInBodyEnabled && state.settings.aiInBodyConsent,
-        onSetAiInBodyConsent = { enabled -> viewModel.setInBodyCloudAiConsent(enabled) },
-        onEnhanceWithAi = { rawOcr, draft, onResult ->
-            viewModel.enhanceInBodyDraftWithAi(rawOcr, draft, onResult)
-        },
         onSaveScanAtomic = { report, attachBitmap, syncToMeasurements, replaceExistingId, onDone ->
             viewModel.saveInBodyScanAtomic(
                 report = report,
