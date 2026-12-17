@@ -477,11 +477,10 @@ class BeastCentralLoggingService(
         val updated = when {
             desc.durationIsPrimary ||
                 (type == ExerciseTrackingType.DYNAMIC_MOBILITY && set.reps <= 0) -> {
-                val baseDur = set.durationSec ?: set.targetDurationSec ?: desc.defaultTargetDurationSec ?: 30
+                val baseDur = set.durationSec ?: 0
                 val nextDur = (baseDur + deltaReps * 5).coerceIn(5, 1800)
                 set.copy(
                     durationSec = nextDur,
-                    targetDurationSec = set.targetDurationSec ?: nextDur,
                     timestamp = System.currentTimeMillis()
                 )
             }
@@ -493,7 +492,7 @@ class BeastCentralLoggingService(
                     val nextDist = (baseDist + deltaReps * 50.0).coerceIn(25.0, 50000.0)
                     set.copy(distanceMeters = BeastCalculations.round1(nextDist), timestamp = System.currentTimeMillis())
                 } else {
-                    val baseDur = set.durationSec ?: set.targetDurationSec ?: 300
+                    val baseDur = set.durationSec ?: 0
                     val nextDur = (baseDur + deltaReps * 30).coerceIn(15, 7200)
                     set.copy(durationSec = nextDur, timestamp = System.currentTimeMillis())
                 }
@@ -553,8 +552,7 @@ class BeastCentralLoggingService(
                 else -> (repsOverride ?: set.reps).coerceIn(1, 500)
             }
             val finalDurationSec = if (desc.usesDuration) {
-                (durationOverrideSec ?: set.durationSec ?: set.targetDurationSec ?: desc.defaultTargetDurationSec ?: 30)
-                    .coerceIn(1, 14400)
+                (durationOverrideSec ?: set.durationSec)?.takeIf { it in 1..14400 }
             } else {
                 set.durationSec
             }
@@ -587,6 +585,9 @@ class BeastCentralLoggingService(
                 isCompleted = true,
                 timestamp = System.currentTimeMillis()
             )
+            if (ExerciseTrackingTypes.requiresActualDuration(updatedSet, ex)) {
+                return@runInTransaction LogActionResult(false, "Enter or record the actual exercise duration before completing this set.")
+            }
             dao.updateSet(updatedSet)
 
             val updatedDraft = draft.copy(

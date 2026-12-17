@@ -814,6 +814,24 @@ object ExerciseTrackingTypes {
      * Prevents dummy `weight=0, reps=0` rows from counting, while honoring timed holds,
      * distance, unilateral L/R reps, or breathing cycles cleanly!
      */
+    fun requiresActualDuration(set: WorkoutSetEntity, exercise: ExerciseEntity? = null): Boolean {
+        val type = resolveForSet(set, exercise)
+        if (type == ExerciseTrackingType.UNILATERAL_TIMED) {
+            return when (BodySide.fromKey(set.side)) {
+                BodySide.LEFT -> (set.leftDurationSec ?: 0) <= 0
+                BodySide.RIGHT -> (set.rightDurationSec ?: 0) <= 0
+                else -> (set.leftDurationSec ?: 0) <= 0 || (set.rightDurationSec ?: 0) <= 0
+            }
+        }
+        val required = descriptorFor(type).durationIsPrimary || when (type) {
+            ExerciseTrackingType.CARDIO_DURATION_DISTANCE, ExerciseTrackingType.LOADED_CARRY ->
+                (set.distanceMeters ?: 0.0) <= 0.0
+            ExerciseTrackingType.DYNAMIC_MOBILITY -> set.reps <= 0
+            else -> false
+        }
+        return required && (set.durationSec ?: 0) <= 0
+    }
+
     fun hasLoggedEffort(set: WorkoutSetEntity, exercise: ExerciseEntity? = null): Boolean {
         val type = resolveForSet(set, exercise)
         return when (type) {

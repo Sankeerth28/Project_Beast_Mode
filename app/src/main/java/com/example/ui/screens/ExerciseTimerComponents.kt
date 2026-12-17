@@ -113,13 +113,13 @@ fun AdaptiveExerciseSetRow(
         mutableStateOf(setItem.rir?.toString().orEmpty())
     }
     var durationSecState by remember(setItem.id, setItem.durationSec, setItem.targetDurationSec) {
-        mutableIntStateOf(setItem.durationSec ?: setItem.targetDurationSec ?: 45)
+        mutableIntStateOf(setItem.durationSec ?: 0)
     }
     var leftDurState by remember(setItem.id, setItem.leftDurationSec, setItem.targetDurationSec) {
-        mutableIntStateOf(setItem.leftDurationSec ?: setItem.targetDurationSec ?: 30)
+        mutableIntStateOf(setItem.leftDurationSec ?: 0)
     }
     var rightDurState by remember(setItem.id, setItem.rightDurationSec, setItem.targetDurationSec) {
-        mutableIntStateOf(setItem.rightDurationSec ?: setItem.targetDurationSec ?: 30)
+        mutableIntStateOf(setItem.rightDurationSec ?: 0)
     }
     var distanceMetersText by remember(setItem.id, setItem.distanceMeters) {
         mutableStateOf(setItem.distanceMeters?.takeIf { it > 0.0 }?.let { formatCleanDouble(it) }.orEmpty())
@@ -498,7 +498,7 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                durationSec = durationSecState.coerceAtLeast(1),
+                                durationSec = durationSecState.takeIf { it > 0 },
                                 weightKg = weightText.toDoubleOrNull() ?: 0.0
                             )
                             onToggleComplete(synced, defaultRestSec)
@@ -602,7 +602,7 @@ fun AdaptiveExerciseSetRow(
                                     durationSec = leftDurState + rightDurState
                                 )
                             } else {
-                                setItem.copy(durationSec = durationSecState.coerceAtLeast(1))
+                                setItem.copy(durationSec = durationSecState.takeIf { it > 0 })
                             }
                             onToggleComplete(synced, 0)
                         }
@@ -643,7 +643,7 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                durationSec = durationSecState,
+                                durationSec = durationSecState.takeIf { it > 0 },
                                 reps = repsText.toIntOrNull() ?: setItem.reps
                             )
                             onToggleComplete(synced, 0)
@@ -688,7 +688,7 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                durationSec = durationSecState,
+                                durationSec = durationSecState.takeIf { it > 0 },
                                 distanceMeters = distanceMetersText.toDoubleOrNull(),
                                 speedKmh = speedKmhText.toDoubleOrNull(),
                                 inclinePct = inclinePctText.toDoubleOrNull()
@@ -779,7 +779,7 @@ fun AdaptiveExerciseSetRow(
                             val synced = setItem.copy(
                                 weightKg = weightText.toDoubleOrNull() ?: 0.0,
                                 distanceMeters = distanceMetersText.toDoubleOrNull(),
-                                durationSec = durationSecState
+                                durationSec = durationSecState.takeIf { it > 0 }
                             )
                             onToggleComplete(synced, defaultRestSec)
                         }
@@ -887,7 +887,7 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                durationSec = durationSecState.coerceAtLeast(1),
+                                durationSec = durationSecState.takeIf { it > 0 },
                                 breathingCycles = cyclesText.toIntOrNull()
                             )
                             onToggleComplete(synced, 0)
@@ -920,7 +920,7 @@ fun AdaptiveExerciseSetRow(
                             val cleaned = raw.filter { it.isDigit() }
                             workSecText = cleaned
                             val w = cleaned.toIntOrNull()
-                            onUpdateSet(setItem.copy(workSec = w, durationSec = w ?: setItem.durationSec))
+                            onUpdateSet(setItem.copy(workSec = w, durationSec = w?.takeIf { it > 0 } ?: setItem.durationSec))
                         },
                         label = { Text("Work s", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
@@ -943,12 +943,12 @@ fun AdaptiveExerciseSetRow(
                         isCompleted = setItem.isCompleted,
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
-                            val w = workSecText.toIntOrNull() ?: durationSecState
+                            val w = workSecText.toIntOrNull()
                             val synced = setItem.copy(
                                 rounds = roundsText.toIntOrNull() ?: 1,
                                 workSec = w,
                                 restSecInterval = restIntervalText.toIntOrNull(),
-                                durationSec = w
+                                durationSec = w?.takeIf { it > 0 } ?: setItem.durationSec
                             )
                             onToggleComplete(synced, defaultRestSec)
                         }
@@ -1311,7 +1311,8 @@ fun ExerciseTimerPanel(
                 }
                 FilledTonalButton(
                     onClick = {
-                        val recorded = if (snapshot.elapsedSec > 0) snapshot.elapsedSec else effectiveState.targetSec
+                        val recorded = snapshot.elapsedSec
+                        if (recorded <= 0 && snapshot.leftElapsedSec <= 0 && snapshot.rightElapsedSec <= 0) return@FilledTonalButton
                         val left = if (isUnilateral) max(snapshot.leftElapsedSec, if (snapshot.activeSide == BodySide.LEFT) recorded else 0) else null
                         val right = if (isUnilateral) max(snapshot.rightElapsedSec, if (snapshot.activeSide == BodySide.RIGHT) recorded else 0) else null
                         val total = if (isUnilateral) ((left ?: 0) + (right ?: 0)).coerceAtLeast(recorded) else recorded

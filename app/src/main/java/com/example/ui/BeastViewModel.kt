@@ -869,6 +869,11 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             val newCompleted = !set.isCompleted
+            val exercise = repository.dao.getExercisesOnce().firstOrNull { it.id == set.exerciseId }
+            if (newCompleted && ExerciseTrackingTypes.requiresActualDuration(set, exercise)) {
+                notify("Enter or record the actual exercise duration before completing this set.")
+                return@launch
+            }
             repository.dao.updateSet(set.copy(isCompleted = newCompleted, timestamp = now))
             if (newCompleted) {
                 repository.dao.updateSession(
@@ -1176,10 +1181,16 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             )
         } else {
             set.copy(
-                durationSec = cleanActual.coerceAtLeast(1),
+                durationSec = cleanActual.takeIf { it > 0 },
                 isCompleted = true,
                 timestamp = now
             )
+        }
+        val exercise = repository.dao.getExercisesOnce().firstOrNull { it.id == set.exerciseId }
+        if ((updatedSet.durationSec ?: 0) <= 0 || ExerciseTrackingTypes.requiresActualDuration(updatedSet, exercise)) {
+            repository.dao.updateSet(updatedSet.copy(isCompleted = false))
+            notify("Record the remaining actual exercise duration before completing this set.")
+            return@launch
         }
         repository.dao.updateSet(updatedSet)
         if (restSec > 0) {

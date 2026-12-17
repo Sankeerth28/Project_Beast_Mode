@@ -132,16 +132,13 @@ fun QuickWorkoutSetPanel(
         mutableStateOf(focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: if (descriptor.usesReps && !descriptor.repsOptional) "10" else "")
     }
     var durationText by remember(focusedSet?.id) {
-        val initDur = focusedSet?.durationSec ?: focusedSet?.targetDurationSec ?: descriptor.defaultTargetDurationSec ?: 30
-        mutableStateOf(initDur.toString())
+        mutableStateOf(focusedSet?.durationSec?.takeIf { it > 0 }?.toString().orEmpty())
     }
     var leftDurText by remember(focusedSet?.id) {
-        val initL = focusedSet?.leftDurationSec ?: focusedSet?.targetDurationSec ?: descriptor.defaultTargetDurationSec ?: 30
-        mutableStateOf(initL.toString())
+        mutableStateOf(focusedSet?.leftDurationSec?.takeIf { it > 0 }?.toString().orEmpty())
     }
     var rightDurText by remember(focusedSet?.id) {
-        val initR = focusedSet?.rightDurationSec ?: focusedSet?.targetDurationSec ?: descriptor.defaultTargetDurationSec ?: 30
-        mutableStateOf(initR.toString())
+        mutableStateOf(focusedSet?.rightDurationSec?.takeIf { it > 0 }?.toString().orEmpty())
     }
     var leftRepsText by remember(focusedSet?.id) {
         mutableStateOf(focusedSet?.leftReps?.toString() ?: focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: "10")
@@ -150,7 +147,7 @@ fun QuickWorkoutSetPanel(
         mutableStateOf(focusedSet?.rightReps?.toString() ?: focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: "10")
     }
     var distanceText by remember(focusedSet?.id) {
-        mutableStateOf(focusedSet?.distanceMeters?.takeIf { it > 0.0 }?.toInt()?.toString() ?: "100")
+        mutableStateOf(focusedSet?.distanceMeters?.takeIf { it > 0.0 }?.toInt()?.toString().orEmpty())
     }
     var selectedBand by remember(focusedSet?.id) {
         mutableStateOf(focusedSet?.bandColorOrTension?.ifBlank { null } ?: BandTensionLevel.MEDIUM.key)
@@ -275,7 +272,7 @@ fun QuickWorkoutSetPanel(
                         listOf(-5 to "-5s", 5 to "+5s", 15 to "+15s").forEach { (delta, lbl) ->
                             OutlinedButton(
                                 onClick = {
-                                    val cur = durationText.toIntOrNull() ?: 30
+                                    val cur = durationText.toIntOrNull() ?: 0
                                     durationText = (cur + delta).coerceIn(5, 1800).toString()
                                 },
                                 modifier = Modifier.heightIn(min = 48.dp)
@@ -463,13 +460,13 @@ fun QuickWorkoutSetPanel(
                             ExerciseTrackingType.ISOMETRIC_HOLD,
                             ExerciseTrackingType.STATIC_STRETCH,
                             ExerciseTrackingType.BREATHING_RECOVERY -> QuickSetLogSubmission(
-                                durationSec = (dur ?: 30).coerceAtLeast(1)
+                                durationSec = dur?.takeIf { it > 0 }
                             )
                             ExerciseTrackingType.UNILATERAL_TIMED -> {
-                                val l = (lDur ?: 30).coerceAtLeast(1)
-                                val rt = (rDur ?: 30).coerceAtLeast(1)
+                                val l = lDur?.takeIf { it > 0 }
+                                val rt = rDur?.takeIf { it > 0 }
                                 QuickSetLogSubmission(
-                                    durationSec = l + rt,
+                                    durationSec = ((l ?: 0) + (rt ?: 0)).takeIf { it > 0 },
                                     leftDurationSec = l,
                                     rightDurationSec = rt
                                 )
