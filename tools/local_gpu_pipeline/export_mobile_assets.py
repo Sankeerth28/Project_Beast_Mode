@@ -184,6 +184,10 @@ def export_exchange_bundle(
         from validate_assets import validate_glb
 
         audit = validate_glb(mob_glb_dst, motion_type=spec["motionType"], max_texture_px=max_tex_px)
+        gltf, _, _ = parse_glb(mob_glb_dst)
+        layers = sorted({node["extras"]["layer"] for node in gltf["nodes"] if "layer" in node.get("extras", {})})
+        if layers and layers != ["natural_surface"]:
+            raise ValueError("External study layers are not authorized for this Android exchange")
         assets_payload.append(
             {
                 "exerciseId": ex_id,
@@ -199,12 +203,8 @@ def export_exchange_bundle(
                 "previewImages": preview_paths,
                 "textureInventory": audit.get("textureInventory", []),
                 "animationInventory": audit.get("animationInventory", []),
-                "anatomicalLayers": [
-                    "natural_surface",
-                    "muscle_highlight_16_regions",
-                    "ecorche_muscle_fibers",
-                    "biomechanical_skeleton_26_bones",
-                ],
+                "anatomicalLayers": layers,
+                "reviewStatus": "candidate",
                 "primaryMuscles": spec["primaryMuscles"],
                 "secondaryMuscles": spec["secondaryMuscles"],
                 "filamentTargetVersion": "1.56.0",
