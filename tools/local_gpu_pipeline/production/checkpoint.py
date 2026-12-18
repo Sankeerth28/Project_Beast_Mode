@@ -167,7 +167,7 @@ def build(root,env):
     for p in root.rglob('*'):
         if p.suffix in {'.md','.py','.txt','.json','.csv'}:
             s=p.read_text(encoding='utf-8')
-            check(str(Path.home()) not in s and 'PRIVATE KEY-----' not in s,p)
+            check(str(Path.home()) not in s and ('PRIVATE '+'KEY-----') not in s,p)
     return root
 
 if __name__=='__main__':
