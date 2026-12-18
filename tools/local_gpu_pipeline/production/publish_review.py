@@ -18,7 +18,7 @@ def board(path,title,subtitle,items,cols,w=456,h=342,source=credit):
     ctx=ImageDraw.Draw(im)
     def text(x,y,msg,size,color='#f3f5fa',bold=False):
         ctx.text((x,y),msg,font=face(size,bold),fill=color)
-    text(32,20,'BEAST MODE    /    ASCENSION                                             MOVEMENT STUDIES     +     01',15,'#c4ed66',True)
+    text(32,20,'BEAST MODE    /    ASCENSION                                             MOVEMENT STUDIES     +     02',15,'#c4ed66',True)
     text(32,46,title,35,bold=True)
     text(32,96,subtitle,17,'#bac9d7')
     for i,(label,p) in enumerate(items):
@@ -46,37 +46,38 @@ def encode(root,out,fps,frames,atlas=False):
 
 labels={'natural':'Training kit','focus':'Group highlight','muscle':'Muscle study','skeleton':'Skeleton','cutaway':'One-sided cutaway'}
 kinds={'barbell_back_squat':'Barbell back squat','forearm_plank':'Forearm plank'}
-tile=[]
-for kind,title in kinds.items():
-    root=D/'renders'/kind
-    static='plank' in kind
-    span=48 if static else 38
-    (R/kind).mkdir(exist_ok=True)
-    for mode,label in labels.items():
-        encode(root/mode/'frames',R/kind/(mode+'.mp4'),12,span,mode!='natural')
-        if mode in ('natural','muscle'):
-            encode(root/mode/'full',R/kind/(mode+'_24fps.mp4'),24,span*2,mode!='natural')
-        items=[(f'{i/12:.2f} s',root/mode/'frames'/f'{i:03d}.png') for i in [round((span-1)*j/7) for j in range(8)]]
-        board(R/kind/(mode+'_motion.jpg'),title+'   /   '+label,
-            'Held position with a moving camera' if static else 'One controlled cycle, sampled at eight points',items,4,360,270)
-    board(R/kind/'angles.jpg',title,'Front, side, rear and three-quarter views   /   Midpoint of the clip',
-          [(label+'   /   '+angle.replace('_',' '),root/mode/(angle+'.png')) for mode,label in labels.items()
-           for angle in ['front','side','rear','three_quarter']],4,420,315)
-    board(R/kind/'detail.jpg',title+'   /   Detail','Inspect mesh deformation, equipment and points of support.',
-          [(label+'   /   '+angle,root/mode/(angle+'.png')) for mode,label in labels.items()
-           for angle in ['detail','support']],2,656,492)
-    tile+=[(title+'   /   '+labels[mode],root/mode/'master.png') for mode in ['natural','muscle','skeleton']]
-board(R/'review.jpg','Squat and plank    /    First review',
-      'Two retargeted rigs   •   Cycles OptiX   •   Movement and anatomy require expert review',tile,3,508,381)
-board(R/'layers.jpg','Anatomy    /    Selection and visibility',
-      'Gold identifies selected structures. It carries no activation or intensity score.',
-      [(title+'   /   '+labels[mode],D/'renders'/k/mode/'master.png') for k,title in kinds.items()
-       for mode in ['focus','cutaway']],2,624,468)
-frames=['masculine','neutral','feminine']
-board(R/'contours.jpg','Human foundation    /    Contour studies',
-      'Single hm08 rig   •   Adjustable proportions   •   Shared temporary appearance',
-      [(label.title(),D/'foundations'/label/'frames'/f'{i:03d}.png') for i in [0,8,20] for label in frames],
-      3,378,432,'Project Beast Mode   /   Warrior hm08 lineage   /   Source files retain the contour slider.')
-for label in frames:
-    encode(D/'foundations'/label/'frames',R/'turntables'/(label+'.mp4'),12,48)
-(R/'videos.json').write_text(json.dumps(video,indent=2))
+if __name__=='__main__':
+    tile=[]
+    for kind,title in kinds.items():
+        root=D/'renders'/kind
+        static='plank' in kind
+        span=48 if static else 38
+        (R/kind).mkdir(exist_ok=True)
+        for mode,label in labels.items():
+            encode(root/mode/'frames',R/kind/(mode+'.mp4'),12,span,mode!='natural')
+            if mode in ('natural','muscle'):
+                encode(root/mode/'full',R/kind/(mode+'_24fps.mp4'),24,span*2,mode!='natural')
+            items=[(f'{i/12:.2f} s',root/mode/'frames'/f'{i:03d}.png') for i in [round((span-1)*j/7) for j in range(8)]]
+            board(R/kind/(mode+'_motion.jpg'),title+'   /   '+label,
+                'Held position with a moving camera' if static else 'One controlled cycle, sampled at eight points',items,4,360,270)
+        board(R/kind/'angles.jpg',title,'Front, side, rear and three-quarter views   /   Midpoint of the clip',
+              [(label+'   /   '+angle.replace('_',' '),root/mode/(angle+'.png')) for mode,label in labels.items()
+               for angle in ['front','side','rear','three_quarter']],4,420,315)
+        board(R/kind/'detail.jpg',title+'   /   Detail','Inspect mesh deformation, equipment and points of support.',
+              [(label+'   /   '+angle,root/mode/(angle+'.png')) for mode,label in labels.items()
+               for angle in ['detail','support']],2,656,492)
+        tile+=[(title+'   /   '+labels[mode],root/mode/'master.png') for mode in ['natural','muscle','skeleton']]
+    board(R/'review.jpg','Squat and plank    /    First review',
+          'Two retargeted rigs   •   Cycles OptiX   •   Movement and anatomy require expert review',tile,3,508,381)
+    board(R/'layers.jpg','Anatomy    /    Selection and visibility',
+          'Gold identifies selected structures. It carries no activation or intensity score.',
+          [(title+'   /   '+labels[mode],D/'renders'/k/mode/'master.png') for k,title in kinds.items()
+           for mode in ['focus','cutaway']],2,624,468)
+    frames=['masculine','neutral','feminine']
+    board(R/'contours.jpg','Human foundation    /    Contour studies',
+          'Single hm08 rig   •   Adjustable proportions   •   Shared temporary appearance',
+          [(label.title(),D/'foundations'/label/'frames'/f'{i:03d}.png') for i in [0,8,20] for label in frames],
+          3,378,432,'Project Beast Mode   /   Warrior hm08 lineage   /   Source files retain the contour slider.')
+    for label in frames:
+        encode(D/'foundations'/label/'frames',R/'turntables'/(label+'.mp4'),12,48)
+    (R/'videos.json').write_text(json.dumps(video,indent=2))
