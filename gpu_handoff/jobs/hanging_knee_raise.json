@@ -1,0 +1,19 @@
+{
+  "exerciseId": "hanging_knee_raise",
+  "equipment": "Pull-Up Bar / Captain's Chair",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/hanging_knee_raise.glb",
+  "thumbnailDrawableName": "thumb_ex_hanging_knee_raise",
+  "primaryMuscle": "Abs",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

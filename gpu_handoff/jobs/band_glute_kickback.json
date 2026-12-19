@@ -1,0 +1,19 @@
+{
+  "exerciseId": "band_glute_kickback",
+  "equipment": "Resistance Bands",
+  "motionType": "REPETITION",
+  "durationSec": 2.7,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/band_glute_kickback.glb",
+  "thumbnailDrawableName": "thumb_ex_band_glute_kickback",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

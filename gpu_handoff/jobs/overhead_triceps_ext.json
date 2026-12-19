@@ -1,0 +1,19 @@
+{
+  "exerciseId": "overhead_triceps_ext",
+  "equipment": "Cable / Dumbbell",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/overhead_triceps_ext.glb",
+  "thumbnailDrawableName": "thumb_ex_overhead_triceps_ext",
+  "primaryMuscle": "Triceps",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

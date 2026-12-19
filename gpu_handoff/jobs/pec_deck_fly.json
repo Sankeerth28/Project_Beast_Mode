@@ -1,0 +1,19 @@
+{
+  "exerciseId": "pec_deck_fly",
+  "equipment": "Pec Deck Machine",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/pec_deck_fly.glb",
+  "thumbnailDrawableName": "thumb_ex_pec_deck_fly",
+  "primaryMuscle": "Chest",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

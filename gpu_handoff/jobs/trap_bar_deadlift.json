@@ -1,0 +1,19 @@
+{
+  "exerciseId": "trap_bar_deadlift",
+  "equipment": "Trap Bar / Barbell",
+  "motionType": "REPETITION",
+  "durationSec": 3.2,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/trap_bar_deadlift.glb",
+  "thumbnailDrawableName": "thumb_ex_trap_bar_deadlift",
+  "primaryMuscle": "Full Body",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

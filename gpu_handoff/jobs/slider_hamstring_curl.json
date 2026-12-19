@@ -1,0 +1,19 @@
+{
+  "exerciseId": "slider_hamstring_curl",
+  "equipment": "Bodyweight / Towel or Sliders",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/slider_hamstring_curl.glb",
+  "thumbnailDrawableName": "thumb_ex_slider_hamstring_curl",
+  "primaryMuscle": "Hamstrings",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

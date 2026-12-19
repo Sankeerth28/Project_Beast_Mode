@@ -1,0 +1,37 @@
+{
+  "exerciseId": "bulgarian_split_squat",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/bulgarian_split_squat.glb",
+  "thumbnailDrawableName": "thumb_ex_bulgarian_split_squat",
+  "primaryMuscle": "Quads",
+  "spec": [
+    "split stance, descend, stand",
+    "rear foot bench, lead sole planted, check each side",
+    "rear support fixed",
+    "vastus_lateralis gluteus_maximus"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "bulgarian_split_squat",
+  "rig": "Human53",
+  "animation": "actions/bulgarian_split_squat.blend",
+  "binding": "actions/bulgarian_split_squat.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/bulgarian_split_squat.glb",
+  "lod": "lod/bulgarian_split_squat.glb",
+  "atlas": false
+}

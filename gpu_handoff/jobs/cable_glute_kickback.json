@@ -1,0 +1,19 @@
+{
+  "exerciseId": "cable_glute_kickback",
+  "equipment": "Cable Stack & Ankle Strap",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/cable_glute_kickback.glb",
+  "thumbnailDrawableName": "thumb_ex_cable_glute_kickback",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

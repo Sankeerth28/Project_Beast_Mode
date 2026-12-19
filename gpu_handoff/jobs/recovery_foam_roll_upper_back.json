@@ -1,0 +1,19 @@
+{
+  "exerciseId": "recovery_foam_roll_upper_back",
+  "equipment": "Foam Roller",
+  "motionType": "ACTIVE_RECOVERY",
+  "durationSec": 3.2,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/recovery_foam_roll_upper_back.glb",
+  "thumbnailDrawableName": "thumb_ex_recovery_foam_roll_upper_back",
+  "primaryMuscle": "Upper Back",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

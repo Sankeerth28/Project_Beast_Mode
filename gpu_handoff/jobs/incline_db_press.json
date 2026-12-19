@@ -1,0 +1,37 @@
+{
+  "exerciseId": "incline_db_press",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 3.2,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/incline_dumbbell_press.glb",
+  "thumbnailDrawableName": "thumb_ex_incline_db_press",
+  "primaryMuscle": "Upper Chest",
+  "spec": [
+    "supported bottom, press, return",
+    "head, back, pelvis on 30 degree bench, feet fixed",
+    "two independent hand grips",
+    "pectoralis_major triceps_brachii"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "incline_db_press",
+  "rig": "Human53",
+  "animation": "actions/incline_db_press.blend",
+  "binding": "actions/incline_db_press.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/incline_db_press.glb",
+  "lod": "lod/incline_db_press.glb",
+  "atlas": false
+}

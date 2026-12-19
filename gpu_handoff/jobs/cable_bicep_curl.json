@@ -1,0 +1,19 @@
+{
+  "exerciseId": "cable_bicep_curl",
+  "equipment": "Cable Stack",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/cable_bicep_curl.glb",
+  "thumbnailDrawableName": "thumb_ex_cable_bicep_curl",
+  "primaryMuscle": "Biceps",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

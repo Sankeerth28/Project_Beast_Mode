@@ -1,0 +1,19 @@
+{
+  "exerciseId": "arnold_db_press",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/arnold_db_press.glb",
+  "thumbnailDrawableName": "thumb_ex_arnold_db_press",
+  "primaryMuscle": "Shoulders",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

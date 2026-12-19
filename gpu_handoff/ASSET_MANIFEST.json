@@ -1,0 +1,5327 @@
+{
+  "base": "bf4cfe8c2d0ca0fa0614013a4de5b636c320c7d1",
+  "categories": {
+    "A": "Android source and configuration",
+    "B": "Existing runtime resources",
+    "C": "Tools, documentation, manifests and records",
+    "D": "Private master recovery kits",
+    "E": "Private historical archives and bundle",
+    "F": "Excluded private or unresolved inputs",
+    "G": "Experimental review only"
+  },
+  "scope": "Inherited Android module, production tools, exercise records and selected handoff files. Manifest and checksum list excluded from self-reference.",
+  "files": [
+    {
+      "path": "app/.gitignore",
+      "category": "A",
+      "bytes": 7,
+      "sha256": "5b46eb48d96e8571e8c93e4ef4f6ffbe6807b6d7350664a36a064e1167a32718"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "category": "A",
+      "bytes": 6079,
+      "sha256": "c92e1b5808eda44fcc05cc13f3d63c002e014c4d7fa3895756b98e789024fd5f"
+    },
+    {
+      "path": "app/proguard-rules.pro",
+      "category": "A",
+      "bytes": 751,
+      "sha256": "1cf8c57e8f79c250b0af9c1a5a4edad71a5c348a79ab70243b6bae086c150ad2"
+    },
+    {
+      "path": "app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt",
+      "category": "A",
+      "bytes": 643,
+      "sha256": "c6ef958cafb00dbec798a71f5be604e9cf56189676312bea40f63dd07ca0d674"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "category": "A",
+      "bytes": 12593,
+      "sha256": "02679ad55daeee5e396d9407a06b20648a5e03553c478d13f4cc44fc1a7e4fe2"
+    },
+    {
+      "path": "app/src/main/assets/models/activation_band_ext_rotation.glb",
+      "category": "B",
+      "bytes": 163132,
+      "sha256": "ba487e0c0477e054b08a970642392fc0deb4dda625ca86da9e716a8abe1f330d"
+    },
+    {
+      "path": "app/src/main/assets/models/activation_scapular_pushup.glb",
+      "category": "B",
+      "bytes": 197988,
+      "sha256": "dbaca5fb9168bf70b9fd1e57b0d98de81fab97779f9efe04ae1485d2bc9ba6f7"
+    },
+    {
+      "path": "app/src/main/assets/models/arnold_db_press.glb",
+      "category": "B",
+      "bytes": 180272,
+      "sha256": "3344a54dfb8ceeb1292b30c244a428e4efb88331e2468229d567ef018af1ca00"
+    },
+    {
+      "path": "app/src/main/assets/models/assisted_pull_up.glb",
+      "category": "B",
+      "bytes": 187500,
+      "sha256": "3dae4d917a58e030ee57fc2c87fcb59af5ea66aa5e2bc86bc701f052266f938e"
+    },
+    {
+      "path": "app/src/main/assets/models/back_extension_45.glb",
+      "category": "B",
+      "bytes": 171108,
+      "sha256": "ab59df3947888d43397b3cf4b6d4e9ff68cec88966d8a5bde6dee5a2491bf477"
+    },
+    {
+      "path": "app/src/main/assets/models/band_bicep_curl.glb",
+      "category": "B",
+      "bytes": 158044,
+      "sha256": "2bcff342f7fbce36cae67bfbc0bc71f7cb2bad2dc17aef12c9379a4d82548b68"
+    },
+    {
+      "path": "app/src/main/assets/models/band_chest_press.glb",
+      "category": "B",
+      "bytes": 182332,
+      "sha256": "9a633edaa79925ca169fed4687b0a4ea1bc47b2d086867d53e6c7b6d8906be80"
+    },
+    {
+      "path": "app/src/main/assets/models/band_glute_kickback.glb",
+      "category": "B",
+      "bytes": 191368,
+      "sha256": "f4f91a366860a8980706476956192ea8ac88710424135cf83a10eda3577d1e1f"
+    },
+    {
+      "path": "app/src/main/assets/models/band_lat_pulldown.glb",
+      "category": "B",
+      "bytes": 190044,
+      "sha256": "15d3a7875fd8b8a91d19ebd1bc0aed0accee4979e83cff82c2d8208cd9d466a2"
+    },
+    {
+      "path": "app/src/main/assets/models/band_lateral_walk.glb",
+      "category": "B",
+      "bytes": 188792,
+      "sha256": "8932375fc2b269b84be8fd0f1b526c3234f7db683be4d3205b0e4b66c43cc5db"
+    },
+    {
+      "path": "app/src/main/assets/models/band_pull_apart.glb",
+      "category": "B",
+      "bytes": 162180,
+      "sha256": "22183375ccdc984377fc9e5783b9fb4f50786f7d5817189c726216d6ca007364"
+    },
+    {
+      "path": "app/src/main/assets/models/band_seated_row.glb",
+      "category": "B",
+      "bytes": 186288,
+      "sha256": "7063c2ee833b773d5aa396839a231231e73c3a4ff8940c13732e0bce7c2cdf3d"
+    },
+    {
+      "path": "app/src/main/assets/models/band_squat.glb",
+      "category": "B",
+      "bytes": 189808,
+      "sha256": "8ff3b068da7e957549bcb7dca07efaed8fb2fd4ba932e3484b814da5ce61ff35"
+    },
+    {
+      "path": "app/src/main/assets/models/band_triceps_pushdown.glb",
+      "category": "B",
+      "bytes": 153424,
+      "sha256": "817885669bcd62865327eceab7afe6ceb48944ca7e7fba432163ff0a57cf5c27"
+    },
+    {
+      "path": "app/src/main/assets/models/barbell_back_squat.glb",
+      "category": "B",
+      "bytes": 229784,
+      "sha256": "c3f82cad186cc94217dbe80e848bd2d6478ac701f6d36a216f87465b32adefc4"
+    },
+    {
+      "path": "app/src/main/assets/models/barbell_bench_press.glb",
+      "category": "B",
+      "bytes": 199864,
+      "sha256": "9c858356b811eefdc71c7c6e4666353dfb7698b234d18dc9813fd19f30404103"
+    },
+    {
+      "path": "app/src/main/assets/models/barbell_bent_over_row.glb",
+      "category": "B",
+      "bytes": 187820,
+      "sha256": "4a76f036212d8751a335d10359a032a245a98315284110f2456725d9a9e4288e"
+    },
+    {
+      "path": "app/src/main/assets/models/barbell_front_squat.glb",
+      "category": "B",
+      "bytes": 231268,
+      "sha256": "29dd2b610b8390e901582198114bd68ca3693034f6cb9c2c0835da4fb53c7dbb"
+    },
+    {
+      "path": "app/src/main/assets/models/bench_triceps_dip.glb",
+      "category": "B",
+      "bytes": 169052,
+      "sha256": "c2d9926e7a0198d3d561af976560702308b766f7c9ad16a6e03dfa59c3864165"
+    },
+    {
+      "path": "app/src/main/assets/models/bent_over_db_rear_delt_fly.glb",
+      "category": "B",
+      "bytes": 167328,
+      "sha256": "48b5e950300bbab0745d06067bdff69c8dca16cb62fe11a3efc1b4a919a460b6"
+    },
+    {
+      "path": "app/src/main/assets/models/bird_dog.glb",
+      "category": "B",
+      "bytes": 197284,
+      "sha256": "a297bf4e2812947822845f4d6b23bfd73218b56f71bd07e2c5ad351ad078124b"
+    },
+    {
+      "path": "app/src/main/assets/models/bodyweight_glute_bridge.glb",
+      "category": "B",
+      "bytes": 186132,
+      "sha256": "6d4d9553b87b0dc88477f89cde27e7b6a99f9b1b2555d5fd800b344af99efeea"
+    },
+    {
+      "path": "app/src/main/assets/models/bodyweight_squat.glb",
+      "category": "B",
+      "bytes": 182720,
+      "sha256": "e117006fba4cf2c1a4973da535b67d5bce284436ca39c122c23a50c87419e5c8"
+    },
+    {
+      "path": "app/src/main/assets/models/bulgarian_split_squat.glb",
+      "category": "B",
+      "bytes": 199408,
+      "sha256": "4324f7fc0c5be4250cc2fa9db9362b504c8d381f9d269c59b957d14cdabc5b50"
+    },
+    {
+      "path": "app/src/main/assets/models/cable_bicep_curl.glb",
+      "category": "B",
+      "bytes": 164208,
+      "sha256": "091a656cfc958e3b8e918d84414d47f8a01a6566dc9ef3886df9d7716f777f8a"
+    },
+    {
+      "path": "app/src/main/assets/models/cable_chest_fly.glb",
+      "category": "B",
+      "bytes": 172668,
+      "sha256": "0029f1ebb5ec35295438256df07e4e8bda7ce2fa83d8f1d13c063d01893438e7"
+    },
+    {
+      "path": "app/src/main/assets/models/cable_crunch.glb",
+      "category": "B",
+      "bytes": 181340,
+      "sha256": "62f1b9e01ad4452588ef05c2b39c1809743485df5fe1aef35d66797857391534"
+    },
+    {
+      "path": "app/src/main/assets/models/cable_face_pull.glb",
+      "category": "B",
+      "bytes": 180080,
+      "sha256": "3bbf3dc8cd036cf393e92c68f03a269318a14e321a0f4f5dc1e12f53769edd99"
+    },
+    {
+      "path": "app/src/main/assets/models/cable_glute_kickback.glb",
+      "category": "B",
+      "bytes": 203468,
+      "sha256": "7e65b35e854e0b7ba24884c0753a8989592d774abe82bf9cf1a5b177c8fb6961"
+    },
+    {
+      "path": "app/src/main/assets/models/cable_lateral_raise.glb",
+      "category": "B",
+      "bytes": 162360,
+      "sha256": "7c57d49936219e0b21504b925f624bd0bef82995a6f3f7cc0a118b88c23acb51"
+    },
+    {
+      "path": "app/src/main/assets/models/cat_cow_mobility.glb",
+      "category": "B",
+      "bytes": 180316,
+      "sha256": "5cd8e85ebf3440c02833d37a9562088a14308c42e924f73245cd0b013b201694"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/ascension_sanctuary_c3_2b.glb",
+      "category": "B",
+      "bytes": 77160,
+      "sha256": "68332b3126a4fca9f367d8414c9b696f424da1b17faf27baa531dd88797fc1f9"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/character_3d_manifest.json",
+      "category": "B",
+      "bytes": 7087,
+      "sha256": "de0ca52178b94538d9f8ab0d19ffe837cfaae2a706346f351a1ea15ddeac7be5"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/god_ascension_character.glb",
+      "category": "B",
+      "bytes": 186764,
+      "sha256": "93cc2525ed674fddf930c79ef823866d3f3466453161b87ef494a7a238a096f1"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/goddess_ascension_character.glb",
+      "category": "B",
+      "bytes": 194112,
+      "sha256": "0541db819c4f44b0eb953827070ffe3fc906b16debcaa84c228d9c865b992bac"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/neutral_warrior_character.glb",
+      "category": "B",
+      "bytes": 187752,
+      "sha256": "ca286b2e10d409ac27f9a7c81603f9a534067eacd7fa86ba5ef4dbf6320bf389"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/warrior_rank3_c3_2b_mobile.glb",
+      "category": "B",
+      "bytes": 16490184,
+      "sha256": "8cc39ebfd90c4663f39b774b643e5300d14cf0ef5b66058a453d0090b5bc9c12"
+    },
+    {
+      "path": "app/src/main/assets/models/characters/warrior_rank3_vertical_slice.glb",
+      "category": "B",
+      "bytes": 5034140,
+      "sha256": "86c8f19c51aeda82c72693d8f26224676ef8fe866575e8d05d4aa94b7e6e0a90"
+    },
+    {
+      "path": "app/src/main/assets/models/chest_dips.glb",
+      "category": "B",
+      "bytes": 177724,
+      "sha256": "6887baec3be00f27e902b3e744f7add3dd4af525be3325c52c0817ba55012daf"
+    },
+    {
+      "path": "app/src/main/assets/models/chest_supported_row.glb",
+      "category": "B",
+      "bytes": 197376,
+      "sha256": "1ec5a6efcbd5fd5e2bd2ad0ee219a0b21bf6d0e5571de48b782fefebd266d6e3"
+    },
+    {
+      "path": "app/src/main/assets/models/close_grip_push_up.glb",
+      "category": "B",
+      "bytes": 200452,
+      "sha256": "5614c5dc8c7131c91778538c0b6c677bc52ccfa2f32845ce79e06be4e1c3e346"
+    },
+    {
+      "path": "app/src/main/assets/models/conventional_deadlift.glb",
+      "category": "B",
+      "bytes": 214852,
+      "sha256": "27af40170689b88ea4479510760d5ac0a4edaa7ad1d325e164a7833a36c70a36"
+    },
+    {
+      "path": "app/src/main/assets/models/db_hip_thrust.glb",
+      "category": "B",
+      "bytes": 212196,
+      "sha256": "e6b6d3fbba1b8fee3fb71fcbf63198777e8bd5422d29109e37eb0010a560288f"
+    },
+    {
+      "path": "app/src/main/assets/models/db_lateral_raise.glb",
+      "category": "B",
+      "bytes": 156192,
+      "sha256": "357588f8b0bb0433495623494296bf3205f83e6b880544577d415772b2cc065a"
+    },
+    {
+      "path": "app/src/main/assets/models/db_romanian_deadlift.glb",
+      "category": "B",
+      "bytes": 207120,
+      "sha256": "5d862d0e93758e4da729e320ca929681ef86f1bef566112a1e2d050c4ddb4fe1"
+    },
+    {
+      "path": "app/src/main/assets/models/db_skullcrusher.glb",
+      "category": "B",
+      "bytes": 160052,
+      "sha256": "2566561ccfdb6a4d1a5a1f7ae8cd9c3c8c0230a70e64aa27f3c4d3da4e20a6ab"
+    },
+    {
+      "path": "app/src/main/assets/models/db_standing_calf_raise.glb",
+      "category": "B",
+      "bytes": 155472,
+      "sha256": "880e7ce3274e84b00ed2e9de5f98dafa996b6e5d0ac3a15e03c3b2209150359f"
+    },
+    {
+      "path": "app/src/main/assets/models/db_thruster.glb",
+      "category": "B",
+      "bytes": 221784,
+      "sha256": "7ada97b7198ba2054148034d60cdbf7376ff0fc77a6313cfa79139f50ce0df7a"
+    },
+    {
+      "path": "app/src/main/assets/models/dead_bug.glb",
+      "category": "B",
+      "bytes": 164052,
+      "sha256": "da295af84aef48815b09d486807927ed849d56c8b0572d685d62b9cb3e1cadde"
+    },
+    {
+      "path": "app/src/main/assets/models/exercise_3d_manifest.json",
+      "category": "B",
+      "bytes": 179217,
+      "sha256": "f3fbe604b5ff6acd3a0d85d2752f3f3348b5192f586b29b6a79ac54a5558800a"
+    },
+    {
+      "path": "app/src/main/assets/models/ez_bar_bicep_curl.glb",
+      "category": "B",
+      "bytes": 162208,
+      "sha256": "891ce7bffe85c96261c921f5e775e07587acee26211c9e1bc22348e0d01b3532"
+    },
+    {
+      "path": "app/src/main/assets/models/farmer_carry.glb",
+      "category": "B",
+      "bytes": 201216,
+      "sha256": "05a25cf874f479135aa42a0c3ea534f4cd72af43944111f9a9ca50802e1b470a"
+    },
+    {
+      "path": "app/src/main/assets/models/flat_db_bench_press.glb",
+      "category": "B",
+      "bytes": 179724,
+      "sha256": "78203ad33b93d93e78f4702d895d468faefdf46a3b76787ed7cd68c662d38fe6"
+    },
+    {
+      "path": "app/src/main/assets/models/flat_machine_chest_press.glb",
+      "category": "B",
+      "bytes": 186112,
+      "sha256": "e0fcb41c91f1c99e9431e0838bda0b4ca9a23a5eacfb51aff69882211587bae6"
+    },
+    {
+      "path": "app/src/main/assets/models/forearm_plank.glb",
+      "category": "B",
+      "bytes": 185532,
+      "sha256": "150912c275fa40980428b767e6387903c0012003c77a45417828bdb82c9f1706"
+    },
+    {
+      "path": "app/src/main/assets/models/goblet_squat.glb",
+      "category": "B",
+      "bytes": 205440,
+      "sha256": "2d9aa8e068f7398671419a4ec780460b89be6c79caf3efe4ffaf510c4e1b74d2"
+    },
+    {
+      "path": "app/src/main/assets/models/hammer_curl.glb",
+      "category": "B",
+      "bytes": 148372,
+      "sha256": "e5d86ac7069a9b1e4b6e2a39f9159cb6994a79ed4160b9ea5189b998a5c3f644"
+    },
+    {
+      "path": "app/src/main/assets/models/hanging_knee_raise.glb",
+      "category": "B",
+      "bytes": 184608,
+      "sha256": "f0c1fd3973b6a43e14e21fd8fd2ddbd9061b192966344272bb3eca3a45676153"
+    },
+    {
+      "path": "app/src/main/assets/models/hip_90_90_switches.glb",
+      "category": "B",
+      "bytes": 146612,
+      "sha256": "e695cc4ffeac771cd64ec41ec844e8b5ddb70a66e4d24f75e6147d2cdb44a436"
+    },
+    {
+      "path": "app/src/main/assets/models/hip_thrust.glb",
+      "category": "B",
+      "bytes": 211192,
+      "sha256": "f5e840605c2ab9c03850687591c9c4c82aa1c9cea4127dd511749993387edbdf"
+    },
+    {
+      "path": "app/src/main/assets/models/incline_db_curl.glb",
+      "category": "B",
+      "bytes": 161668,
+      "sha256": "9b18d1c325d94723748b9fb70ce955ded6b572613f91058fba3df468d4a56169"
+    },
+    {
+      "path": "app/src/main/assets/models/incline_dumbbell_press.glb",
+      "category": "B",
+      "bytes": 181964,
+      "sha256": "81c141f078afd32095889c360623a7fa36d9acc5b2c520adf29809713b9e0f5d"
+    },
+    {
+      "path": "app/src/main/assets/models/incline_machine_press.glb",
+      "category": "B",
+      "bytes": 184504,
+      "sha256": "e01ead577628290e32b348fd8933b1398d05204fa5c3a2c59e3d479519c0fa91"
+    },
+    {
+      "path": "app/src/main/assets/models/incline_push_up.glb",
+      "category": "B",
+      "bytes": 175492,
+      "sha256": "822cb931fa6d0d02d774410435a6b57f627b64f10fad6c2e5b0af08586053f58"
+    },
+    {
+      "path": "app/src/main/assets/models/incline_treadmill_walk.glb",
+      "category": "B",
+      "bytes": 175224,
+      "sha256": "b009c4c0d5da548d0af28002f9091ebc63694f586b8776365c7520992e01b8f6"
+    },
+    {
+      "path": "app/src/main/assets/models/inverted_row.glb",
+      "category": "B",
+      "bytes": 174464,
+      "sha256": "4f8c90a3fadbbec500c41b1cab4375c37520bd3c4a701537e644a8e55d6a96fc"
+    },
+    {
+      "path": "app/src/main/assets/models/jump_rope_conditioning.glb",
+      "category": "B",
+      "bytes": 180420,
+      "sha256": "a70819ceb7d06d816a00ec0b53bef7b7f0d8d9a33f9ef28342091d5b03547a50"
+    },
+    {
+      "path": "app/src/main/assets/models/kettlebell_db_swing.glb",
+      "category": "B",
+      "bytes": 210304,
+      "sha256": "3ba60c7b1c1060a01af7a69523c7a3f4d313025ff8152a321467222f91bdf0c7"
+    },
+    {
+      "path": "app/src/main/assets/models/lat_pulldown.glb",
+      "category": "B",
+      "bytes": 188292,
+      "sha256": "7958fd4c304974538c0b7cbd93ef37616c356b9a93a587ecefc96a92c30342e6"
+    },
+    {
+      "path": "app/src/main/assets/models/leg_extension.glb",
+      "category": "B",
+      "bytes": 150256,
+      "sha256": "a81e3137e5b70f0d684218de28b97464cd7ddeb2a778a3d37439987bf3e9bae1"
+    },
+    {
+      "path": "app/src/main/assets/models/leg_press_hack_squat.glb",
+      "category": "B",
+      "bytes": 173768,
+      "sha256": "645c13812702745a93963a277b6fde5dbb34af009b0cb099ffc1a0e191e434d8"
+    },
+    {
+      "path": "app/src/main/assets/models/lying_leg_curl.glb",
+      "category": "B",
+      "bytes": 164000,
+      "sha256": "6ed475d9ab9946bd48a83e33f4d0dcc5870908fe42f52a0948083ad23652222e"
+    },
+    {
+      "path": "app/src/main/assets/models/machine_hip_abduction.glb",
+      "category": "B",
+      "bytes": 175448,
+      "sha256": "8b7b928287bc267d7d2400a9770cf212106e17970ab7347059108d8d08d0155d"
+    },
+    {
+      "path": "app/src/main/assets/models/mountain_climber_controlled.glb",
+      "category": "B",
+      "bytes": 178932,
+      "sha256": "bd422efa4e58f07e035f8bf2a74f8cda74dce60f3b55a92b78f57d55b3fc79e7"
+    },
+    {
+      "path": "app/src/main/assets/models/overhead_triceps_ext.glb",
+      "category": "B",
+      "bytes": 179672,
+      "sha256": "6aece44f258f783842a31d3bbeeae6f1840dc7815e38ebfccd85fbbe72e9af8e"
+    },
+    {
+      "path": "app/src/main/assets/models/pallof_press.glb",
+      "category": "B",
+      "bytes": 213224,
+      "sha256": "9822779e86976eeebc568b3ba6995637fc542e87515022fdc73829ba3d1b8490"
+    },
+    {
+      "path": "app/src/main/assets/models/pec_deck_fly.glb",
+      "category": "B",
+      "bytes": 167240,
+      "sha256": "6534fee100a8a54cea063f784b39a36af7a05805d5ee13360e3b5f3fd5a4e0c9"
+    },
+    {
+      "path": "app/src/main/assets/models/pike_push_up.glb",
+      "category": "B",
+      "bytes": 170716,
+      "sha256": "256a64a37cb278f33b09591df770911e3948444d26d164158741760399a8fca3"
+    },
+    {
+      "path": "app/src/main/assets/models/preacher_curl.glb",
+      "category": "B",
+      "bytes": 169920,
+      "sha256": "061a780747062a1b19f7016c5beb159f61d32a4b3fcdf723896f15a41a5bb13b"
+    },
+    {
+      "path": "app/src/main/assets/models/pull_up.glb",
+      "category": "B",
+      "bytes": 176424,
+      "sha256": "0fa760b95a9c61add26f2ceffd1e4932507807e5a1586b7799edd5108751c215"
+    },
+    {
+      "path": "app/src/main/assets/models/push_up.glb",
+      "category": "B",
+      "bytes": 170740,
+      "sha256": "f065f70de5cdb76951ab89333f17681bc8a3c39e988c7e7787af70a65fb95b63"
+    },
+    {
+      "path": "app/src/main/assets/models/recovery_box_breathing.glb",
+      "category": "B",
+      "bytes": 166944,
+      "sha256": "08b6adbdc086bc77a65bef3ae9de0cbeec1894ceb641b48abe1c6903f7c8e39f"
+    },
+    {
+      "path": "app/src/main/assets/models/recovery_foam_roll_glutes_quads.glb",
+      "category": "B",
+      "bytes": 196184,
+      "sha256": "539229de5c2c329d68d6a325070c35981545c742b9949717c0c957dba15eb68f"
+    },
+    {
+      "path": "app/src/main/assets/models/recovery_foam_roll_upper_back.glb",
+      "category": "B",
+      "bytes": 176868,
+      "sha256": "42aa8ff2ff2ea39c7ce25edb7b171b78bb77c55191bf738dd505479de8a3e08d"
+    },
+    {
+      "path": "app/src/main/assets/models/reverse_crunch.glb",
+      "category": "B",
+      "bytes": 166208,
+      "sha256": "02e39043ccc97c447c5c53fd314fb1f36ab22bbe3a1adb70b0d81dd90076d840"
+    },
+    {
+      "path": "app/src/main/assets/models/reverse_lunge.glb",
+      "category": "B",
+      "bytes": 175460,
+      "sha256": "04b4920e234c6649fe06467127f2d9f81652eaa5731676f8885c62fbe6c471de"
+    },
+    {
+      "path": "app/src/main/assets/models/reverse_pec_deck.glb",
+      "category": "B",
+      "bytes": 181592,
+      "sha256": "03e0c42c032a5d41121c354f539979c7e53b4c70f69acd120a401ed7823511f7"
+    },
+    {
+      "path": "app/src/main/assets/models/romanian_deadlift.glb",
+      "category": "B",
+      "bytes": 188412,
+      "sha256": "5bf96e799586fc067f113e803a3253b35de51d819b9fc2c3f355e849c3f2e5d3"
+    },
+    {
+      "path": "app/src/main/assets/models/rowing_ergometer_intervals.glb",
+      "category": "B",
+      "bytes": 241424,
+      "sha256": "f10f0ea92a01f46e56446310d5b0f308d5c06365aa30dbe67c59ffce33235eeb"
+    },
+    {
+      "path": "app/src/main/assets/models/seated_cable_row.glb",
+      "category": "B",
+      "bytes": 198492,
+      "sha256": "29dcfa00e4c95886c2515fb097c2ba0ea687a73ed0a1374df08ae0e464b2b791"
+    },
+    {
+      "path": "app/src/main/assets/models/seated_calf_raise.glb",
+      "category": "B",
+      "bytes": 146608,
+      "sha256": "206bc811e116d2dd5b8c6719a034954ec874c009540ca584cd51f0e6d5ece50c"
+    },
+    {
+      "path": "app/src/main/assets/models/seated_leg_curl.glb",
+      "category": "B",
+      "bytes": 166804,
+      "sha256": "463f8764057f0baab2e19e0190c07ac6495edfe1fad17943d0d89cc320a2b694"
+    },
+    {
+      "path": "app/src/main/assets/models/seated_shoulder_press.glb",
+      "category": "B",
+      "bytes": 194716,
+      "sha256": "9dba8602dfd5c0055647d12a696df0299c3cdb4ae47d17e4c418fa16da2c5ae7"
+    },
+    {
+      "path": "app/src/main/assets/models/side_plank.glb",
+      "category": "B",
+      "bytes": 165708,
+      "sha256": "59ff1295966af5973a43fba2f2e16c90ccee84b38cdcd1cb5c53035fbaa6f461"
+    },
+    {
+      "path": "app/src/main/assets/models/single_arm_cable_pulldown.glb",
+      "category": "B",
+      "bytes": 202092,
+      "sha256": "5c8e484c5088138b14c5251d450467bec4aa920c0ae37380aeec257deff12721"
+    },
+    {
+      "path": "app/src/main/assets/models/single_arm_db_row.glb",
+      "category": "B",
+      "bytes": 179776,
+      "sha256": "114170ec4caddf3837880e964f8276cfd1a7356716075c0954e353beea681b35"
+    },
+    {
+      "path": "app/src/main/assets/models/single_leg_bw_calf_raise.glb",
+      "category": "B",
+      "bytes": 155468,
+      "sha256": "17ae3c6ee42ab98629c0ad9ff081644eaac09346e4e160726365b80d24ee0e99"
+    },
+    {
+      "path": "app/src/main/assets/models/single_leg_db_rdl.glb",
+      "category": "B",
+      "bytes": 205636,
+      "sha256": "a0a26a29faf658fc7e68c8edc6edc706cb6ac400e77ca2d488eca78cd89306f7"
+    },
+    {
+      "path": "app/src/main/assets/models/single_leg_glute_bridge.glb",
+      "category": "B",
+      "bytes": 186136,
+      "sha256": "1b25d245bce5f48b9fd1dbcf73f93594209fbc990d67173a6aff7676746d6265"
+    },
+    {
+      "path": "app/src/main/assets/models/slider_hamstring_curl.glb",
+      "category": "B",
+      "bytes": 192040,
+      "sha256": "244285fdd4bde0420700315a7398e66e8d4e89ff5d14961ce0ad78329b7648ef"
+    },
+    {
+      "path": "app/src/main/assets/models/standing_barbell_ohp.glb",
+      "category": "B",
+      "bytes": 181580,
+      "sha256": "b17587cf5d591033edfc261c21f534a57d775b6f2eb21d7a4097185e62b84ece"
+    },
+    {
+      "path": "app/src/main/assets/models/standing_calf_raise.glb",
+      "category": "B",
+      "bytes": 142628,
+      "sha256": "1d1eb7a7e545a1fb1b3a0dbc2a307e2b527f47e463df4a8c3d09fbafa07a6680"
+    },
+    {
+      "path": "app/src/main/assets/models/step_up_glute_bias.glb",
+      "category": "B",
+      "bytes": 179400,
+      "sha256": "c8ff4db3ce22d15e4623db8b1ad4446becd8007b9f50204c5ba4b48a0569d706"
+    },
+    {
+      "path": "app/src/main/assets/models/straight_arm_cable_pulldown.glb",
+      "category": "B",
+      "bytes": 204748,
+      "sha256": "356e61656479cfb02775ac8c6e04dbc7789764b050dfa2ccbd73668130023457"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_biceps_wall.glb",
+      "category": "B",
+      "bytes": 162064,
+      "sha256": "37a2acc033635cf007eddd6df53b167daaa07b97116a73b343b9373851179be7"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_cross_body_shoulder.glb",
+      "category": "B",
+      "bytes": 160240,
+      "sha256": "ef373b3356ea2dd3311f064ef42e4770182fa829eaf39cf2a658ca2e4981cb7a"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_doorway_chest.glb",
+      "category": "B",
+      "bytes": 148700,
+      "sha256": "b98597c5c60becf407b0bcb6f183a2cbabd6b7ce01fb06b3fe88f082ae9146cd"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_figure_four_glute.glb",
+      "category": "B",
+      "bytes": 150668,
+      "sha256": "602e4276bec84e4fa9a52a9ce17864b3601eec6ec2a34bfdcd2f52a7461428bd"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_gentle_adductor.glb",
+      "category": "B",
+      "bytes": 145700,
+      "sha256": "62f998bae28307c3c2b7c8e55d75c65df8da9e31e9f24b52f6be76ee77bb4676"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_gentle_lat.glb",
+      "category": "B",
+      "bytes": 146428,
+      "sha256": "2b5714cf4d09c24a579f221dd995166701b2a567c34046e8311f1524b8bbc0b5"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_hip_flexor_kneel.glb",
+      "category": "B",
+      "bytes": 162684,
+      "sha256": "1b5a46429a69a6ecc07841be80c9c450cfd1149918922cafba0b94900e6feb2a"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_overhead_triceps.glb",
+      "category": "B",
+      "bytes": 147048,
+      "sha256": "3f5268ca5b7d0fd9ab21674235587f16eba703d09deb7b6c67d4244c2ae7c11f"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_standing_calf.glb",
+      "category": "B",
+      "bytes": 148456,
+      "sha256": "dfaef42ae13ee7be59e3dfdd456af31e321a843cde584a773c38c2e79cbc56e4"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_standing_quad.glb",
+      "category": "B",
+      "bytes": 147052,
+      "sha256": "74c731483fcbf0d892f67a8a10eecb6c15eb396fb9f6dadf5570a80dafe71c2c"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_supine_hamstring.glb",
+      "category": "B",
+      "bytes": 164056,
+      "sha256": "99b8d320e45631723b6d2566948f46c3123b06cbbefdc5ae107da34635009523"
+    },
+    {
+      "path": "app/src/main/assets/models/stretch_upper_back.glb",
+      "category": "B",
+      "bytes": 144080,
+      "sha256": "15d8ea08554dfd4e1b351b2161d3ccd7df2cd4637e85071e0528ef3214747b3f"
+    },
+    {
+      "path": "app/src/main/assets/models/thoracic_open_book.glb",
+      "category": "B",
+      "bytes": 164916,
+      "sha256": "d3ca598c19412d28eb79baa0762e4105376b338d3d70637af4a294e2eb2a6ef7"
+    },
+    {
+      "path": "app/src/main/assets/models/trap_bar_deadlift.glb",
+      "category": "B",
+      "bytes": 211092,
+      "sha256": "a27a59a287906a3551c69b7ed296e6404f7fbf78eda718493d2edd6156db6d41"
+    },
+    {
+      "path": "app/src/main/assets/models/triceps_rope_pushdown.glb",
+      "category": "B",
+      "bytes": 159348,
+      "sha256": "e521353276b492eb5af39fc23d52bc342863341410d8b8e07390a4c8f19b5469"
+    },
+    {
+      "path": "app/src/main/assets/models/walking_lunge.glb",
+      "category": "B",
+      "bytes": 188864,
+      "sha256": "039ff9874484346c680f058c1e70b8278fc8b2e436ca2cbf17333e185362ca95"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_ankle_mobility.glb",
+      "category": "B",
+      "bytes": 147144,
+      "sha256": "5845b2d6a96f7f45e8112c81def92e909cf6774388b79f19a824c60b272f7ca8"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_arm_circles.glb",
+      "category": "B",
+      "bytes": 159472,
+      "sha256": "95db501220973ccccecef71cd416a1e83c5d83a0061281ab37b4f5e06487802f"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_gentle_march_flow.glb",
+      "category": "B",
+      "bytes": 158804,
+      "sha256": "3be1255161bc20ab15901bd16d9163201c4cabe73882b33c5fbd71dedbadd7ad"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_hip_circles.glb",
+      "category": "B",
+      "bytes": 156708,
+      "sha256": "a3e31c3a147f273f47a445b4cd4125d969e6d826b47247084d07bd1c3f2f141e"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_leg_swings_fb.glb",
+      "category": "B",
+      "bytes": 162584,
+      "sha256": "948e1e107dc3ad19c957bc86248d5b6cdbd01b0081afa69350b4d555bf88b26a"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_leg_swings_lat.glb",
+      "category": "B",
+      "bytes": 163940,
+      "sha256": "9097d7d72374f763f0c95ff1c2c085d064081f25ded537d65d85f6e195f729c3"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_marching_knee_lifts.glb",
+      "category": "B",
+      "bytes": 176184,
+      "sha256": "e59ad427dbd1e07d6f36391d3dd69d7481c67c628c9579d61ccc2d5efeb61328"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_scapular_slides.glb",
+      "category": "B",
+      "bytes": 162656,
+      "sha256": "594155cea3b8b0880a850bcd0f1c2939d0b208e2f432c8ae52a9bce2fcf68349"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_shoulder_cars.glb",
+      "category": "B",
+      "bytes": 158084,
+      "sha256": "e28e470381cfa2302a6ec07aa2465e2edc9b6a553eb34b0d2980cdfcdd327d32"
+    },
+    {
+      "path": "app/src/main/assets/models/warmup_wrist_mobility.glb",
+      "category": "B",
+      "bytes": 142608,
+      "sha256": "b24855367cb75d467f25ce800a8d2998b025a1d5fee58e1aad7dd27b3fd37507"
+    },
+    {
+      "path": "app/src/main/assets/models/worlds_greatest_stretch.glb",
+      "category": "B",
+      "bytes": 179252,
+      "sha256": "2934336e3e41d3c33d866c4c8dadd2e654098807f47012a606d80ccf2a88c9dd"
+    },
+    {
+      "path": "app/src/main/java/com/example/MainActivity.kt",
+      "category": "A",
+      "bytes": 41182,
+      "sha256": "253c1b758aaec73cb35ba761c6aae356e1393723b42c1bb5f0e02d47bf2db20e"
+    },
+    {
+      "path": "app/src/main/java/com/example/QuickLogActivity.kt",
+      "category": "A",
+      "bytes": 9988,
+      "sha256": "4b976609b7991e8d814024b4e6e0c8099812e85487b859f6be5ab1e59e7fddf8"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/AiNutritionEngine.kt",
+      "category": "A",
+      "bytes": 87665,
+      "sha256": "6f69073f3a788f0ccd88928dae99b53b40b8d57fa59230d5b2f2e730d3ec0583"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/AscensionEngine.kt",
+      "category": "A",
+      "bytes": 68179,
+      "sha256": "2a265d74a93fd766d8f94ee36f5845c6926d779328cbc4137ea99bdbe5a0ded3"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/AscensionRpgEngine.kt",
+      "category": "A",
+      "bytes": 29814,
+      "sha256": "234eb98520e8ec7876984761d689672b6a687f2e7faa6dbb7b829a7e5c617f74"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/BeastAutomationEngine.kt",
+      "category": "A",
+      "bytes": 17781,
+      "sha256": "ec90dfc7d18babcddae7942deaa8cb4892bd55e9938c18089180a3ab03d86ff7"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/BeastCalculations.kt",
+      "category": "A",
+      "bytes": 25867,
+      "sha256": "92233c7e6752e3115b61264c86c219ff0ac4a19b6e184acef88cb39393ca2380"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/BeastCommandRouter.kt",
+      "category": "A",
+      "bytes": 12735,
+      "sha256": "76847082ecd3d61b50327eaec81f839740e939bd4a94e9e42dc3a2141ddbc128"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/BeastGuardianSafetyEngine.kt",
+      "category": "A",
+      "bytes": 32097,
+      "sha256": "d4db263c44a7c51c636c04b11c43296ca381e848d831d8a7b6af6b384b749a1e"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/BeastSmartSuggestionsEngine.kt",
+      "category": "A",
+      "bytes": 7856,
+      "sha256": "7fc36376b6edb6de47b413cbe443733049942c26d078d03e9b806c77bb42aa8d"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/BetaFeedbackBuilder.kt",
+      "category": "A",
+      "bytes": 3828,
+      "sha256": "7cf2c40cd48ab021bc802e2c3b28bbaf7213f8dfe48741f6aa3dfeecf05151ca"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/CultCommandEngine.kt",
+      "category": "A",
+      "bytes": 44408,
+      "sha256": "19764000d1358c6413b389d626671f9d7c6dd3ad483507b0cf6334c73f08f3c2"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/DateUtils.kt",
+      "category": "A",
+      "bytes": 5929,
+      "sha256": "39bda0f69202cf6928c239b0c009e66c697dc333f5e3f85c5e0fbcd9b76e315b"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/ExerciseTimerEngine.kt",
+      "category": "A",
+      "bytes": 6357,
+      "sha256": "63b99346f64027d0ff104653d47236024b4331ca027cc08883169edc68149d68"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/ExerciseTrackingTypes.kt",
+      "category": "A",
+      "bytes": 61161,
+      "sha256": "e325f05d2fa181c8e3780f08429868c309ed705bbb3c1a0bec0aafd4b61df0c4"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/FitnessCalculators.kt",
+      "category": "A",
+      "bytes": 3132,
+      "sha256": "7a11b757bab33e6c848bb56307ac1e0b1f7e7346c6e1429aa9c889e5ec2843ad"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/FuelScannerIntelligence.kt",
+      "category": "A",
+      "bytes": 25367,
+      "sha256": "9bad4b0d90f70e62fc61fcfbf2464be94d3f441dfee04b3c3b87a60fe70b3908"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/InBodyScannerEngine.kt",
+      "category": "A",
+      "bytes": 56705,
+      "sha256": "889d349f43ec43a65c067a0e5dd7c29c593b2c6a73576eb56706a4cfbb22093e"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/PersonalizationEngine.kt",
+      "category": "A",
+      "bytes": 35646,
+      "sha256": "9f323b55be6201e40569ea4f64a64ad29da6bfdf54702241b945896b880da8f9"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/PersonalizedNutritionEngine.kt",
+      "category": "A",
+      "bytes": 22822,
+      "sha256": "c53c7d417c4873b18d61b183c028df596471b5c7ae3aebe1260fdbc6818c3f31"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/PersonalizedWorkoutGenerator.kt",
+      "category": "A",
+      "bytes": 25062,
+      "sha256": "7175210dc879ac8d526c4833f808e6088f762e8422c8a1fcb5637b9c04fcf1f8"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/PrepRecoveryCatalog.kt",
+      "category": "A",
+      "bytes": 35263,
+      "sha256": "06c174136afc257f0ef140b1f6a564563fd6b9b84653dabf9a76281c8142be4a"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/PrimeWarmupEngine.kt",
+      "category": "A",
+      "bytes": 19557,
+      "sha256": "2600b8fba9bce4df1f2b4038142c0e6ac2643f45ad5a3899c24593bbbc6d9662"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/ResetCooldownAndRecoveryEngine.kt",
+      "category": "A",
+      "bytes": 16833,
+      "sha256": "4c9fd5a344283540dec9a8b5eec14ceb83c3eac8cf4c32bcd4561302c0f9f1be"
+    },
+    {
+      "path": "app/src/main/java/com/example/core/WomensHealthEngine.kt",
+      "category": "A",
+      "bytes": 28277,
+      "sha256": "71f552469355e747b88173150062464b6a9d7e38d81d93cec5a6d75ad3134cf8"
+    },
+    {
+      "path": "app/src/main/java/com/example/cult/CultIntegrationsHelper.kt",
+      "category": "A",
+      "bytes": 10898,
+      "sha256": "8af8d8ef75a9476ead677c59f49c6051f7a2926fe04ee401abb220949cef575a"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/AppCheckInit.kt",
+      "category": "A",
+      "bytes": 3079,
+      "sha256": "5daeb21ccbbf772bab8e9a56365491d188a8d71eaa165b71a35e7a517d0f7dd6"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/BeastRepository.kt",
+      "category": "A",
+      "bytes": 65434,
+      "sha256": "0ba82e17340735a04bf1d9c0e41ec178bc4176e5ca4fc25ffb01d814511996b3"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/ai/BeastAiNutritionService.kt",
+      "category": "A",
+      "bytes": 22021,
+      "sha256": "d58efb5250f187b69f8061a06ab93a4c3ce11ccb158fd2ca90878e5009a0b96a"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/ai/BeastCoachEngine.kt",
+      "category": "A",
+      "bytes": 32039,
+      "sha256": "a0c1db99685c69eac1dc60d6a3aa253c87c1e0bf436c5910b88c4f78ed5ec1d4"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/backup/BackupExportManager.kt",
+      "category": "A",
+      "bytes": 161194,
+      "sha256": "ed203feb139febb1c1506cfa5348157c971b1954653e27bbc2370a717d961cbd"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/backup/EncryptedBackupCrypto.kt",
+      "category": "A",
+      "bytes": 11161,
+      "sha256": "e0d85e094b973621656bacb40f7339daf8a06c7cb22065050901b825c82f5788"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/db/BeastDao.kt",
+      "category": "A",
+      "bytes": 43363,
+      "sha256": "56f1c2953dbd6adcc4b05e86a7be23c1391a20aca6c8ff8c0c9f2f7254613f2e"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/db/BeastDatabase.kt",
+      "category": "A",
+      "bytes": 49154,
+      "sha256": "3806a418115e4a40cf9c6dc93bd7086b14bffb6992121f7d45c45736f13f0a8d"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/db/BeastEntities.kt",
+      "category": "A",
+      "bytes": 44371,
+      "sha256": "431751e76a3f1f3f93af583f3c4b57a4725f8acb6f8adaef773810be41e5d427"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/db/BeastSeedData.kt",
+      "category": "A",
+      "bytes": 85419,
+      "sha256": "690a6bfb2d809c5ce7f8637c803119b58e561e92b5ed6cf203006286a852cc58"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/db/LegacyDataReconciler.kt",
+      "category": "A",
+      "bytes": 10837,
+      "sha256": "56931ae47fbc994c0941ab58b7d2b2bf3ce9d46532fb69e5ea25260c242401d0"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/db/UniversalExerciseCatalog.kt",
+      "category": "A",
+      "bytes": 68167,
+      "sha256": "93f8634474aab3644da00319ce28c5743cb35d46169acabb978b7c4bd6228904"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/health/BeastHealthConnectManager.kt",
+      "category": "A",
+      "bytes": 15835,
+      "sha256": "5a7b379dd9c8422c980ebe9cd6f8e129dad87da2b1ff29c85bbfb7920a13c043"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/logging/BeastCentralLoggingService.kt",
+      "category": "A",
+      "bytes": 74501,
+      "sha256": "a7529ddba484c33c2997edbdac85d3406a0475a0c5c4ba863562b3686b13d786"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/logging/WidgetPreferencesStore.kt",
+      "category": "A",
+      "bytes": 6106,
+      "sha256": "55ed7d895dee928b317153ff21ec25da5460159093a626326d80b4c30284339e"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/nutrition/BarcodeProductLookupService.kt",
+      "category": "A",
+      "bytes": 10332,
+      "sha256": "8ffaf0c5543cec095181a6044417e2c89a9bba8a9858f03967da14718af66878"
+    },
+    {
+      "path": "app/src/main/java/com/example/notifications/BeastNotificationHelper.kt",
+      "category": "A",
+      "bytes": 8384,
+      "sha256": "87f942d0a9b61e2ecf83df328f6082f8c5274622d03f2dfcb12d9b9fa7aaa0bb"
+    },
+    {
+      "path": "app/src/main/java/com/example/notifications/BeastReminderScheduler.kt",
+      "category": "A",
+      "bytes": 5175,
+      "sha256": "7b35c49ae8180354ee76df0268f41cc4c8e12cec2b276f56d3037e127a50aa9e"
+    },
+    {
+      "path": "app/src/main/java/com/example/notifications/BeastReminderWorker.kt",
+      "category": "A",
+      "bytes": 7707,
+      "sha256": "83f7384d2939da63a9d7974b4c348bb57ff2a0b71364620d721ea87ca6e1a42a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/BeastViewModel.kt",
+      "category": "A",
+      "bytes": 153585,
+      "sha256": "3bd1afc5ea32b4d4029c9ee445760c21f0eff16875a73a8d2294395893c1ee59"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/AchievementUnlockCoordinator.kt",
+      "category": "A",
+      "bytes": 6713,
+      "sha256": "30d42702ade93f410605651792fbd323863f2fc6a22ea7170fbed7cd4ea21a2d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/AscensionCharacterChamberStage.kt",
+      "category": "A",
+      "bytes": 50048,
+      "sha256": "de659dff4448c31b90961bef6ccb3da33caae7676348e409f35c6b20bdd0ca5a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/AscensionRankUpCeremony.kt",
+      "category": "A",
+      "bytes": 30140,
+      "sha256": "ba83ea4ab797c991f756b125215840cde50b5c96c1244ed65b522b252b0b699d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/AscensionRpgFeedbackComponents.kt",
+      "category": "A",
+      "bytes": 17201,
+      "sha256": "9615a267e9044833b28629861db8033c89ab884a856957ae78981772d269cae7"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/AscensionRpgHubComponents.kt",
+      "category": "A",
+      "bytes": 35051,
+      "sha256": "86d039fd4ba96993e339e8efd5810be8c82c365555324e32bbb7a817b8f0bd1a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/Character3DAssetManifest.kt",
+      "category": "A",
+      "bytes": 23446,
+      "sha256": "adffcbb08be7c3fff91c5df22beea06208e7655a24a942cad5c986df30e3aa5e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/CharacterCommandCentreComponents.kt",
+      "category": "A",
+      "bytes": 56106,
+      "sha256": "5b31d865fc79eb3dba8c69ecf5808bbc9201118d0a45f391f0d136377656b965"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/CharacterEvolutionAssetManifest.kt",
+      "category": "A",
+      "bytes": 39542,
+      "sha256": "f84eda07f01c17b34d596277a7fb0b704d74ff4e9f1224d662730f714f5bed11"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/FilamentCharacterViewport.kt",
+      "category": "A",
+      "bytes": 42239,
+      "sha256": "4d686bcf516335135144856afc0d76dffb8988bdcac6e7ce2a54ecb3e4c932c5"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/PremiumLoadoutComponents.kt",
+      "category": "A",
+      "bytes": 31800,
+      "sha256": "d6ac6d2cf363e240e7d2d35c325ab7a2b598cdb80d038cacd6843e0b366eaa7b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/RankUpEventCoordinator.kt",
+      "category": "A",
+      "bytes": 6621,
+      "sha256": "b3f2b62030ec436e7cf79f456ccc82ecc025ed10da28516122dbbe65ce299e0d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/character/TrophyHallCatalog.kt",
+      "category": "A",
+      "bytes": 15004,
+      "sha256": "5b3cd8f5177f95cf32427f0b10c8aa0a1cdcc418b8b5b63a7c365d03cb75a58d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AiMealReviewCard.kt",
+      "category": "A",
+      "bytes": 19504,
+      "sha256": "64ed27b0f9ebb44156d6109592b55c8ec40c6cee77e453c4524773f866c3cea7"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AnatomicalVectorArtwork.kt",
+      "category": "A",
+      "bytes": 30810,
+      "sha256": "aae95ba5f78c269be1cbbd5b432ccd9465ac323529acb281a1297952d5da4d0e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AscensionArtwork.kt",
+      "category": "A",
+      "bytes": 13649,
+      "sha256": "547a39a586f9ef4abdad3606272616bd58d37c27a6ba4288865056f2fba40108"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AscensionDesignComponents.kt",
+      "category": "A",
+      "bytes": 32091,
+      "sha256": "586f7c8228d0f2ce21f3d15769b4938d4a5e26708e1a836247c0deb34ec51c37"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AscensionFitnessComponents.kt",
+      "category": "A",
+      "bytes": 22433,
+      "sha256": "75e886d627422c6adca439db73b79d14e2ff43444a714ad3711e75ddf7a5e7ad"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AscensionNavigation.kt",
+      "category": "A",
+      "bytes": 13070,
+      "sha256": "f73ea1f47e7751108d10aeff3c2a7da738344551b0e7efb6cf71c54560a21731"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/AscensionOverlays.kt",
+      "category": "A",
+      "bytes": 52420,
+      "sha256": "ddf48488743ff277fb7eb36f9e2ef96dd9a525763cea50b713de0756f03f060e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/BeastComponents.kt",
+      "category": "A",
+      "bytes": 16699,
+      "sha256": "59f52a7f7874bbfc4064ba00715194ed4e2f9710b946882ed77973f18909f89a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/EdgeToEdgeDialogSupport.kt",
+      "category": "A",
+      "bytes": 4560,
+      "sha256": "8682c6e0e28a41afcb9e6aa3d3f846742d3b902a6bc9610b8f0a74ee0bdc7d36"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/InteractiveBodyMap.kt",
+      "category": "A",
+      "bytes": 13413,
+      "sha256": "8202a207c626f06c204c9e4b23c0292e81ab718ac297b23c23df0a98130cfdd2"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/scanner/FuelImagePipeline.kt",
+      "category": "A",
+      "bytes": 6745,
+      "sha256": "57bbcb287658872a5fa093d82e357e11a29ef0f9d5172f8fa222bc5ea0693bca"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/scanner/FuelScannerCameraOverlay.kt",
+      "category": "A",
+      "bytes": 40380,
+      "sha256": "8ae48a999f354898aac74b87db2ce27822593dcfd2b7ce29b7bc87849fe051f2"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/scanner/FuelScannerReviewComponents.kt",
+      "category": "A",
+      "bytes": 24751,
+      "sha256": "c59f5063b9fefc1d393ba178081b9a4fe67b62b1b340919f1a10d30dae186a39"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/scanner/InBodyDocumentPipeline.kt",
+      "category": "A",
+      "bytes": 41864,
+      "sha256": "f767d94eafa175fce927e6d1cfaee5d2b3e5ad068bc4a35c4858e9f005b19845"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ActiveWorkoutComponents.kt",
+      "category": "A",
+      "bytes": 41375,
+      "sha256": "6db8d00b063d43f398d2339532c4cd9c6fa085dfff9cae141bb4a3b41d2803f1"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ActiveWorkoutScreen.kt",
+      "category": "A",
+      "bytes": 29937,
+      "sha256": "9bab45e58ba4044a6ba23e28fadecef55303372ec582327b2ec865137c8df913"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/AutomationControlCentreScreen.kt",
+      "category": "A",
+      "bytes": 18678,
+      "sha256": "2679e73fe013d100f2640110e9a259eaf3429d6acb0edd31edf009aa1fbc9a55"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/BriefingsAndComebackScreen.kt",
+      "category": "A",
+      "bytes": 56717,
+      "sha256": "713273f5e5a5c26afc8580febb84d12969b002ccf245d93a9f2361b2950d7014"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CharacterEvolutionScreen.kt",
+      "category": "A",
+      "bytes": 61545,
+      "sha256": "8e7ea4fb364d1923930b7dc7b31420e030072b5268442156180b1bae333c6170"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CoachScreen.kt",
+      "category": "A",
+      "bytes": 13539,
+      "sha256": "42cc40d137949edea708581edfcd4328222af08b19f2186f668d58bf49e02caa"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CultAttendanceAndClassesTabs.kt",
+      "category": "A",
+      "bytes": 54735,
+      "sha256": "0fdf5bf98240ffeae0892792e2e670c683365c55b06b103f38ba7551215798e0"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CultCommandCentreScreen.kt",
+      "category": "A",
+      "bytes": 35467,
+      "sha256": "9ff655a8575b156d5947d8bfddefe32137ca322f7252b7b06aa3ed747fe65246"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ExerciseTimerComponents.kt",
+      "category": "A",
+      "bytes": 69608,
+      "sha256": "5d8284be289c68f53cd57d0679e40040fc611b8fc471ebc944ed1c61f255ff4e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/FinanceAndOpsScreens.kt",
+      "category": "A",
+      "bytes": 43683,
+      "sha256": "1e4829802d0a6b48eaf2eca06d89e6c856a354084597abd97f4ffd7c64964827"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/GoddessHealthScreen.kt",
+      "category": "A",
+      "bytes": 43462,
+      "sha256": "ebfb6b8e559247fcd59d97953c13cb3fb1e52b5ac4de22a3e6e978fd4800d887"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/GuardianSafetyDialogAndRecovery.kt",
+      "category": "A",
+      "bytes": 21641,
+      "sha256": "6eb37c79d5956eca35e9a07525d33e86ba851da90adcb53505e88b43e7ac0509"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/GymPreparationScreen.kt",
+      "category": "A",
+      "bytes": 14303,
+      "sha256": "74e91ed3cbdfc527d9d52b33373dd263cd862171fface1d1eeabab50a6a543b7"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/HomeDashboardPresenters.kt",
+      "category": "A",
+      "bytes": 6953,
+      "sha256": "21eb40e8830d1cadfbfd7993068a72c93bdc22a38c832f1ca9531834e3d7307a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/HomeDashboardScreen.kt",
+      "category": "A",
+      "bytes": 42361,
+      "sha256": "c22d3f883e3e0e39eb00e06ff52aca402bf7ab2fdcf06ae59716fb62e05a28b3"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/HomeDashboardSections.kt",
+      "category": "A",
+      "bytes": 54840,
+      "sha256": "d150f376e9f8885e7c21ba07385f4d678322903b117d98f6ce25c059bfffe836"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/HomeHeroAndMissionSection.kt",
+      "category": "A",
+      "bytes": 35923,
+      "sha256": "c825dcbfc849b897398a4575e77e0c54b467d8c652029e59951f821c247c865b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InBodyAndPhotosScreens.kt",
+      "category": "A",
+      "bytes": 62223,
+      "sha256": "158003f032f4765c4622935c2dbf1a998a390e9fb892960912c50152c3a94a64"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InBodyScannerComponents.kt",
+      "category": "A",
+      "bytes": 49857,
+      "sha256": "098de72db3926666d298f446be41d7c5d88203a1bc39d1592e135d22af212a7a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/LifestyleScreens.kt",
+      "category": "A",
+      "bytes": 45199,
+      "sha256": "8c5333a39eac7dcbce3bb2449f8bdbfaef8405d6d19c02aca9adcd61628d1533"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/MuscleMapScreen.kt",
+      "category": "A",
+      "bytes": 10150,
+      "sha256": "6a489a45d41159f358c9ee5e95dfd42502e3168b056683c56551e345016f50af"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/NutritionScreen.kt",
+      "category": "A",
+      "bytes": 102401,
+      "sha256": "f3fd9123fd16d14435d4f16e202acda9882236f92f8e0a3cbe1b00685158c13f"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/OnboardingScreen.kt",
+      "category": "A",
+      "bytes": 51133,
+      "sha256": "6cb255d95d4317e44c8270364e7ddddee0e743e7944c355300a327022c6511c2"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/PersonalizationCenterScreen.kt",
+      "category": "A",
+      "bytes": 30161,
+      "sha256": "a4d18bf394990915bfed695f8d15cd0c821f29f694208b6b7119fba8dfb0cd9d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/PrimeRecoverGuardianComponents.kt",
+      "category": "A",
+      "bytes": 48907,
+      "sha256": "de51a3821f667c7d479ec6aa78bf39ced3494685e78ced04a3fd6df52086a334"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ProgressScreen.kt",
+      "category": "A",
+      "bytes": 17114,
+      "sha256": "297b38df0eb47f8c4fe2801797206feccd66173440b618ab4bc34ac2973c8e43"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/QuickLogPanels.kt",
+      "category": "A",
+      "bytes": 37200,
+      "sha256": "ba053789aa13f1a55e9b9b2a24fecd0df9020a0804e834c9b281269aaf7ae3fe"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/QuickLogScreen.kt",
+      "category": "A",
+      "bytes": 50853,
+      "sha256": "ecc20688d9b92ef3543d36d63ac6cb91473b653b0cb669b6e7f3301764a195d8"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ReportsSettingsBackupScreens.kt",
+      "category": "A",
+      "bytes": 88842,
+      "sha256": "1dbfbdbb5a5f4ea20108c09cd9427aec9d934b3c47963370ff2e72c0ee1f5033"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/TrainExerciseDetailSheet.kt",
+      "category": "A",
+      "bytes": 19833,
+      "sha256": "726a34a826ccda4a9af8a55317091e664f52ff5fb9bff4aeb061bf7c04865bfd"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/TrainPresenters.kt",
+      "category": "A",
+      "bytes": 10632,
+      "sha256": "e44fdcf471f43f85fd807c9d5a400a40d24b3653084ee253f28a044e05969def"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/TrainScreen.kt",
+      "category": "A",
+      "bytes": 22247,
+      "sha256": "1874166bec2078c10b7090809702036a3e91643e54b2e1f3ace76c4e2b6b892f"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/TrainScreenSections.kt",
+      "category": "A",
+      "bytes": 52389,
+      "sha256": "711936567bb183b5a27f97e8c7e44bed3a26946875dc820a850741fd95e1e14e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/TrophyRoomScreen.kt",
+      "category": "A",
+      "bytes": 40675,
+      "sha256": "d4d1551199d4ef824c56cc5bd6070d4159d6fb3a1cbabe9ac04184c34d0568a2"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/VisionBoardAndJournalScreen.kt",
+      "category": "A",
+      "bytes": 18804,
+      "sha256": "2e3ccf5096834bc83d80d08adf083ed3016abf16412edd296ef1c57ff6c8f055"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/WrappedRecapScreen.kt",
+      "category": "A",
+      "bytes": 12969,
+      "sha256": "a393aad8e10b10a2f2d312ce5df42da442bb019b04c4799bfc2c2bf8531368ec"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/AscensionTokens.kt",
+      "category": "A",
+      "bytes": 8804,
+      "sha256": "128e12614f8deb26249c4d9ac0330a3a2599e6ea86597df36f457c18d29b2984"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/BeastMotion.kt",
+      "category": "A",
+      "bytes": 1727,
+      "sha256": "447d2c06f6de7742a4a891593e605252e3d82506928514b214823839acd6b5ae"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/Color.kt",
+      "category": "A",
+      "bytes": 2735,
+      "sha256": "afcfe07cb4aa868526e874b65cf5841ef77ace44749803ee745dff6616e3ae1d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/Theme.kt",
+      "category": "A",
+      "bytes": 18410,
+      "sha256": "ced39ef8475489203465ef3d2b31878662788ed10c6d0d9ed4ab16b6b53daa49"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/Type.kt",
+      "category": "A",
+      "bytes": 6349,
+      "sha256": "b27af45b3b4ca44ccc95b2ba0b33be5b502c4b493054f576f1e0da241a12d6d1"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/AnatomicalFrameTransformMath.kt",
+      "category": "A",
+      "bytes": 5689,
+      "sha256": "39087ec2e454f1657f6c4e43dfb9e0fff8d3df56b9d3f780e54a2d8d8275fb31"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/Ascension3DRendererStateMachine.kt",
+      "category": "A",
+      "bytes": 21050,
+      "sha256": "3d8df12642c50702f74f2577c1c779a7713d40e2a388f186809ce133ccd30d85"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/AscensionExercise3DCard.kt",
+      "category": "A",
+      "bytes": 31169,
+      "sha256": "3706d519848044a17c6f22a1fc05fcd74785b83a99913657179d95d44cc9a5d1"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/AscensionGraphicsPreferences.kt",
+      "category": "A",
+      "bytes": 2585,
+      "sha256": "773d7a866fdcad56c8b1f0b6496993bfa103e8a4d96acfe80ca3a98e979c0e25"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/AscensionHuman3dExchangeContract.kt",
+      "category": "A",
+      "bytes": 7852,
+      "sha256": "fbe2dc0e98c4d6fde0170908869b1534748616b7d65ce9a381b96107c78de913"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/Exercise3DAssetCache.kt",
+      "category": "A",
+      "bytes": 4248,
+      "sha256": "3f1b51cbc2bbeb1e0334f258e28d106f003202e2966dbd9d5e38bb65eefd89b1"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/Exercise3DModels.kt",
+      "category": "A",
+      "bytes": 42750,
+      "sha256": "0d7943c6329c16a2e136d77249fd5a7c8dd87ba8376390d739f5ee69c19ca041"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/Exercise3DStageDEManifestEntries.kt",
+      "category": "A",
+      "bytes": 28094,
+      "sha256": "a59d818bb0b399a4d0491545bead105af05153da73726e27592c4c88f0787b3d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/Exercise3DStageFManifestEntries.kt",
+      "category": "A",
+      "bytes": 18298,
+      "sha256": "c1c143a095e0765639233ea0b32667fc43ac2b6f6c5ec140b279e5db8a285928"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/FilamentCapabilityChecker.kt",
+      "category": "A",
+      "bytes": 2665,
+      "sha256": "3a88a2796555fa680bb65d94c3f6678132a7b3a27198126c17a5c403f4952c5e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/FilamentExerciseViewport.kt",
+      "category": "A",
+      "bytes": 34798,
+      "sha256": "7f995408ec608b5dfd247116697cac7d1de48f4117580a99e49aab1e3b201f0a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/three_d/FullscreenExercise3DDialog.kt",
+      "category": "A",
+      "bytes": 33210,
+      "sha256": "fd29e29007be9ef27f5577fc784ba8e562214eaaf669d75fbfaf1a78dc32bee5"
+    },
+    {
+      "path": "app/src/main/java/com/example/widgets/BeastWidgetSnapshot.kt",
+      "category": "A",
+      "bytes": 36193,
+      "sha256": "f4a2331f53344a90ed5cfd6ad597779243ae1ed0bb866968ce3bf23699b651c3"
+    },
+    {
+      "path": "app/src/main/java/com/example/widgets/BeastWidgets.kt",
+      "category": "A",
+      "bytes": 36775,
+      "sha256": "2ff9962d401a6a9d8460bd58872e17388eaf58542088fe7cae0562d8ad40c32e"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_ascension_hero.jpg",
+      "category": "B",
+      "bytes": 709764,
+      "sha256": "a2581641c45e4f5155bb0da2ab57de813156b58281b04f1034b7d035ee9b7160"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_0_initiate.jpg",
+      "category": "B",
+      "bytes": 68017,
+      "sha256": "28fcecf80aa13e489f5114ab0a113094e2b7ecf97d2777cc4d6499252678ac53"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_1_recruit.jpg",
+      "category": "B",
+      "bytes": 73348,
+      "sha256": "c41d77eceec1d11aa4caa5601de85ca6dd8181a9c13e13385b6ecb0b64c35297"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_2_warrior.jpg",
+      "category": "B",
+      "bytes": 82999,
+      "sha256": "b1948a3b3e2c2150245a01dfd20cdbc4293c1c7f190576a0fff9e9c0415d4ca2"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_3_valkyrie.jpg",
+      "category": "B",
+      "bytes": 96512,
+      "sha256": "ffbf7ec3d773132fb6882e5fda1f5092f5a31c9f9d76b5701aaa64e80afb145e"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_4_titaness.jpg",
+      "category": "B",
+      "bytes": 96821,
+      "sha256": "8a3744578087607b6cb2ceb72fe7b25dc5ba5e494da139307ae237420967525b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_5_olympian.jpg",
+      "category": "B",
+      "bytes": 112854,
+      "sha256": "516b262c00c503bb41c2fdf461c59a19167fc7411d0c446a46b56db0be4a1da8"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_6_ascendant.jpg",
+      "category": "B",
+      "bytes": 111763,
+      "sha256": "f05c499a34270e86fac743e6605df0c0c68e777a027a2ecb97f4b55045c52a93"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_7_demigoddess.jpg",
+      "category": "B",
+      "bytes": 137197,
+      "sha256": "3721d352ad7b02e575d29c5c39ccc77a4e8d6e40abeccff79389ba5a307068a4"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_8_greek_goddess.jpg",
+      "category": "B",
+      "bytes": 122979,
+      "sha256": "ab548f6d75d97aba550a7a7f8fda71434f640f9bc23258b7cb6bc051c4f094b7"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_goddess_rank_9_legacy.jpg",
+      "category": "B",
+      "bytes": 143432,
+      "sha256": "4bfa20f99e8021f017a6f5ac80e885764d1997bb440dd2b396ae252a756d8ce6"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_mission_arena_bg_1796541586231.jpg",
+      "category": "B",
+      "bytes": 639639,
+      "sha256": "69af76f44bb5a112251499a47ae98b2229d174e0ba4c4a6e0fbb739988d4fa4b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_0_initiate.jpg",
+      "category": "B",
+      "bytes": 66296,
+      "sha256": "1aa7f58e70713af6c55ed1985bb07380460e1b0d2e06e091fd622be73f585bdc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_1_recruit.jpg",
+      "category": "B",
+      "bytes": 78356,
+      "sha256": "929c58ba4b040b28e84a7ec8649e9365bec5fb1cb5304d3c083656538bd01b4d"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_2_warrior.jpg",
+      "category": "B",
+      "bytes": 88635,
+      "sha256": "6a3e00d4b51ebb4c3586badfd2e42b6bcc372989275a5b76f37a1712aa6e0ef9"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_3_vanguard.jpg",
+      "category": "B",
+      "bytes": 104944,
+      "sha256": "3a05089f652cf26f80e6827a38fb6a8d2b5ded06b151c07ed25bf771dbed22c1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_4_titan.jpg",
+      "category": "B",
+      "bytes": 97441,
+      "sha256": "6e7aa6151c494984af4eb389d83b8959fe8b0491a16539d2ebcbae402928c201"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_5_olympian.jpg",
+      "category": "B",
+      "bytes": 115493,
+      "sha256": "bd89c1d02ea17828bb91efac225d9b5a535553034a85431e3724ed41d28ecbef"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_6_ascendant.jpg",
+      "category": "B",
+      "bytes": 115092,
+      "sha256": "a83650fcc47276d1a9775d24b41f26563b80856589c83a288c8c76c97ef54210"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_7_paragon.jpg",
+      "category": "B",
+      "bytes": 148830,
+      "sha256": "af3d5894847055325e691bda02cafb3f3418ea793321231efa901de591973b0b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_8_sovereign.jpg",
+      "category": "B",
+      "bytes": 146907,
+      "sha256": "aeaf2f5572876ddd2bbf427d64746d808a995541a75019e8e95410cf366425fe"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_rank_9_legacy.jpg",
+      "category": "B",
+      "bytes": 157151,
+      "sha256": "f7e07a42abe14a7e250cf187d0c89e4dbc94aeffe59b4f8821495e16f548ec6b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_neutral_warrior_hero.jpg",
+      "category": "B",
+      "bytes": 711843,
+      "sha256": "5aaf3073c533b9422871da1fc0f03c79ac82a0c9549d908e250f77e8c395324a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_trophy_common_1796563118627.jpg",
+      "category": "B",
+      "bytes": 40742,
+      "sha256": "105a25f0c0fe86f106eb097472e2f1523fa5dc6257d7c6f79b0ef08b2b8a4436"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_trophy_epic_1796563119208.jpg",
+      "category": "B",
+      "bytes": 54155,
+      "sha256": "77b84d8fa0823491afbf80d2297fe21d855a27677763548040a58ba662f3e959"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_trophy_legendary_1796563094920.jpg",
+      "category": "B",
+      "bytes": 55264,
+      "sha256": "e61c4e6d2ed14dc0deb0cf4dccc4f35e7cc05f1b515b42a328c5369960296b4f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_trophy_rare_1796563118624.jpg",
+      "category": "B",
+      "bytes": 54863,
+      "sha256": "b0cc6b42c553b5ce4002513e849ccbd1966f0a01fac616f1d051c6f5fee31635"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_trophy_uncommon_1796563117941.jpg",
+      "category": "B",
+      "bytes": 56567,
+      "sha256": "5b693ac68f54c92bb9a170ca3b5dbec6ea9d027d896e5c7cf2245a0b12f44075"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_ascendant_1796558817590.jpg",
+      "category": "B",
+      "bytes": 619828,
+      "sha256": "472541121ecad2bb318dc1a25038a25fd4b99292adf0a5c4840f6fdcc91ac5c1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_demigod_1796558850014.jpg",
+      "category": "B",
+      "bytes": 608557,
+      "sha256": "bb07c6e62fd3e8ce24c5b585341e89445d0b7d641fb6264f3885749510ff8f26"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_greekgod_1796558850512.jpg",
+      "category": "B",
+      "bytes": 644173,
+      "sha256": "85c164363b11324e419158d69aff88357d5202819bb2acf78f280ca90df0da31"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_initiate_1796556954491.jpg",
+      "category": "B",
+      "bytes": 487778,
+      "sha256": "1f2fa8f019eabcca9a4fa0bfc15294c6a43bce7af13e4f0d21f225be1056d3e3"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_legacy_1796558849334.jpg",
+      "category": "B",
+      "bytes": 660659,
+      "sha256": "8b8b407301ae55452f32b4a79b64e4ccd5837991a7e4402df0e79a0e67e9b122"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_olympian_1796558816630.jpg",
+      "category": "B",
+      "bytes": 572199,
+      "sha256": "bd2c63476c7a5d0efa7d12f9a98ac212a981663323de187c7dc9384dd9322d35"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_recruit_1796558786006.jpg",
+      "category": "B",
+      "bytes": 531115,
+      "sha256": "e3322445c60d05d48044ce56b3bb00c22cf7e5f04658e870d407e4a26c262bfa"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_spartan_1796558786690.jpg",
+      "category": "B",
+      "bytes": 546201,
+      "sha256": "f9f67a593bfe3aea805c7a062ee0d69d71bbd825b7e71e84e4c52ca1a3da1da1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_titan_1796558813885.jpg",
+      "category": "B",
+      "bytes": 567156,
+      "sha256": "8a261b9e0389d0176c823928b6110dc9505d3533a1b31945daff22188f5e3ec8"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/img_warrior_warrior_1796558811456.jpg",
+      "category": "B",
+      "bytes": 551888,
+      "sha256": "0326d7e5a040cfac2af63b8d1e19686bf16303fd622cb629661a2036df8f641c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_activation_band_ext_rotation.png",
+      "category": "B",
+      "bytes": 15800,
+      "sha256": "fd682fe8cdfbd8532e348ef7ef2adb04fbe92c487328b28b3953633565640bdc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_activation_scapular_pushup.png",
+      "category": "B",
+      "bytes": 14009,
+      "sha256": "320be4d466961f1fa6acca74f2d418a25648596f7430007b44b67763d90a1e0f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_arnold_db_press.png",
+      "category": "B",
+      "bytes": 16684,
+      "sha256": "61e98959fdfed5260f75a9ddd1822678c672d81b34a4ffad5fc10838a7d3d298"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_assisted_pull_up.png",
+      "category": "B",
+      "bytes": 15175,
+      "sha256": "9fd1435e7dfc6a05ac7ab2448ab982c89a87a0fbd3b17641092d8d5ffbbc34c8"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_back_extension_45.png",
+      "category": "B",
+      "bytes": 12555,
+      "sha256": "03436779c05b9e063c3a2c21282f4c47ed2adbef3380eea136e17bb9eeb45dda"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_bicep_curl.png",
+      "category": "B",
+      "bytes": 15777,
+      "sha256": "9941c30642a3dccfe26716e76a41a43d90e82866573abcfbb228bfa4bc8f3b5f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_chest_press.png",
+      "category": "B",
+      "bytes": 14971,
+      "sha256": "c0063cbbf9cb07dcbb3004dfbb84000b75cc697fe594a4fcc1ee73b70bc22682"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_glute_kickback.png",
+      "category": "B",
+      "bytes": 15200,
+      "sha256": "e2e171b2455b653ee1c4833521fe37d28b955a2de96e1da82bb1683cfe961310"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_lat_pulldown.png",
+      "category": "B",
+      "bytes": 16102,
+      "sha256": "ef64112ea9f1efd79870b0b1d49b2cefde5015a52fa2a31e954b224cb54711ff"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_lateral_walk.png",
+      "category": "B",
+      "bytes": 14319,
+      "sha256": "8e19d1e8174dfb6259cb092f9a6a791ea8afdf8c08408b809bbcecd57c858f8a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_pull_apart.png",
+      "category": "B",
+      "bytes": 14825,
+      "sha256": "58ffdbcfc25d4cbfe2eb62d4dadb98fdd5656af3d3c022fac23cb30a836ddd06"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_seated_row.png",
+      "category": "B",
+      "bytes": 15083,
+      "sha256": "19d322b24069c29d974af3bf73c4b6d233fa7363ae269ea2048b1f6804e2b3d2"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_squat.png",
+      "category": "B",
+      "bytes": 13449,
+      "sha256": "30f2b0b5eb11d4661d5ca94003947037fb94926050da31af2368cfe858b2267c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_band_triceps_pushdown.png",
+      "category": "B",
+      "bytes": 15401,
+      "sha256": "8ff4716de7e00b01225b6f79d54aa32730ebae74d4d84d1a4c98610c83de7b4b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_barbell_back_squat.png",
+      "category": "B",
+      "bytes": 15172,
+      "sha256": "f662c81bf7b4c8e65da3fc658956fd5c79af7a12bd015903d382b06edd222b41"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_barbell_bench_press.png",
+      "category": "B",
+      "bytes": 17304,
+      "sha256": "83f96ea98e81ff0449d6a0d81a8d98f09b7f3da808517fe65f1b52f780efcdd6"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_barbell_bent_over_row.png",
+      "category": "B",
+      "bytes": 15149,
+      "sha256": "3f72278694cc4ccfc3d17a408d255e9c42f92e92fb35ee0b06a669e44390083d"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_barbell_front_squat.png",
+      "category": "B",
+      "bytes": 15128,
+      "sha256": "878e82a411ed003f9ca8482aa7438ab4d044ffb455f56c11f67f2bf4faf4b426"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_bench_triceps_dip.png",
+      "category": "B",
+      "bytes": 14203,
+      "sha256": "ed58c1eebca74446670497c607ead217c3f68119f265c1affe486fba769fa1f1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_bent_over_db_rear_delt_fly.png",
+      "category": "B",
+      "bytes": 15829,
+      "sha256": "ac68af95bc51c8d3733becdad9f99d459bb2d70140c00c7c5fba083671c3af92"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_bird_dog.png",
+      "category": "B",
+      "bytes": 13531,
+      "sha256": "a32f99fce2b9d0c9d282b468e229c880d05016be02d5e6f07b50e947e9fae524"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_bodyweight_glute_bridge.png",
+      "category": "B",
+      "bytes": 14536,
+      "sha256": "6b8b6b386dfba639ea28bb558906d6d9ff77ccf3ea589f6ec6d64c96776eb3fa"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_bodyweight_squat.png",
+      "category": "B",
+      "bytes": 13143,
+      "sha256": "cf79848b0bed8ac863d37f32de75b34fb75ab69a290b237cf364603e67186405"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_bulgarian_split_squat.png",
+      "category": "B",
+      "bytes": 13501,
+      "sha256": "0ed25394558e27da73634e31fee5c453a46f31d457d969b0cb7f7e05ba3b32c6"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cable_bicep_curl.png",
+      "category": "B",
+      "bytes": 14654,
+      "sha256": "b0172b51243323a2f966e831af48004a8084554fca07efe3e92b4f3bc45df653"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cable_chest_fly.png",
+      "category": "B",
+      "bytes": 15468,
+      "sha256": "fb6760e672984d9184db9e08931c04de44a2fa7ccb3f1a46f93ba33ccea87b15"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cable_crunch.png",
+      "category": "B",
+      "bytes": 14912,
+      "sha256": "085c8d1e0523a4970104ab58ce194feada980244c0b57a962a99ad83b1261910"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cable_face_pull.png",
+      "category": "B",
+      "bytes": 14700,
+      "sha256": "d0d2daa07ee55e9da12cfd707ba0eeb31706b39a888d1128aaf2cafd5336e99f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cable_glute_kickback.png",
+      "category": "B",
+      "bytes": 15697,
+      "sha256": "45e63911cae80ea4c354cab5cde20e748c89d5962c274de758224d26e783b64a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cable_lateral_raise.png",
+      "category": "B",
+      "bytes": 14866,
+      "sha256": "048ab71de3f9d150295a1771e0fadc6f85948f26132da24d863229e2b72958d4"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_cat_cow_mobility.png",
+      "category": "B",
+      "bytes": 14332,
+      "sha256": "406a0a9e72575a93df2fed4c8c6f95de4101350019de93a5d7d1ce9a753d6738"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_chest_dips.png",
+      "category": "B",
+      "bytes": 16192,
+      "sha256": "3a6679dcab4130e5cffe73aa75a34256ff5117076a1a8eae94099b23d537573f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_chest_supported_row.png",
+      "category": "B",
+      "bytes": 14511,
+      "sha256": "5d19f21c8b06bb3c25f5c0b7211a67ac99af2b3bf0d47397e74dd9af0e88ab76"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_close_grip_push_up.png",
+      "category": "B",
+      "bytes": 13212,
+      "sha256": "e74c75c65ab3b41b58ecfca8ccc93acaca0b8df47afd794239930871fc7a8e1b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_conventional_deadlift.png",
+      "category": "B",
+      "bytes": 13744,
+      "sha256": "4ec2c0ddcf218bb8491996c1bcc7310ea6ad2d86aa76c9699dfda56b3be54173"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_db_hip_thrust.png",
+      "category": "B",
+      "bytes": 13235,
+      "sha256": "abf4288f55af4afeaf8d79f3ecd4d11a51a4c5fc17c0b7b2fcd83c6ffa7d8c3c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_db_lateral_raise.png",
+      "category": "B",
+      "bytes": 15561,
+      "sha256": "c4df9818f01137293be03057f068632f5c2993d1098d086b701b702202dd9f93"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_db_romanian_deadlift.png",
+      "category": "B",
+      "bytes": 13788,
+      "sha256": "4bceb8280130a78d62fc7d08ab1fca5ea021981ab6134476c7258f94cf7d4c77"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_db_skullcrusher.png",
+      "category": "B",
+      "bytes": 15295,
+      "sha256": "2ffbe324458a358d3a52f1e780315bbf904a50d8de07f3ebd1b54c83544cee56"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_db_standing_calf_raise.png",
+      "category": "B",
+      "bytes": 13406,
+      "sha256": "06b752708e45b9405d01d97e46c18e89d157205eb393483a9af9e47ab390b962"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_db_thruster.png",
+      "category": "B",
+      "bytes": 14459,
+      "sha256": "d2d84a15bc8e7695131ead50eb759b2675ff37067d08fa244272f11fef1cc903"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_dead_bug.png",
+      "category": "B",
+      "bytes": 14402,
+      "sha256": "ddaa385ae1a81f02fd1b0592827fc6869adf8b0f66c4a3bf01a5bb163ff14a96"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_ez_bar_bicep_curl.png",
+      "category": "B",
+      "bytes": 15431,
+      "sha256": "c4dc2724c4c74a2ec08f9178b31771230b16ae8f69e12b04c9b4eb2aac62a750"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_farmer_carry.png",
+      "category": "B",
+      "bytes": 14540,
+      "sha256": "7e5168894fe8bd4fe7d969cc9362cb1efabe907b01e9ced56f0ced29d17ba7d6"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_flat_db_bench_press.png",
+      "category": "B",
+      "bytes": 15508,
+      "sha256": "25da954be622e40c0f6b2bafa0728518e5bcc66796e39b43274fad0e69928057"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_flat_machine_chest_press.png",
+      "category": "B",
+      "bytes": 14107,
+      "sha256": "c4d7473cc255d23e06f00b1538da8139cba75067e4716ce47a6f93f40abf22a1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_forearm_plank.png",
+      "category": "B",
+      "bytes": 13642,
+      "sha256": "d3828afe87203abef7bb05a5733228623beea1b2bf51f93167755952ad22a1d9"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_goblet_squat.png",
+      "category": "B",
+      "bytes": 12833,
+      "sha256": "44c30bc83b48161ae4c5936b706509ef763b7363a88811c2f726309dc481ba0a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_hammer_curl.png",
+      "category": "B",
+      "bytes": 14999,
+      "sha256": "8ceccaf18458a1407aa78a78d20d2ea23ec9da0948978f14599a04de083df3e0"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_hanging_knee_raise.png",
+      "category": "B",
+      "bytes": 13299,
+      "sha256": "abf047b5f80837d932254c1478b23792bca2a8cf7e090bf82a05e031084f5315"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_hip_90_90_switches.png",
+      "category": "B",
+      "bytes": 12663,
+      "sha256": "15e1cf9851b8b47375dd81389317c6734897523c693e39ca037995f3ab2db7a1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_hip_thrust.png",
+      "category": "B",
+      "bytes": 12656,
+      "sha256": "d9c6f5667a9f84eb547c73e958cb23bdf87b2f76e9a2e794a0136234f16e16b3"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_incline_db_curl.png",
+      "category": "B",
+      "bytes": 15696,
+      "sha256": "a5566df0636d6db6a7ad3b3c41c1947fe4be0796689516d0f1cdc7b12daab24a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_incline_db_press.png",
+      "category": "B",
+      "bytes": 16834,
+      "sha256": "91658d7c58cd619296a7c9bcfc94dfc0cd9f04084d07eab9bc909938a2baa098"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_incline_machine_press.png",
+      "category": "B",
+      "bytes": 15345,
+      "sha256": "fe2e17137988ebb2e2fb826810ad1a39bab33714aa10257b88efa09444cb42d2"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_incline_push_up.png",
+      "category": "B",
+      "bytes": 12651,
+      "sha256": "060eabd394956f70e33551104d1be2785baecb60a9bc0dca6f704858ecec6059"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_incline_treadmill_walk.png",
+      "category": "B",
+      "bytes": 14541,
+      "sha256": "47edbe36cff5e316f67e67260cc098cdba2c1c4d4721b55a431cc2b9cee8a3a7"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_inverted_row.png",
+      "category": "B",
+      "bytes": 16021,
+      "sha256": "2d317aeb7a1f08e81ea62d40453dd266926f754d34c14467749622dd2e56a1fc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_jump_rope_conditioning.png",
+      "category": "B",
+      "bytes": 13601,
+      "sha256": "e980f7bcadd73523cb59ccfb4467f2952c80f5444038ed61f4f4fb27e7cda2a4"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_kettlebell_db_swing.png",
+      "category": "B",
+      "bytes": 13583,
+      "sha256": "612fba29a45e7106fc46a70096b2a7ee412a400380d2cd681b43e9ba267d17e1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_lat_pulldown.png",
+      "category": "B",
+      "bytes": 14030,
+      "sha256": "debc3a1759d6927aff2c86d7003240ca020c873a0f5e428a80fec62f755a5924"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_leg_extension.png",
+      "category": "B",
+      "bytes": 14287,
+      "sha256": "2a409fdf336ce7ec5890bf784e24bad9944b10e60d55adf8689d416d42834174"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_leg_press_hack_squat.png",
+      "category": "B",
+      "bytes": 16879,
+      "sha256": "af7adbabcf0cb4d7729eab6ef74a299c75e43bb5a9c34b464e1f2cba1438058a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_lying_leg_curl.png",
+      "category": "B",
+      "bytes": 15449,
+      "sha256": "33248464b1836cf64ef5aa44025c0f745e9ac19fbe4728b7e0b3587e1d5d1868"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_machine_hip_abduction.png",
+      "category": "B",
+      "bytes": 14154,
+      "sha256": "e8d21e1ef74182768e55293c093820f893f974a80eb3e1600af6859ffa09700c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_mountain_climber_controlled.png",
+      "category": "B",
+      "bytes": 14052,
+      "sha256": "83316a874cf7712d77c842bc0b4d7556993fabb949e7b834216175e2112e8a29"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_overhead_triceps_ext.png",
+      "category": "B",
+      "bytes": 15553,
+      "sha256": "1922489091bb3d728481d77d724301314e8f016ce09506c8f6f04b3338092a7f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_pallof_press.png",
+      "category": "B",
+      "bytes": 14190,
+      "sha256": "47d2f1172ee574579aea574ffd11b5b9aea3fd34bc5efa93cfd05b8a2674bf12"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_pec_deck_fly.png",
+      "category": "B",
+      "bytes": 13409,
+      "sha256": "e267717dd516fcc8b6bd434cb8e30705ce39cba8c0c1ffb78600efce3b01aabc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_pike_push_up.png",
+      "category": "B",
+      "bytes": 15062,
+      "sha256": "8c4d682cc64e6549b32359348d7b77356b2f7cd3895c84df01a21e06f1ceda39"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_preacher_curl.png",
+      "category": "B",
+      "bytes": 13513,
+      "sha256": "aef55e5b7e4d5e08b306ebbdee641c2386b7abf11e509831acb887602114f7cd"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_pull_up.png",
+      "category": "B",
+      "bytes": 15114,
+      "sha256": "ee4b30e0d7b837c6bba9bb4d68e93879dd04f17e39deb2ea783dd2f648bd31dc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_push_up.png",
+      "category": "B",
+      "bytes": 13661,
+      "sha256": "bb315c4fb4043c15b27c885ccb2d9a833b1151d2e2ff76b9e47a3be23ac323bc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_recovery_box_breathing.png",
+      "category": "B",
+      "bytes": 14783,
+      "sha256": "afc958bc66d412b7b57f32d16c9db3ba7f874c91d1cd43afa02ca502dd85798b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_recovery_foam_roll_glutes_quads.png",
+      "category": "B",
+      "bytes": 14193,
+      "sha256": "b682fae6d1e0a1cf9b03e5e00ee8a3c9300ad22cef1f5b2a113c55caca494173"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_recovery_foam_roll_upper_back.png",
+      "category": "B",
+      "bytes": 13357,
+      "sha256": "795f6a644a02fb145cf71a996610b589a7bd1b79b47b1f08f8e31e2e48d9f312"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_reverse_crunch.png",
+      "category": "B",
+      "bytes": 13467,
+      "sha256": "14ade45fd06078cc38f1aec1ad3ac47be993c6b0df1b40325270c6ad041a7fae"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_reverse_lunge.png",
+      "category": "B",
+      "bytes": 13145,
+      "sha256": "595b10a78c657c2550ae24c1eb7bad7d98678d7a5b75bdcd69507f2d72351a9d"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_reverse_pec_deck.png",
+      "category": "B",
+      "bytes": 13983,
+      "sha256": "110db48d63da04621e9386b8107103a6e23eba72bfe9f8f167d8cf583b42fa7a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_romanian_deadlift.png",
+      "category": "B",
+      "bytes": 15238,
+      "sha256": "639c10d34ce62443293cd477220d88303eeb8add5ed6e042d959803360dd50d2"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_rowing_ergometer_intervals.png",
+      "category": "B",
+      "bytes": 15904,
+      "sha256": "0af37390aaab5b9458db07e01348fb923411b8bb08c01a389a38f8628b1d590e"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_seated_cable_row.png",
+      "category": "B",
+      "bytes": 13698,
+      "sha256": "4cbe952e00098eeab60d48c345af472f11ec9072a694848182bd2466ba7f1110"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_seated_calf_raise.png",
+      "category": "B",
+      "bytes": 15042,
+      "sha256": "74115520fcc4c0ec2c3bcd04382af97f9fe8f32d0425a4bb4a03ff839737a5e1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_seated_leg_curl.png",
+      "category": "B",
+      "bytes": 13755,
+      "sha256": "10ab4e25f8d8d0734662040a9dd231ef25cac8677a5c86d0f0f470f9615caeea"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_seated_shoulder_press.png",
+      "category": "B",
+      "bytes": 15919,
+      "sha256": "06d23e85aa6f7ff78302dfc9798c016e0a10fe000164a9272e10b72c6d142779"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_side_plank.png",
+      "category": "B",
+      "bytes": 13951,
+      "sha256": "1180c1dec347d615f069c2ad87cd3ed5fe3035d35df82c27bc6289e9ac9db7fd"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_single_arm_cable_pulldown.png",
+      "category": "B",
+      "bytes": 14833,
+      "sha256": "51bd16d5070229338dadbd2e203cfea8e17aa4d110e91cc4e06fa096da1497b1"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_single_arm_db_row.png",
+      "category": "B",
+      "bytes": 14673,
+      "sha256": "163cff300b2c269a53168e2fb50723a594b4be618aaae9685d91c4e41d5877c4"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_single_leg_bw_calf_raise.png",
+      "category": "B",
+      "bytes": 13766,
+      "sha256": "ddcf88317bb06e7c2a34921bf3679b13ff6ec1e221284496aaa6328e4439c02b"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_single_leg_db_rdl.png",
+      "category": "B",
+      "bytes": 14677,
+      "sha256": "ec94ed96fe8e4d63a4ec3704d2ed8d7c7f15e7c08ec1987f5a7213452c5b6e86"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_single_leg_glute_bridge.png",
+      "category": "B",
+      "bytes": 14623,
+      "sha256": "9187879930d8f53b7eb4f496503351d4b6f05f626889144fe60f9e0d89885ff7"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_slider_hamstring_curl.png",
+      "category": "B",
+      "bytes": 13902,
+      "sha256": "96d3b679d0344c0e27f67e7eca53b36ae009bc1c5900f0c4f8f61eee2d2390cd"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_standing_barbell_ohp.png",
+      "category": "B",
+      "bytes": 14917,
+      "sha256": "48f2fe99c3f8b12bbb0c4b3bcfd273105b10d4671b52ea33c5e4eb9518c78147"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_standing_calf_raise.png",
+      "category": "B",
+      "bytes": 15845,
+      "sha256": "251de60a8a51545879e37b652aa05a511326c921e100f889553764c5074dccb2"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_step_up_glute_bias.png",
+      "category": "B",
+      "bytes": 13531,
+      "sha256": "ca17c5dbfff52d3baf130ddbda21431a7736354d1aa557fb197dda2df6621497"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_straight_arm_cable_pulldown.png",
+      "category": "B",
+      "bytes": 14545,
+      "sha256": "eadc78d1e962d9f42cce13f8362a0150adfab876d3e766e642d47a14823dbd0d"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_biceps_wall.png",
+      "category": "B",
+      "bytes": 15644,
+      "sha256": "4c9e655b4ac085c107bba1864c025f454afc39e8b7bca220b7c539d308bd262a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_cross_body_shoulder.png",
+      "category": "B",
+      "bytes": 14125,
+      "sha256": "d54fa131910ed8888461b0f0afd7d6c42ad546f4c52a778165dfb8d4c8d1cf53"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_doorway_chest.png",
+      "category": "B",
+      "bytes": 15723,
+      "sha256": "e2616921eba06413441ea4aff7d564d03ef0dc3efc278a1f9f13fb54ecaa682e"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_figure_four_glute.png",
+      "category": "B",
+      "bytes": 12069,
+      "sha256": "0caea1427a30a71dc5300a250bfd0171f5e911c951b67d3d8ce4dbf9684e429a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_gentle_adductor.png",
+      "category": "B",
+      "bytes": 14393,
+      "sha256": "dfedaabc6ca4c15eed5f024b731a7bc67e758a519b4138e9aa9af21e6c0ebe86"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_gentle_lat.png",
+      "category": "B",
+      "bytes": 15321,
+      "sha256": "8bcda9469efe6b09c88cd4b60f0e78f15383a9a3dae1b50ffc53da15db1f536f"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_hip_flexor_kneel.png",
+      "category": "B",
+      "bytes": 15458,
+      "sha256": "23accb4feed8fc51c515959e5e3621ee58c59035ed1961128999c0143d088c28"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_overhead_triceps.png",
+      "category": "B",
+      "bytes": 15125,
+      "sha256": "c0ee71111f0a970347144c2ae8ffb61d77aab81cb23aeebb390f97498ccfc1bc"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_standing_calf.png",
+      "category": "B",
+      "bytes": 15583,
+      "sha256": "c916d017e8e041101f602f82afa8c7af104562b3d1c5203589701551c6a3359a"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_standing_quad.png",
+      "category": "B",
+      "bytes": 15151,
+      "sha256": "533d5f91a2c03c900600f48e49e55259daac6233d9e423080aeb872425edced7"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_supine_hamstring.png",
+      "category": "B",
+      "bytes": 14474,
+      "sha256": "6ab413380b676706ff6becc37753b6a57e180d06ad5676646acb3aa37ca57140"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_stretch_upper_back.png",
+      "category": "B",
+      "bytes": 14158,
+      "sha256": "dece284d654bec25bc6d4940313cfbdb81525391ba5b8f2be9915b631979ad03"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_thoracic_open_book.png",
+      "category": "B",
+      "bytes": 12318,
+      "sha256": "f5e4eda2c223d4fb623df5824ddbbd5e9bb519a2e0ebb5c40491152724dd157d"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_trap_bar_deadlift.png",
+      "category": "B",
+      "bytes": 15131,
+      "sha256": "1c924591816c0902a053147473e2d22832d08adaa09eefae92397fa37398d25c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_triceps_rope_pushdown.png",
+      "category": "B",
+      "bytes": 13951,
+      "sha256": "7b6a2d039d7cbb30a8dfe76d0d6702dcc7222fe1e5c4af602b4a85e347e0096e"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_walking_lunge.png",
+      "category": "B",
+      "bytes": 13337,
+      "sha256": "619e3bafa8d5c8b971f955936bdf3263256d673795ef1119fc75bd7fcc2e5881"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_ankle_mobility.png",
+      "category": "B",
+      "bytes": 15743,
+      "sha256": "f58b0548d818a8092bbcd7685a78b5790265c22e0190c819a2a8ce11cf0be8b6"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_arm_circles.png",
+      "category": "B",
+      "bytes": 15923,
+      "sha256": "a663126e954c70b2d2beca32162eb156bb12fa57783cdd2297d4f17ef4ed9b15"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_gentle_march_flow.png",
+      "category": "B",
+      "bytes": 15567,
+      "sha256": "19d676a9f0899d98048df51cffcfea2d27929a7593ce6142b0ffb84850138e00"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_hip_circles.png",
+      "category": "B",
+      "bytes": 15846,
+      "sha256": "e405089e5d03703f3fc99de77e8033e86103fd7e9ac98e0f8ee4468763d98a54"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_leg_swings_fb.png",
+      "category": "B",
+      "bytes": 15239,
+      "sha256": "fe0f5f666f2f5360b854ae862a28a7341f066468e2c6d3f0f5b69865f615533e"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_leg_swings_lat.png",
+      "category": "B",
+      "bytes": 15974,
+      "sha256": "3f3095c8c183c7f4a5d350aaad6974a49676080f961bd366dcb24a2b63321aaa"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_marching_knee_lifts.png",
+      "category": "B",
+      "bytes": 15024,
+      "sha256": "1cd2a3a14d31a8286f1f03f6a95c4093043692182fef65a47c747c0a4c7424a4"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_scapular_slides.png",
+      "category": "B",
+      "bytes": 16752,
+      "sha256": "2faf8a5f4886cb8ef579889768317c38f3cf80286c9e0dbf56d035e3d4ea58d4"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_shoulder_cars.png",
+      "category": "B",
+      "bytes": 14520,
+      "sha256": "a6c25a7f0c6c83f501842c0e5124eb08c493d9a310beed1e721c2b64b2024556"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_warmup_wrist_mobility.png",
+      "category": "B",
+      "bytes": 14674,
+      "sha256": "972103bff49a4b0a61d3946e0dee2f24bc15d601c9eb6f8e701497f41cd8ae3c"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/thumb_ex_worlds_greatest_stretch.png",
+      "category": "B",
+      "bytes": 13379,
+      "sha256": "173aafa29b2843a94b12257f5ebdb83246ead926401fd51b0a1359a04abd4c69"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_background.xml",
+      "category": "B",
+      "bytes": 780,
+      "sha256": "814cc4f813cff80eff4cb1b850e4d38a9fb2d057eaa7ca55d7d378207e193265"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "category": "B",
+      "bytes": 1382,
+      "sha256": "bd374e9c736ae0bbe51654e712550ad2de7f05e344e590b0bff831e62d74cc4b"
+    },
+    {
+      "path": "app/src/main/res/drawable/widget_card_bg.xml",
+      "category": "B",
+      "bytes": 302,
+      "sha256": "66b7a9dab6f5cab03d9965606cabd5256cf1e6058f6bb6074dd1170b76b81d2b"
+    },
+    {
+      "path": "app/src/main/res/drawable/widget_pill_accent.xml",
+      "category": "B",
+      "bytes": 234,
+      "sha256": "a3df7733f3fe9f98cb523b1d482abb3eb1ba907eef19bf7b69f7efd234318fb5"
+    },
+    {
+      "path": "app/src/main/res/drawable/widget_pill_surface.xml",
+      "category": "B",
+      "bytes": 307,
+      "sha256": "4d097ba53e76bb1b2714113d3019013806ee2c4bebb0ce720e78ae50e4ba71e1"
+    },
+    {
+      "path": "app/src/main/res/drawable/widget_progress_bar.xml",
+      "category": "B",
+      "bytes": 622,
+      "sha256": "1d4e4ee0ba3aa4a4d22fedab552c8a95ba4ba6bde5e648158168b88970fa2e5f"
+    },
+    {
+      "path": "app/src/main/res/font/barlow_condensed.ttf",
+      "category": "B",
+      "bytes": 49464,
+      "sha256": "fd581f8f99e827430f921e90752503eb5ddae09b9fe812c4ff72765613b29f56"
+    },
+    {
+      "path": "app/src/main/res/font/inter.ttf",
+      "category": "B",
+      "bytes": 66592,
+      "sha256": "db2007cac3f58427030755b0ff368cceef98dc503cf6d3d2aa366a4743f9749f"
+    },
+    {
+      "path": "app/src/main/res/font/jetbrains_mono.ttf",
+      "category": "B",
+      "bytes": 57404,
+      "sha256": "a187c78346862e42584d87a3b9d681b4f76860e8ccf0227ac970b1ccdc9df25c"
+    },
+    {
+      "path": "app/src/main/res/font/outfit.ttf",
+      "category": "B",
+      "bytes": 32856,
+      "sha256": "c14fbf03939aa05d26753f15ddee1be3c36ce5aeecb35591aad5c8c6d0a9f7bf"
+    },
+    {
+      "path": "app/src/main/res/font/plus_jakarta_sans.ttf",
+      "category": "B",
+      "bytes": 29468,
+      "sha256": "3632e5fe3fbece3917f7347ba91fbb6fa06d120af55b387f1e2067c170f92faf"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_body.xml",
+      "category": "B",
+      "bytes": 2863,
+      "sha256": "dbe54593ee3e26059db2c70e7fa580c773db575f2ac2ae0bdfd1bbca33d3e501"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_command_centre.xml",
+      "category": "B",
+      "bytes": 5399,
+      "sha256": "e864358a4da2222ae390406a76faf5edd09828c98ff4ca5781ceac81aff4114e"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_cult_attendance.xml",
+      "category": "B",
+      "bytes": 2388,
+      "sha256": "b8fdb12f7ea31b2de6275d64d800ddeccac1a53918d6133588cb3952647cc88d"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_cult_membership.xml",
+      "category": "B",
+      "bytes": 2538,
+      "sha256": "dc125477b529e8e4bc698e98be5949e76b91b9b9dfa7e16a45baa1536a6d20eb"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_cult_mission.xml",
+      "category": "B",
+      "bytes": 3433,
+      "sha256": "224f42f521a43963105829129101b37428a24aa1e9a6c65bed152efdc7f02092"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_cult_value.xml",
+      "category": "B",
+      "bytes": 2368,
+      "sha256": "d120afba19ee413be7c25eedc43c324b49e47b91b211450347a6decfd214983c"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_discipline.xml",
+      "category": "B",
+      "bytes": 2939,
+      "sha256": "4d61c9a2adce5b1a1f85d7ef669c6ce15e4001bb3dfeafcd437b30341fa18bf4"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_hydration.xml",
+      "category": "B",
+      "bytes": 4945,
+      "sha256": "40b2051be78b3069753112273d05f1326cc12ceddf9cad0ec523f1e8e116094f"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_motivation.xml",
+      "category": "B",
+      "bytes": 1881,
+      "sha256": "58535292644826d1efb5567d5a948058b4368880c1d626885d013e061fd7ac5a"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_nutrition.xml",
+      "category": "B",
+      "bytes": 6453,
+      "sha256": "8005dbcde882738eb31000cdf3d1786f5fe4b2c2f50f940c7c74ee342f9570cf"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_rank.xml",
+      "category": "B",
+      "bytes": 2406,
+      "sha256": "3e3d21ef9bf18a9deb46061ca48efd4f3eab1d974339d4093ce9bdf875a8d448"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_recovery.xml",
+      "category": "B",
+      "bytes": 3926,
+      "sha256": "7210d586cf39fae8db566c2e1cd1a98fc9ff5c9c8d5f714a3b3d1a3d70874f32"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_supplements.xml",
+      "category": "B",
+      "bytes": 3328,
+      "sha256": "0845a6e1bfe683223e6a22c97c0b96f64c7432a9a9cc36233ac5394fcdfcf36f"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_transformation.xml",
+      "category": "B",
+      "bytes": 2410,
+      "sha256": "dbbb3a3cfa67df1b917960b66d213117fdd1252f79ea5d58b0a2a5116574a9ff"
+    },
+    {
+      "path": "app/src/main/res/layout/widget_workout.xml",
+      "category": "B",
+      "bytes": 12953,
+      "sha256": "24cc7d0574374430f06120a41580e244a2a5285e976994b2df1deccc1e63fcfa"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "category": "B",
+      "bytes": 344,
+      "sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "category": "B",
+      "bytes": 344,
+      "sha256": "6d0988175971f41bdc83eadb144af3d84c40052fa125e90edbe7d89227be4b25"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "category": "B",
+      "bytes": 3588,
+      "sha256": "646ecdb494c71011c1fd50be31d79fe46fea1b5d8a8133afae6b411f176c076c"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "category": "B",
+      "bytes": 4455,
+      "sha256": "e48fdd2ad8d0b3b875576d5436556b521af02a54d36a99a35e69918ab012d4e8"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "category": "B",
+      "bytes": 2300,
+      "sha256": "651c24face97bcc778616f33707034239a088e528a8eba8e977b71449c8f68c0"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "category": "B",
+      "bytes": 2845,
+      "sha256": "07504bdb23302d8104c136ba1ba6c9fa90e230009a62a9619927f54dcdfb3b4b"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "category": "B",
+      "bytes": 4884,
+      "sha256": "3d2d754f7ffadf08059525f2176630dbd1729fa7e1efa1ebb8ce1f8a6d789b90"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "category": "B",
+      "bytes": 6184,
+      "sha256": "e5206707b95d33563c9ee4f3443236a1a59212d4e577e681dedbb4ae46569963"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "category": "B",
+      "bytes": 7407,
+      "sha256": "eb41409edee24661f83de253cae867dbc552024459c98d6b905d3a3f369e0769"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "category": "B",
+      "bytes": 9427,
+      "sha256": "00ea3da214ce75814e989f6946c06cdb92d0bda4e5f73a30736ad0d38770bf5d"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "category": "B",
+      "bytes": 9875,
+      "sha256": "1eae97bdea5d9db177528125e997fe58cfe06d1c9893c79025a1bcdd0dcad6eb"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "category": "B",
+      "bytes": 12741,
+      "sha256": "65895ee66c7965ce686353b0c2f559ea8155abe9e1d7a17ee1c4c7657b517e74"
+    },
+    {
+      "path": "app/src/main/res/values-night/widget_colors.xml",
+      "category": "B",
+      "bytes": 563,
+      "sha256": "aa57f90983a9c88026bbfac947badc0a5255495ba29c728474c9abdda5761eb2"
+    },
+    {
+      "path": "app/src/main/res/values/colors.xml",
+      "category": "B",
+      "bytes": 53,
+      "sha256": "4a4c717851e4efe9480ce860ed4e5ec959ea11750527e17280c2b8df7d2c9cbc"
+    },
+    {
+      "path": "app/src/main/res/values/firebase_applet_config.xml",
+      "category": "B",
+      "bytes": 188,
+      "sha256": "97e9049a31a72ee491ad2eb63899651bd01023c1aea63923e82c93ad24341be0"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "category": "B",
+      "bytes": 4079,
+      "sha256": "dbf6dd4cf4f4384e9a9d97944369efee360fb62b44e559e0c297b1bc3e12520f"
+    },
+    {
+      "path": "app/src/main/res/values/themes.xml",
+      "category": "B",
+      "bytes": 349,
+      "sha256": "7730faaa9f9a31ab8a24b5446b09bb6449e08b39f753bc24da9080f38e3116ab"
+    },
+    {
+      "path": "app/src/main/res/values/widget_colors.xml",
+      "category": "B",
+      "bytes": 563,
+      "sha256": "edd8ac65787ba2b0bef6606589ee1740f2b3a9132bf82d23cb554a4171dbe559"
+    },
+    {
+      "path": "app/src/main/res/xml/backup_rules.xml",
+      "category": "B",
+      "bytes": 547,
+      "sha256": "76a2d3fd50da67ebcb74dbdbf2b7a9fcddd2b8ee9149b88364d5e9ce308dff9e"
+    },
+    {
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "category": "B",
+      "bytes": 756,
+      "sha256": "9cf0d84e60f6ddde00ea727f5db5d0a50234c353d1d7cb1889208801eab30033"
+    },
+    {
+      "path": "app/src/main/res/xml/file_paths.xml",
+      "category": "B",
+      "bytes": 304,
+      "sha256": "d4534309db04ea8edfb3d00e9c777ebe1117f1fc4f89ffb62e1f0f726cb45767"
+    },
+    {
+      "path": "app/src/main/res/xml/shortcuts.xml",
+      "category": "B",
+      "bytes": 2490,
+      "sha256": "92b9587429e0be357564f0a5291f1b66d6864d373d458494de75e5d08884bc0a"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_body_info.xml",
+      "category": "B",
+      "bytes": 471,
+      "sha256": "73e361c92e73e56be0b90b9d2b92a17c0a0e3f2a235cad7245707ba0eeb261af"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_command_centre_info.xml",
+      "category": "B",
+      "bytes": 491,
+      "sha256": "b37494a23bf1e6833da9d0ecfe18d74723c954d182377bbe6bf65c0d80e5ba68"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_cult_attendance_info.xml",
+      "category": "B",
+      "bytes": 493,
+      "sha256": "acb2a62ae0f1ed5fe5df2fd4ecc5725c57865679938670b26eebf943b9808b25"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_cult_membership_info.xml",
+      "category": "B",
+      "bytes": 493,
+      "sha256": "9012ab29f2e95cc4eec13c524d309d7e4ba4b994c2e44ee178d0e44e3a535c5f"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_cult_mission_info.xml",
+      "category": "B",
+      "bytes": 487,
+      "sha256": "149be48cda40850ac801915e4152bb15cf37c38207efe3364ea0cef00b5f7c81"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_cult_value_info.xml",
+      "category": "B",
+      "bytes": 483,
+      "sha256": "4ddb14f92820b5dbfeedfcebd21d62da879a363c77af2017d231ff8a175d921b"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_discipline_info.xml",
+      "category": "B",
+      "bytes": 483,
+      "sha256": "f98d21359ba1d7aeeff20b1091677d99f897440d5a99abf77e8ea2d7f2c43019"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_hydration_info.xml",
+      "category": "B",
+      "bytes": 481,
+      "sha256": "d3ae60bb7b2714d020970827a0cf7356c6dcc5b62e2220917d1d0946d6aa622f"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_motivation_info.xml",
+      "category": "B",
+      "bytes": 483,
+      "sha256": "155d57d759f157d5369a2d84dbf7993577817e88d0b3e116bd16ac23cb2b1f09"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_nutrition_info.xml",
+      "category": "B",
+      "bytes": 481,
+      "sha256": "adcb98cfee41beb282fd1e416da27b7996f1d45da473b9b4c2d516038d55fe38"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_rank_info.xml",
+      "category": "B",
+      "bytes": 471,
+      "sha256": "0fc3058674adce3af2a966faddda4c507a4f6b59e4a4922e2dc8dba0d51a4fe9"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_recovery_info.xml",
+      "category": "B",
+      "bytes": 479,
+      "sha256": "54ccad2dcae9936a09a77c963fb794cef440f6dc27b759e132b45eaf84399d04"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_supplements_info.xml",
+      "category": "B",
+      "bytes": 485,
+      "sha256": "48ac15e3c4108f8dbd331eeebb3384b0ecb89c2cfe304b4f49851bdc9e2d27cd"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_transformation_info.xml",
+      "category": "B",
+      "bytes": 491,
+      "sha256": "d9995f0309922df74d36174c4c9ec3a3af394c3df75cf45af196fbbc0907b62e"
+    },
+    {
+      "path": "app/src/main/res/xml/widget_workout_info.xml",
+      "category": "B",
+      "bytes": 477,
+      "sha256": "729a0c40c50ae44e942dd30235354c088537e6cbf38ac2dc75ed9d01d7fe045f"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionDesignSystemUnitTest.kt",
+      "category": "A",
+      "bytes": 5646,
+      "sha256": "fb03a314410cf7edc760ccb7dada53fc69e32b363b3256489ca956ad24755aa1"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase2UiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 8728,
+      "sha256": "32968743146439e17c46a92f55d85b2b62a390f781d1b98f4c65a53c834df71a"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase2UnitTest.kt",
+      "category": "A",
+      "bytes": 8478,
+      "sha256": "199a75cd3ee888628fabc190ebab9b045170b684516bf4d905bf09ed5b7845e6"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase3UiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 9983,
+      "sha256": "94e27350491887af1acfe9b63a6b425313346c5774290eb327ee8c0fa0af429e"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase3UnitTest.kt",
+      "category": "A",
+      "bytes": 13284,
+      "sha256": "052d6d53ba751df6d33725f58b0f84aae01db11500e90db8b37de21ad786097d"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase411SingleFlightLoadTest.kt",
+      "category": "A",
+      "bytes": 12073,
+      "sha256": "b7d74722cf55c95255e61f14a8b22bb5184a08163322986ae21d7c5c3eca7ba2"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase41StabilityTest.kt",
+      "category": "A",
+      "bytes": 9792,
+      "sha256": "cf3996746054e8a9116bdd148bd01c76978490dda21ef223237a1cb482ccbf34"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase41UiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 10167,
+      "sha256": "cc657a2627e21edf5a2474f833a9efcfc2455c3711a6590379d7468ca54d84b3"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase4UiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 10558,
+      "sha256": "cfc1ce89353acd09c9b97c51ae837cf226a40b939339987e9f7c61d4b9cee530"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase4UnitTest.kt",
+      "category": "A",
+      "bytes": 7056,
+      "sha256": "bb514193770ecfbaf6aba767d797da8c0d366bf40f0f5b5f78ce5598d6e281d0"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageAUiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 9279,
+      "sha256": "19d61131ae3ff9fa55068980a9b925f0cfa25f2a0c156822205a74923d37a426"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageAUnitTest.kt",
+      "category": "A",
+      "bytes": 9514,
+      "sha256": "83811cbc05d0a4da3f303c1895a08c96d8cc349d995cbca110b7262ebbaab98b"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageBUiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 11345,
+      "sha256": "3de3640b2d83b6b5c3f6e9b1b4344b26f95565c4ac914dda886ca895fe4beeac"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageBUnitTest.kt",
+      "category": "A",
+      "bytes": 9084,
+      "sha256": "2ac34c17ad5564b93a1a3832dfa17a303883b30ebbffe7ab9e2b07f69b970aee"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageCUiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 11136,
+      "sha256": "37e7640d08f9307930dd84ecca1f14ce808ecef90038c63912f6564e6558037f"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageCUnitTest.kt",
+      "category": "A",
+      "bytes": 13759,
+      "sha256": "2df1e844966c02788d16ba473083325e6b413ae9482b147b712d96afaaf837fa"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageDUiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 9796,
+      "sha256": "de4f5fc2f756fe0f891ab85891c3daf4e84af2cfaf784d5402310bc1f9f1fe5f"
+    },
+    {
+      "path": "app/src/test/java/com/example/AscensionPhase5StageDUnitTest.kt",
+      "category": "A",
+      "bytes": 12328,
+      "sha256": "6bf0bec6ae3b7d763302c1f7d2639a19591343034c9f21e161efb3b226b4422b"
+    },
+    {
+      "path": "app/src/test/java/com/example/BeastAscension2UnitTest.kt",
+      "category": "A",
+      "bytes": 12551,
+      "sha256": "c55b4c00619afaf6b80b614ab79f4da7db2f8a33873de309e3c5bec0d4860625"
+    },
+    {
+      "path": "app/src/test/java/com/example/BeastCalculationsUnitTest.kt",
+      "category": "A",
+      "bytes": 5583,
+      "sha256": "603ce044494bccf9fdf0c81f9cccd2b35ec6801b991ae5436832c1bea1d4733b"
+    },
+    {
+      "path": "app/src/test/java/com/example/BeastCultCommandUnitTest.kt",
+      "category": "A",
+      "bytes": 14070,
+      "sha256": "3c10b7d25e6be57d97d94b04843ec9a34d2396d5b265b81292c038e0173696ba"
+    },
+    {
+      "path": "app/src/test/java/com/example/BeastDatabaseRobolectricTest.kt",
+      "category": "A",
+      "bytes": 23735,
+      "sha256": "50a832f0ca3934f3c62cd28746d27f446bb8752f3e6486dda7f7e1f05891b98c"
+    },
+    {
+      "path": "app/src/test/java/com/example/BeastPhase2UnitTest.kt",
+      "category": "A",
+      "bytes": 13792,
+      "sha256": "53135dfb608751b6afe48a4b81232c3c98e013f2abcb89fd460cc6e6cb9dff72"
+    },
+    {
+      "path": "app/src/test/java/com/example/ExampleRobolectricTest.kt",
+      "category": "A",
+      "bytes": 588,
+      "sha256": "f4c7bb40937a4481c79e38fdaacf3e4eb968273937c8a3d924c907b4485ff733"
+    },
+    {
+      "path": "app/src/test/java/com/example/ExampleUnitTest.kt",
+      "category": "A",
+      "bytes": 325,
+      "sha256": "23f42e47e120caa28734bae3302e7277bbd805e597302f7cb79354641d441cdb"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase55MigrationAndUiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 20109,
+      "sha256": "aa626ec3598f4268ebb35abd74c0dbdea4676ecefd72c2077e370b2d411c27c1"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase55PersonalizationUnitTest.kt",
+      "category": "A",
+      "bytes": 29017,
+      "sha256": "822b4d09b1c357353d6091fc2b064d102a6532cd56bf6d080d3f2ac107a5002a"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase56FriendsBetaUnitTest.kt",
+      "category": "A",
+      "bytes": 23644,
+      "sha256": "131c2ae0bc74ec7aa921b6b20d52bc64b00e4afaecc3feb58e12d047b1dc63b2"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase56SecurityAndUiRobolectricTest.kt",
+      "category": "A",
+      "bytes": 19434,
+      "sha256": "94ead09f1cd25f588b43352f690e10fdf8bed2fd492d8a71a898c0c80adf48f5"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase571HeadingVisibilityRobolectricTest.kt",
+      "category": "A",
+      "bytes": 17369,
+      "sha256": "0423a6878f2858ff623c6c767f1fc10570ba2942a8ba76013cc5a69db7ad1b8f"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase57ReleaseCheckpointRobolectricTest.kt",
+      "category": "A",
+      "bytes": 8767,
+      "sha256": "f92496cad6b8d04860df3a33238fbdfa6febf886348439efa877d89a94eeb6c0"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase583DLibraryStageABTest.kt",
+      "category": "A",
+      "bytes": 19204,
+      "sha256": "387c249e3e5e3b1ee5610b165d859106a7acb90357d0c7243331f0014d891ceb"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase58Complete96Exercise3DTest.kt",
+      "category": "A",
+      "bytes": 9808,
+      "sha256": "846efa0c6bd14c541bc84d3cf35c31946508334b6041d138f7131d9afbab096f"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase58FPrimeTrainRecoverGuardianTest.kt",
+      "category": "A",
+      "bytes": 21526,
+      "sha256": "2eecc58bacd3a762e9cebdd7183a01bba8a5e782e8dc78e5e88848abf885ce51"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase58GAscensionFieldTestAcceptanceTest.kt",
+      "category": "A",
+      "bytes": 30217,
+      "sha256": "16bb50afbfb13fe9851f79c8df7c9477ee9fde9258cbec52b94e8af89990d938"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase58StageC3DExpansionTest.kt",
+      "category": "A",
+      "bytes": 17560,
+      "sha256": "858132cd58fb8c9b7743c7e60b7a9e312d062e853e6f60f61380e8a9ff297860"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase591ResidualCorrectionsAndJourneysTest.kt",
+      "category": "A",
+      "bytes": 57524,
+      "sha256": "f777ad2523b8bdbce0143b6d359df28fbff04d11a80b83692e24b0df4c4fa84f"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase59UniversalPersonalization15PersonaTest.kt",
+      "category": "A",
+      "bytes": 46742,
+      "sha256": "976d847bf8ee81f43a4e6161ad0bf2772256cd77b356f8801d3899bdb941db48"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase61Nutrition50CommandAuditTest.kt",
+      "category": "A",
+      "bytes": 23193,
+      "sha256": "4ca41848f83fa2cf17f18e2a3a4835c9e0b43d37a7561d026a91e3eccaf4f1ab"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase61PersonaEndToEndLoggingTest.kt",
+      "category": "A",
+      "bytes": 10270,
+      "sha256": "945dab5a006642b2209c8f722d6adae34c848b5530a1faa5d9b33b518fca0ff6"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase61WorkoutUndoMigrationPrivacyTest.kt",
+      "category": "A",
+      "bytes": 30961,
+      "sha256": "909f64c17d4b3e7457ac5854a3ba0a514d633597abee952e8e17c7ca5ff625ea"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase62NutritionReliabilityAndFuelScannerTest.kt",
+      "category": "A",
+      "bytes": 12349,
+      "sha256": "04d98cbb346ee3df248f1a76f0edd7a51ceccfe732df79838ff1385bac3cbba5"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase631PrivacyBackupTest.kt",
+      "category": "A",
+      "bytes": 13886,
+      "sha256": "df4e2168f36b545ad1968038fb158ba6c1ae8cef50074fbe2abc502fab5d4ef7"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase631WorkoutDurationTest.kt",
+      "category": "A",
+      "bytes": 1339,
+      "sha256": "56767404f1a9d62b478ea3840b9aed2dc1abc04a9763a8cd4419f995efb9e103"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase6AiNutritionEngineTest.kt",
+      "category": "A",
+      "bytes": 17703,
+      "sha256": "8aa0876dd8c605ebccfc05f2028ed80e93cc6388053d94a6e6f5bc0f0a5cb0a5"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase6PersonaRegressionTest.kt",
+      "category": "A",
+      "bytes": 9500,
+      "sha256": "0b4f8b1308714f5140aacdfcb74557c0946f7963551ae97f657e4cb3cc008dbf"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase6WidgetsAndQuickLogRobolectricTest.kt",
+      "category": "A",
+      "bytes": 16322,
+      "sha256": "f6638af2a704032aed917c49634ca458b7007e13642e77b4d990d0ec32f52e37"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase71ACameraInsetAndWarriorSliceTest.kt",
+      "category": "A",
+      "bytes": 27683,
+      "sha256": "73955baecb52394efa452306fde19a8707b7e7e94ac7602d40ff59651cba22c3"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase7Living3DCharacterAndRpgTest.kt",
+      "category": "A",
+      "bytes": 11134,
+      "sha256": "35eb1f4460960f749738b372ea0ad894aa02eef48125dad20106fa43ae53043c"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase7RoomV8MigrationAndAutomationTest.kt",
+      "category": "A",
+      "bytes": 13014,
+      "sha256": "1af0c4d9d8e34e398c50282c2da9d80e0f6dbe432ac1d4a3c2a176ef9acb666c"
+    },
+    {
+      "path": "app/src/test/java/com/example/StageC4WarriorAndPhase58HAuditTest.kt",
+      "category": "A",
+      "bytes": 16769,
+      "sha256": "a5c98a8887f4aea6d12143e53e3ef47edd1b6d0252da5a3c7b7533eb2d561386"
+    },
+    {
+      "path": "docs/COMPLETE_123_EXERCISE_ACCEPTANCE_MATRIX.md",
+      "category": "C",
+      "bytes": 36084,
+      "sha256": "6db753800fff041119bb43069b94e6e40ac2fbeb61d222eb84455dc7fb1bd348"
+    },
+    {
+      "path": "docs/EXERCISE_LIBRARY.md",
+      "category": "C",
+      "bytes": 15256,
+      "sha256": "00015d51c47d448d41d78b38d95b48f0845814591a6c4f20935ce259ace5726e"
+    },
+    {
+      "path": "docs/EXERCISE_MOVEMENT_AUDIT.md",
+      "category": "C",
+      "bytes": 30395,
+      "sha256": "90f80ec2a5bbfcbe3dc4fd13ad3db29c8008e8143c2f4cac54c6b201fd004a50"
+    },
+    {
+      "path": "docs/EXERCISE_SAFETY_EVIDENCE_REGISTER.md",
+      "category": "C",
+      "bytes": 2042,
+      "sha256": "b0c60e5e16d55ce44511575f48a64c32b8409b238e0a09c5a194057502fb7d66"
+    },
+    {
+      "path": "docs/EXERCISE_TIMER_AND_WIDGET_SYSTEM.md",
+      "category": "C",
+      "bytes": 2877,
+      "sha256": "81bae83376edd24b20f29758199704dad845ff8d11aedb78b2b04fe84e8c4f8f"
+    },
+    {
+      "path": "docs/EXERCISE_TRACKING_TYPE_MANIFEST.md",
+      "category": "C",
+      "bytes": 18736,
+      "sha256": "d4ad0ee8722bad9720c9f65ed58ad81c9f61a01cb95bd0d17911e022e40b0f13"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/README_LINUX_WORKSTATION.md",
+      "category": "C",
+      "bytes": 7023,
+      "sha256": "3bb06918516ddcd5a88df714e5c11e41af83f2a5bcb363c0de2254597900f592"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/build_anatomy.py",
+      "category": "C",
+      "bytes": 35741,
+      "sha256": "b6c753481028dd393ff19b687c0c0692fb79f23044bac9b3e5ea430e4ee300f0"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/build_human.py",
+      "category": "C",
+      "bytes": 17102,
+      "sha256": "8d03265690e849877b3f00ff661056970f04df4a8bc0821b6fc646f826a3b24f"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/check_environment.py",
+      "category": "C",
+      "bytes": 12604,
+      "sha256": "2a0a405e2242a43c160289b7323d2ac0831e7466b055318167f618626ccc8a6f"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/export_mobile_assets.py",
+      "category": "C",
+      "bytes": 11952,
+      "sha256": "2139fe08e7e19f392a03f1aa7b76850da3b6be7756b7e81de3b87a030e1db350"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/pipeline_config.py",
+      "category": "C",
+      "bytes": 7976,
+      "sha256": "bff36bcb23cee3d1e43f05a22588a177e8126e127347d338b170210beea62a72"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/README.md",
+      "category": "C",
+      "bytes": 7583,
+      "sha256": "9f9f504cba5204c4700b3080c6b8680d42e8de83782d17669d5dd5ab117ae926"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/REVIEW02.md",
+      "category": "C",
+      "bytes": 7620,
+      "sha256": "eb2807eed892372a1ca3a34d284741e0a86a0d016c17c1a9ff6bb78aa3c21f60"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/REVIEW03.md",
+      "category": "C",
+      "bytes": 4261,
+      "sha256": "ea9e5fc924293c8bde8abafd64f3024dff39f585892f3db5deed2381b1dcb229"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/bake03.py",
+      "category": "C",
+      "bytes": 1897,
+      "sha256": "351f42112662ffefbb603407b8d14b6fd09a9a36ba3461a2f01febc654ca8e3c"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/boards02.py",
+      "category": "C",
+      "bytes": 2811,
+      "sha256": "a65dfb6ddb8c5551af519b3151956b6dcc9c7b87b33a9c25842199e24796c02b"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/check03.py",
+      "category": "C",
+      "bytes": 990,
+      "sha256": "649b8007032ff7c2d6ca01b4c0328551e50deb237fade426c0b403a02b0a1a1a"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/checkpoint.py",
+      "category": "C",
+      "bytes": 10858,
+      "sha256": "edc39df581e8dafe29c00d0dd13a08a179ad596b627bac39b83c91faf7cfc3ea"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/compress02.py",
+      "category": "C",
+      "bytes": 1279,
+      "sha256": "0227f800d526317d8a80568b975c298f7b045a7a5f38e46d5d754507024e8ec6"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/drive03.py",
+      "category": "C",
+      "bytes": 2293,
+      "sha256": "60fc905152e8b26aec5be05a9a52ec88f2dfb40e97223ae9f03461d7b58db17e"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/exchange03.py",
+      "category": "C",
+      "bytes": 1325,
+      "sha256": "4c69cb36a651e80a6bb38f562f506c97ce9fd3ac412bd2fb69bd0a6b37d358e3"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/export.py",
+      "category": "C",
+      "bytes": 3890,
+      "sha256": "aefa9b4b4f6f4ba8e84d3235c3ec303eb5e484b693d7b2f71723a74d87e0d126"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/forged03.py",
+      "category": "C",
+      "bytes": 5327,
+      "sha256": "9b744ae89eb836c496a3e67609a230cf5814e13c2b457aa55192673872bb2799"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/foundations.py",
+      "category": "C",
+      "bytes": 2448,
+      "sha256": "b54cb9d8b4359b2b63deee7bdc82625e3fff0e5eaa50058b5312d22251cf9a25"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/group02.py",
+      "category": "C",
+      "bytes": 2433,
+      "sha256": "5a112992aa0b162022849bc35bef898260226364faa5b26e576f0334e3409d27"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/guardian.py",
+      "category": "C",
+      "bytes": 1757,
+      "sha256": "bcc2c8194f905a2a9205c77408174e3e93ecc8392b39a878066d67a5e7a269b9"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/layers03.py",
+      "category": "C",
+      "bytes": 1939,
+      "sha256": "b45413699e171a5a35a3869781d3c80bd5fcde084424f712e39679db4dd8bf32"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/lod.py",
+      "category": "C",
+      "bytes": 2054,
+      "sha256": "9081e960c1ab694520527467f5b20f52a5bcc594635018b24045e84a672d9058"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/look03.py",
+      "category": "C",
+      "bytes": 6320,
+      "sha256": "cad06c8d366d26c62c6f6cb71df5c960729a86a167cab7f4c3de143386e329d1"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/master.py",
+      "category": "C",
+      "bytes": 1757,
+      "sha256": "2555958334ba00b59086f8b6c7cfcfe05adaf14f06ab13509ed3a319a9abf944"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/mobile02.py",
+      "category": "C",
+      "bytes": 1362,
+      "sha256": "39e5f0b126e84ff14d9b691dea36d84fdc145eb835003a2fb076028591d3f3ca"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/motion03.py",
+      "category": "C",
+      "bytes": 8018,
+      "sha256": "a51ea6d7b22a1e1c46c1684db87e7031b2f88cd2c5d312ebe3f9d3c268134f92"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/movement.py",
+      "category": "C",
+      "bytes": 7996,
+      "sha256": "efbe9d559c1959eab51c1c3f65987069efb59c04fe9ced0b66338073721b0441"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/natural.py",
+      "category": "C",
+      "bytes": 243,
+      "sha256": "3edcea71a47b292a0304e17b5fad11c43157e50922efd9b2fd3cab757b1cf66d"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/pack.py",
+      "category": "C",
+      "bytes": 1622,
+      "sha256": "a9644e03e0cbaa74716eed255e7df245720e0a00a53df8e3ba8060ee7c17307a"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/pack03.py",
+      "category": "C",
+      "bytes": 4248,
+      "sha256": "263a1df0ff2d7b50487f0d31af3cb2aa8e786f594aed1fa81efc194131b0e498"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/pilots03.py",
+      "category": "C",
+      "bytes": 2856,
+      "sha256": "6b66f21cc2f92d3c482d569d8192c14b0a499f4c3d72edecbdb8277b72ae185f"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/portable.py",
+      "category": "C",
+      "bytes": 1695,
+      "sha256": "8325ecaa7edd7fe04b312d3db6e7aca8ac938150ac06d6fd0f924207768b2172"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/proof.py",
+      "category": "C",
+      "bytes": 516,
+      "sha256": "3a6f52442eb662a89236ba30848cee50c9ce33be5a90b000b8fd4bbf48b2cf87"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/publish03.py",
+      "category": "C",
+      "bytes": 4098,
+      "sha256": "a5e44443c5b57c8157dc55b65b9dba9766341b9210bad34d946f1c63a6159938"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/publish_review.py",
+      "category": "C",
+      "bytes": 5306,
+      "sha256": "97943b91887dc756c3ee97fa2f41687d8506d36171dec2581331bec57b364f91"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/queue02.py",
+      "category": "C",
+      "bytes": 2390,
+      "sha256": "b58a11450e3ee880021bab152d5b7d784fe8bb84ed1fcf763a5eeb03a6f10cf8"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/refine.py",
+      "category": "C",
+      "bytes": 10341,
+      "sha256": "e6c126e602c2c12d4e3a95dcd8f778f8508522e459bc8f3ace9daeb095cdf266"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/register03.py",
+      "category": "C",
+      "bytes": 3518,
+      "sha256": "2cd64736e296fc491d18007b7351df88541fb85bc47e694f08ad8be7a4b9bfa6"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/render.py",
+      "category": "C",
+      "bytes": 2919,
+      "sha256": "8c6fb949c851537b10d39b4581571ba38eeee87babdbfabad038d6d3d5908fa0"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/reopen03.py",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "65996cf4e45412fb8435522c92f0cbf14b8482b925a8f7316f1634bbf77604fa"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_bake.py",
+      "category": "C",
+      "bytes": 1924,
+      "sha256": "98fcc21c981d24afc37e972672e47e96cc6edf235d14e85f223ece8b4bc2932d"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_contact.py",
+      "category": "C",
+      "bytes": 2702,
+      "sha256": "aa2cfa780f41aa6d694470161fe034d61afe45f3cb2bce09f980518cbf1628c1"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_export.py",
+      "category": "C",
+      "bytes": 1518,
+      "sha256": "3452e714208bc4f9b40b8442f35ffc6314e77bad28bf3855b5dd2d4d59b69817"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_jobs.py",
+      "category": "C",
+      "bytes": 2378,
+      "sha256": "05f00840f715355c2eaf9a3a9e07a2b3d8f9cae188e6cccea159868b5c91a1a5"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_layers.py",
+      "category": "C",
+      "bytes": 1945,
+      "sha256": "66537d67836f6e0a5a778959fb32999db7e17e49ed7573df5a93ae400634b689"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_lod.py",
+      "category": "C",
+      "bytes": 1912,
+      "sha256": "cb668486ce0674375704d70d940c77bc5438c87a5bf7b6e0126ad4ff819bd988"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_lodcheck.py",
+      "category": "C",
+      "bytes": 319,
+      "sha256": "443617170f9637c8351a0074d1aa4472c472bcfa047da463888c001c2a631903"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_maps.py",
+      "category": "C",
+      "bytes": 1649,
+      "sha256": "6bbe2a66181f7d78406041a14204a6861a4c3d4ea8260e446e5f9b6f11a203d9"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_metrics.py",
+      "category": "C",
+      "bytes": 2925,
+      "sha256": "d18b27cc7756f30b1bd2a0b2f615521e568f52e514d2d8860985043d3d278a04"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_motion.py",
+      "category": "C",
+      "bytes": 8638,
+      "sha256": "eec2bda3f6f29e5c3d93ab9533a0abef661fd824f8c829cee02eceb4dfba7229"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_pack.py",
+      "category": "C",
+      "bytes": 4195,
+      "sha256": "5de13891d4e1eba9c4cfb9ee9fe95b383a4bf93c45e31ed9d94c9f4168a72781"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_pilots.py",
+      "category": "C",
+      "bytes": 2886,
+      "sha256": "822cb0192ba727bb292b219e1cb503cbfb41a13dc93e36e3bc4697ccd39f8d8d"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_register.py",
+      "category": "C",
+      "bytes": 4220,
+      "sha256": "a40a3e1fa172dc3fdbc6fce966f47129adc31e910dca1bfae2a35a36a645c72f"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_render.py",
+      "category": "C",
+      "bytes": 623,
+      "sha256": "3ab250f7031d863f1f475a55fac130ab443d900ae0f206c3936b0f41e4ea8cbb"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_reopen.py",
+      "category": "C",
+      "bytes": 868,
+      "sha256": "4d4b30158ec2b26e0f04e1f2e4c519603a8da7c15fa16ef86b624b5b5caab6d4"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_review.py",
+      "category": "C",
+      "bytes": 2106,
+      "sha256": "6b01ea1454ad371d5f877cdbeb4208099fc123bfea0a89e7bc382b064fae5efd"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_split.py",
+      "category": "C",
+      "bytes": 6389,
+      "sha256": "50023594ddc3a0212b92f3a400bf13513c2d16f3a8de318d308f1f9d89adbb64"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_validate.py",
+      "category": "C",
+      "bytes": 4525,
+      "sha256": "83022a3ad78957dd6bebf5490b5b0918a9ae2a6ef4029bd7c3743054daeec3ba"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/rescue_world.py",
+      "category": "C",
+      "bytes": 1363,
+      "sha256": "fdcc462fcfe44441998f20a8175bff90be2e4a9115f1ddebd4d5d78f8992eefa"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/run.py",
+      "category": "C",
+      "bytes": 2073,
+      "sha256": "e4cce0232beca309646067b0d109bffe6df68b587c8d83fedabcabdec6750328"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/scenes.py",
+      "category": "C",
+      "bytes": 12588,
+      "sha256": "855386787917e94b4e3ac86939f5d66a97affa215147dabf970e78c5fe9b6dc2"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/six03.py",
+      "category": "C",
+      "bytes": 6400,
+      "sha256": "57e6c9732c15eb31d6db69d6036886b49c322c00093f5e724e3eb5e360d7f291"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/studio02.py",
+      "category": "C",
+      "bytes": 4502,
+      "sha256": "da559e03be3486519edb445732bda04567ae0b481894cb9b0084b1971ad81aeb"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/sync02.py",
+      "category": "C",
+      "bytes": 1220,
+      "sha256": "500b48c8868ad40b00daae1d63d62a33ecef22b5dd81750352ceddbbf57ad743"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/trial03.py",
+      "category": "C",
+      "bytes": 990,
+      "sha256": "877da6586e5b8460ef6d8b75e087bfc45e8d1396189924bdc9305d2c3b159200"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/verify.py",
+      "category": "C",
+      "bytes": 7111,
+      "sha256": "8c362a26d4b4dbe80125921470d79ece544ee95e512c6f717f85dd8502d1a24b"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/production/world03.py",
+      "category": "C",
+      "bytes": 1364,
+      "sha256": "38c0da4935c72eab9479507d26b7175db7c2aa85345d51399227682cf8b6ec35"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/render_previews.py",
+      "category": "C",
+      "bytes": 14914,
+      "sha256": "b197526dab467b446fb424c9de5fffe0ad15f716e2a2837b84683833d1b3a16f"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/requirements.txt",
+      "category": "C",
+      "bytes": 509,
+      "sha256": "cfcb3596b3b04bc35a3d9da764d6005d5ea73bb162c148f69aa0d4260a33f404"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/setup.ps1",
+      "category": "C",
+      "bytes": 3903,
+      "sha256": "00ccec3427ca927aee6610a196f8233cadda54ee7f70c1ee30c71f9166a728be"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/setup.sh",
+      "category": "C",
+      "bytes": 5041,
+      "sha256": "2ccb446777de700d6cf55c833552caf90197091070e342f3c03d3fc938b68472"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/validate_assets.py",
+      "category": "C",
+      "bytes": 15208,
+      "sha256": "d8cfe5e6e0741dd8edd77e93cd1d4bcf9feae86f425585cbf09985248b020831"
+    },
+    {
+      "path": "tools/local_gpu_pipeline/version_manifest.json",
+      "category": "C",
+      "bytes": 3458,
+      "sha256": "d24d89f7560a1c1d7c4dead11ac592260f51013d81690383f3773fefaf6090f7"
+    },
+    {
+      "path": "gpu_handoff/FILE_INVENTORY.csv",
+      "category": "C",
+      "bytes": 4834,
+      "sha256": "8670f432b8db815fdf0dfaaaa69eda0612a98cc02f7e598a354962e0fda8a21f"
+    },
+    {
+      "path": "gpu_handoff/GPU_HANDOFF_STATUS.json",
+      "category": "C",
+      "bytes": 1575,
+      "sha256": "01bb9354a589c20e67d667a110a9dd767940b095edec60facacb37fcf5b75546"
+    },
+    {
+      "path": "gpu_handoff/KNOWN_DEFECTS.md",
+      "category": "C",
+      "bytes": 1593,
+      "sha256": "bf4a253db22a70d6fd6f8b3397d7f67d6e124eef2913cb7c41e2eb054428f0a1"
+    },
+    {
+      "path": "gpu_handoff/README.md",
+      "category": "C",
+      "bytes": 2409,
+      "sha256": "c095b01a21f929bffac394dce1247d8a0de0e67e66b79cdde3fdaf59faf8867a"
+    },
+    {
+      "path": "gpu_handoff/RESTORE_INSTRUCTIONS.md",
+      "category": "C",
+      "bytes": 4023,
+      "sha256": "ab77a88b4df3a360fe76c3536c29a0e7de8d537668e77f293a1909925e489343"
+    },
+    {
+      "path": "gpu_handoff/SCIENCE.md",
+      "category": "C",
+      "bytes": 1620,
+      "sha256": "c8d13099056bf3c57498fb3f2a1be43e32ee3c57f9cb76f9c0997976e47168c0"
+    },
+    {
+      "path": "gpu_handoff/actions/barbell_back_squat.blend",
+      "category": "G",
+      "bytes": 120048,
+      "sha256": "625b47ca391c24bc024de791cb1a303f35e7fa1322aa7247fa3caed37d79acaa",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/barbell_back_squat.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/barbell_back_squat.json",
+      "category": "G",
+      "bytes": 17118,
+      "sha256": "f23012861879f9441f9ff7fb43d883c000e434eeb30b1852a074e6ca5ef88842",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/barbell_back_squat.json"
+    },
+    {
+      "path": "gpu_handoff/actions/barbell_back_squat_atlas.blend",
+      "category": "G",
+      "bytes": 406859,
+      "sha256": "c5721fa6da69b59b26e5cda147b69e451abd60e9601e213683d73d4a230349a5",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/barbell_back_squat_atlas.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/barbell_back_squat_atlas.json",
+      "category": "G",
+      "bytes": 24762,
+      "sha256": "397c0906d2ef37ad923928391720a2f357fbd0cf7c4cfee9033957e6d6da2803",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/barbell_back_squat_atlas.json"
+    },
+    {
+      "path": "gpu_handoff/actions/bulgarian_split_squat.blend",
+      "category": "G",
+      "bytes": 112059,
+      "sha256": "d1e30d4eec79ce9c1843b926761ef6b95a7368a157f710bed4057b93b4690c3d",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/bulgarian_split_squat.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/bulgarian_split_squat.json",
+      "category": "G",
+      "bytes": 17055,
+      "sha256": "bf6e4b2619df4399512e08ca5f4284daf79705aba2fd18e028c02fa52637c7da",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/bulgarian_split_squat.json"
+    },
+    {
+      "path": "gpu_handoff/actions/conventional_deadlift.blend",
+      "category": "G",
+      "bytes": 131006,
+      "sha256": "a80ae971b71bb0b17a3c63a59eab2426c22cb40970f8aa3bc0869de27286524c",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/conventional_deadlift.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/conventional_deadlift.json",
+      "category": "G",
+      "bytes": 17121,
+      "sha256": "733003fbe010afb693e6b0d1c80e075b0f2eb65df9f614ff638af93ce8427a73",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/conventional_deadlift.json"
+    },
+    {
+      "path": "gpu_handoff/actions/forearm_plank.blend",
+      "category": "G",
+      "bytes": 104251,
+      "sha256": "4ec6931f324a4877b556f2a484f5f4f13f7c2af6f76406b69cfafcf6f68eae8c",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/forearm_plank.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/forearm_plank.json",
+      "category": "G",
+      "bytes": 17047,
+      "sha256": "dc089a4f96d809511aca8633f20297260dcd53506ddd4d0459f55dbef6a17af3",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/forearm_plank.json"
+    },
+    {
+      "path": "gpu_handoff/actions/forearm_plank_atlas.blend",
+      "category": "G",
+      "bytes": 444573,
+      "sha256": "f3e9c8ad021d1f2c5c9ff879c7ce1def167516b4a8e7fd1976370fa14720db85",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/forearm_plank_atlas.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/forearm_plank_atlas.json",
+      "category": "G",
+      "bytes": 24692,
+      "sha256": "6d9e035a795a21c5c39b0878277fb7947885e3b5cd9d7bcdc66a1cb754aba5fa",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/forearm_plank_atlas.json"
+    },
+    {
+      "path": "gpu_handoff/actions/incline_db_press.blend",
+      "category": "G",
+      "bytes": 120956,
+      "sha256": "a8988f2ac8653973093f0a7fe3396275771582f216b96ec0be3d06715a9fdf0b",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/incline_db_press.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/incline_db_press.json",
+      "category": "G",
+      "bytes": 17430,
+      "sha256": "e90240ff883a9add35e7d2d210327a1532b27172c6785e03c03fb3ee23d438a7",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/incline_db_press.json"
+    },
+    {
+      "path": "gpu_handoff/actions/lat_pulldown.blend",
+      "category": "G",
+      "bytes": 141388,
+      "sha256": "dd1289acbadf3d99edaa753567083abe56bf9cd195cd94c27df86225153107cf",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/lat_pulldown.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/lat_pulldown.json",
+      "category": "G",
+      "bytes": 17302,
+      "sha256": "b9913860c34c2ec7baffaad0bd669ecc17a277e609d0a4df7637cb15b96bc89e",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/lat_pulldown.json"
+    },
+    {
+      "path": "gpu_handoff/actions/push_up.blend",
+      "category": "G",
+      "bytes": 126449,
+      "sha256": "78efe08baad50fb5de41ce5bb67509f531146a625e6a93df3f1e95fb8b106869",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/push_up.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/push_up.json",
+      "category": "G",
+      "bytes": 17041,
+      "sha256": "659b8161719d9231ffeb7f51e5f48aed4cea6416b8739b34248ad9bf9d2cf3ce",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/push_up.json"
+    },
+    {
+      "path": "gpu_handoff/actions/rowing_ergometer_intervals.blend",
+      "category": "G",
+      "bytes": 140016,
+      "sha256": "3d4c89912cdfa2766579587e28a39a8b33b11c4690ecf668cb2934543d23e7f8",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/rowing_ergometer_intervals.blend"
+    },
+    {
+      "path": "gpu_handoff/actions/rowing_ergometer_intervals.json",
+      "category": "G",
+      "bytes": 17170,
+      "sha256": "e5845e750b323114850cb64332aad6fda0b6715608d1e38380c7d565be596fa6",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/actions/rowing_ergometer_intervals.json"
+    },
+    {
+      "path": "gpu_handoff/equipment/Ergometer.blend",
+      "category": "G",
+      "bytes": 109138,
+      "sha256": "a9e8008cbf780e8c855f005e739f0fb2c4586d245f5d08209c5af646f45ab2a8",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/masters/Ergometer.blend"
+    },
+    {
+      "path": "gpu_handoff/equipment/Pulldown.blend",
+      "category": "G",
+      "bytes": 115872,
+      "sha256": "283b597f603772c91f093a4a4e06639b1523b64d4f2f7483c8a608f0100101c3",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/masters/Pulldown.blend"
+    },
+    {
+      "path": "gpu_handoff/exchange/barbell_back_squat.glb",
+      "category": "G",
+      "bytes": 8752068,
+      "sha256": "e59174a5ebd069ba164384d839350ed0ea6440c328527511ba126c542f73ef95",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/barbell_back_squat.glb",
+      "clip": "barbell_back_squat",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/barbell_back_squat_atlas.glb",
+      "category": "G",
+      "bytes": 6179776,
+      "sha256": "91dfc3769564b0c0bbde0926339b47ceb96b859232db6aebfc2bdc06a71d8f00",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "exit_delta/exchange/barbell_back_squat_atlas.glb",
+      "clip": "barbell_back_squat",
+      "joints": 76,
+      "embeddedImages": [],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/bulgarian_split_squat.glb",
+      "category": "G",
+      "bytes": 8275240,
+      "sha256": "adbf25d8abc7d6ea928a7df61f15322941d56ac2c6d6663daf5cbf2b1f2cc7ed",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/bulgarian_split_squat.glb",
+      "clip": "bulgarian_split_squat",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/conventional_deadlift.glb",
+      "category": "G",
+      "bytes": 8751948,
+      "sha256": "823d130a13276f9e4ea5fb87a544f1bd26835af547f2713db9327aabd400d004",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/conventional_deadlift.glb",
+      "clip": "conventional_deadlift",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/forearm_plank.glb",
+      "category": "G",
+      "bytes": 8203532,
+      "sha256": "2c5db8e848cb375ea0c581189719b22dc1365ec402e690b26c78b632b983e265",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/forearm_plank.glb",
+      "clip": "forearm_plank",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/forearm_plank_atlas.glb",
+      "category": "G",
+      "bytes": 5611620,
+      "sha256": "57867a9b4f82465333a5c4f1d7f4ee1c259c9c184d58a0e88d6a7a2ed48ab309",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "exit_delta/exchange/forearm_plank_atlas.glb",
+      "clip": "forearm_plank",
+      "joints": 76,
+      "embeddedImages": [],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/incline_db_press.glb",
+      "category": "G",
+      "bytes": 8828012,
+      "sha256": "0b659bf9670f0f3c61c5b472fea322b5873b6d9441545f0bd41cfbf9e7ed8c09",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/incline_db_press.glb",
+      "clip": "incline_db_press",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/lat_pulldown.glb",
+      "category": "G",
+      "bytes": 8615644,
+      "sha256": "ad803e3cc658d4b8f1bbf39905b62b1d083dd2e1df2674913b04d897f37eaebe",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/lat_pulldown.glb",
+      "clip": "lat_pulldown",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/push_up.glb",
+      "category": "G",
+      "bytes": 8222268,
+      "sha256": "dc4aae91fbe75f5d7e44ad6b5aa8c4092a7d5801f70386a5283425bd6f6f59ec",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/push_up.glb",
+      "clip": "push_up",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/exchange/rowing_ergometer_intervals.glb",
+      "category": "G",
+      "bytes": 8414372,
+      "sha256": "f340ac7033401034eeab0ecc08496615f51790373ea6b87d253cdbcb5495e1f6",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/exchange/rowing_ergometer_intervals.glb",
+      "clip": "rowing_ergometer_intervals",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/jobs/activation_band_ext_rotation.json",
+      "category": "C",
+      "bytes": 600,
+      "sha256": "41325ac7dd1a598c1f59d8eee8f2f872b6ae2dc0c634a55bbe7d651695b01fcd",
+      "archiveMember": "handoff/jobs/activation_band_ext_rotation.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/activation_scapular_pushup.json",
+      "category": "C",
+      "bytes": 576,
+      "sha256": "6437035768a79cef58631ef69eb62b592472d5b155a344ed7ecf21429eec71b8",
+      "archiveMember": "handoff/jobs/activation_scapular_pushup.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/arnold_db_press.json",
+      "category": "C",
+      "bytes": 555,
+      "sha256": "e5e0552a58a5ef14e2db70537779aff994977eb8851c8e71ef421eeada6b164e",
+      "archiveMember": "handoff/jobs/arnold_db_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/assisted_pull_up.json",
+      "category": "C",
+      "bytes": 575,
+      "sha256": "5abcadbcb815ddf0df45bf7fcd7502ae96e63c8689f662f19628918eae7e10c7",
+      "archiveMember": "handoff/jobs/assisted_pull_up.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/back_extension_45.json",
+      "category": "C",
+      "bytes": 573,
+      "sha256": "85b5777dd4b1553fb4e2da699c693f7b422d8e4aac0bda831df90fac0e143644",
+      "archiveMember": "handoff/jobs/back_extension_45.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_bicep_curl.json",
+      "category": "C",
+      "bytes": 559,
+      "sha256": "af657abdd84e3dcd3ca404e583ced92598b6b906ab2a2ec653c9a7c3273850b2",
+      "archiveMember": "handoff/jobs/band_bicep_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_chest_press.json",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "8576c3dc71b6c92baf1964244faa572d287a2b8858cc8b56b10af0d85053513d",
+      "archiveMember": "handoff/jobs/band_chest_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_glute_kickback.json",
+      "category": "C",
+      "bytes": 562,
+      "sha256": "0a6813884f4f9880312238d6f1364fd9bd27d9d6e15a8974207a84cedee7fb66",
+      "archiveMember": "handoff/jobs/band_glute_kickback.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_lat_pulldown.json",
+      "category": "C",
+      "bytes": 563,
+      "sha256": "bba3585faf347b12db47a0e8b6524a91a5df5d119c331d6388d780d335ceca77",
+      "archiveMember": "handoff/jobs/band_lat_pulldown.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_lateral_walk.json",
+      "category": "C",
+      "bytes": 557,
+      "sha256": "26200ff968ceca2a58a4b69cb15d13e9af7a67ee847395293ff23fc46a547f9a",
+      "archiveMember": "handoff/jobs/band_lateral_walk.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_pull_apart.json",
+      "category": "C",
+      "bytes": 555,
+      "sha256": "abeecf700ec4b483a12d0f5aa7d4788147d0327523ab288ba675efe0b90003c5",
+      "archiveMember": "handoff/jobs/band_pull_apart.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_seated_row.json",
+      "category": "C",
+      "bytes": 552,
+      "sha256": "668e6bf7987ca62f6abb9572d129ae373e1780fa8f20621ff8542160d02b778f",
+      "archiveMember": "handoff/jobs/band_seated_row.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_squat.json",
+      "category": "C",
+      "bytes": 543,
+      "sha256": "606ebdffcfeb93c4f42d3a9ffffe223bcbf2b51d1514839e4a4c2b2968eef39d",
+      "archiveMember": "handoff/jobs/band_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/band_triceps_pushdown.json",
+      "category": "C",
+      "bytes": 569,
+      "sha256": "f82a9631447bd55305342894ab9ca7fbb23a0d2d420412d6015bb71924f4bfb3",
+      "archiveMember": "handoff/jobs/band_triceps_pushdown.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/barbell_back_squat.json",
+      "category": "C",
+      "bytes": 1047,
+      "sha256": "8e6690c40650be40876d70a65748b5f16956e5218ce787eca56c055a15c88272",
+      "archiveMember": "handoff/jobs/barbell_back_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/barbell_bench_press.json",
+      "category": "C",
+      "bytes": 569,
+      "sha256": "706d169ccd00148623671105a5834bdd73f15a5620a34d72a5e8162ed6ac2686",
+      "archiveMember": "handoff/jobs/barbell_bench_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/barbell_bent_over_row.json",
+      "category": "C",
+      "bytes": 563,
+      "sha256": "f2be44400b9e4235a7e6db2c8c1c8c81e56f65e1d553348aaffc18dedf6ba7b0",
+      "archiveMember": "handoff/jobs/barbell_bent_over_row.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/barbell_front_squat.json",
+      "category": "C",
+      "bytes": 574,
+      "sha256": "d029d77288571a0bd3d61be951827b637f6736a629213b9ce4734f1015760b96",
+      "archiveMember": "handoff/jobs/barbell_front_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/bench_triceps_dip.json",
+      "category": "C",
+      "bytes": 559,
+      "sha256": "624c9eafcec0fbe8933b44f94b4e3c1dffdc0ed1621bb0139a112723f4f594b3",
+      "archiveMember": "handoff/jobs/bench_triceps_dip.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/bent_over_db_rear_delt_fly.json",
+      "category": "C",
+      "bytes": 589,
+      "sha256": "b3895161153d94371b569accfea173ad06cd43648f116ef99896a6909ab2e900",
+      "archiveMember": "handoff/jobs/bent_over_db_rear_delt_fly.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/bird_dog.json",
+      "category": "C",
+      "bytes": 528,
+      "sha256": "034abf255e7926e1145124180fba5b4f77f75a52cf2992b855106c34a38a8621",
+      "archiveMember": "handoff/jobs/bird_dog.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/bodyweight_glute_bridge.json",
+      "category": "C",
+      "bytes": 574,
+      "sha256": "eef970532d0760af8066f5fa81098276c8bd6bb7c91d29871a2a8b520772a95f",
+      "archiveMember": "handoff/jobs/bodyweight_glute_bridge.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/bodyweight_squat.json",
+      "category": "C",
+      "bytes": 555,
+      "sha256": "33aeee223c6d44be7ad171ae3b59b6f19521b295e242d380cec8777cb5b99519",
+      "archiveMember": "handoff/jobs/bodyweight_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/bulgarian_split_squat.json",
+      "category": "C",
+      "bytes": 1107,
+      "sha256": "49b2fda947b5a41e7534a5a2ae9028cf9d7db79e3484c3f2e580c8e2d7ab421f",
+      "archiveMember": "handoff/jobs/bulgarian_split_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cable_bicep_curl.json",
+      "category": "C",
+      "bytes": 548,
+      "sha256": "f947c19f7d8f6f320c4dc841d35d7e8255e6d879fb009bb373c893e0c4c33044",
+      "archiveMember": "handoff/jobs/cable_bicep_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cable_chest_fly.json",
+      "category": "C",
+      "bytes": 549,
+      "sha256": "934f602148986917bf4258bf3cdebcae26ff48844d992dd8a5f2ee96b4e036be",
+      "archiveMember": "handoff/jobs/cable_chest_fly.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cable_crunch.json",
+      "category": "C",
+      "bytes": 532,
+      "sha256": "acd8e9c98b57a43511b51b214001e1412537062fa8c5ee8549c436ef5fddaef5",
+      "archiveMember": "handoff/jobs/cable_crunch.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cable_face_pull.json",
+      "category": "C",
+      "bytes": 548,
+      "sha256": "e7aced4b9366b888acabbd46ad101d2c35e76ea3676118a3fd22b2c3ffce6f30",
+      "archiveMember": "handoff/jobs/cable_face_pull.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cable_glute_kickback.json",
+      "category": "C",
+      "bytes": 574,
+      "sha256": "c6ff6724b7f56447720981fdb8aaee0ae35e715b426206640f6dd08da4b02473",
+      "archiveMember": "handoff/jobs/cable_glute_kickback.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cable_lateral_raise.json",
+      "category": "C",
+      "bytes": 566,
+      "sha256": "99fdbde8d1997c95c0cfaf5c6092c01bec252c3059cc6e6eefe726f5f4135aa1",
+      "archiveMember": "handoff/jobs/cable_lateral_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/cat_cow_mobility.json",
+      "category": "C",
+      "bytes": 558,
+      "sha256": "ac38a3e0e23a1b1ff4e54715c432d61c53ab9de22af587e2111ec70baea58e6f",
+      "archiveMember": "handoff/jobs/cat_cow_mobility.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/chest_dips.json",
+      "category": "C",
+      "bytes": 548,
+      "sha256": "0556a994cbc44449409a2561c2a824ac7b34aee074401e815334e575a10021be",
+      "archiveMember": "handoff/jobs/chest_dips.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/chest_supported_row.json",
+      "category": "C",
+      "bytes": 586,
+      "sha256": "f1467a7cdf97c77d73c2b20301064177149b36ae5a5f5c2105fe98ad57af41c4",
+      "archiveMember": "handoff/jobs/chest_supported_row.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/close_grip_push_up.json",
+      "category": "C",
+      "bytes": 554,
+      "sha256": "140ee8b41bba538e23da1ca12dcf6e8d44e5c8d95bfe15084573f90f000af6a9",
+      "archiveMember": "handoff/jobs/close_grip_push_up.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/conventional_deadlift.json",
+      "category": "C",
+      "bytes": 1119,
+      "sha256": "d84a693d8fe14013c374015aa438959440c691f0779f58754c0eeac446a20f7c",
+      "archiveMember": "handoff/jobs/conventional_deadlift.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/db_hip_thrust.json",
+      "category": "C",
+      "bytes": 545,
+      "sha256": "fab41373ecf1da352ae952cefea82b060040ed3dc0b8b41134f27ade3d7b434a",
+      "archiveMember": "handoff/jobs/db_hip_thrust.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/db_lateral_raise.json",
+      "category": "C",
+      "bytes": 554,
+      "sha256": "05a054af6e7eec4b0d1c09d0f12ed1285818a62622d959fb63ff3726e97e37e7",
+      "archiveMember": "handoff/jobs/db_lateral_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/db_romanian_deadlift.json",
+      "category": "C",
+      "bytes": 562,
+      "sha256": "14472c25e1977737cba04c923bffc4fc4a531c1d90d1f9bc6465a4c7b58d6f29",
+      "archiveMember": "handoff/jobs/db_romanian_deadlift.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/db_skullcrusher.json",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "411f637dc78dc446cf9c681b98945a0641a07c31c9e503bd0662f0a24c5303eb",
+      "archiveMember": "handoff/jobs/db_skullcrusher.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/db_standing_calf_raise.json",
+      "category": "C",
+      "bytes": 580,
+      "sha256": "1ac8378ad290f13b30e5ddd2f0afc2fb9641ffd7701b419d82b28c906844831d",
+      "archiveMember": "handoff/jobs/db_standing_calf_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/db_thruster.json",
+      "category": "C",
+      "bytes": 543,
+      "sha256": "193933c7ec910904427d53168d16a7081c53255da61d8d7fe8f89e7837d3d774",
+      "archiveMember": "handoff/jobs/db_thruster.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/dead_bug.json",
+      "category": "C",
+      "bytes": 528,
+      "sha256": "bcc0f22c51263f66c63454239cad2bf3959871534b4baa61d3af26e2ad28307f",
+      "archiveMember": "handoff/jobs/dead_bug.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/ez_bar_bicep_curl.json",
+      "category": "C",
+      "bytes": 565,
+      "sha256": "b5cb745c5066eea3df05df4ce872c01ed20bc662b1af181845bc4d18ff61979f",
+      "archiveMember": "handoff/jobs/ez_bar_bicep_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/farmer_carry.json",
+      "category": "C",
+      "bytes": 546,
+      "sha256": "d8c16ab964ad4d9f8297ee9e1157beccc8b42d8e356d4d43ee6fa70e94683918",
+      "archiveMember": "handoff/jobs/farmer_carry.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/flat_db_bench_press.json",
+      "category": "C",
+      "bytes": 571,
+      "sha256": "79e3091caa6bc438d5cfb77ee287253df264f63c89fb4eef0cfe59adeaad2603",
+      "archiveMember": "handoff/jobs/flat_db_bench_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/flat_machine_chest_press.json",
+      "category": "C",
+      "bytes": 588,
+      "sha256": "bc1afd4c1aad9af3bc53fc1784e5bd55f7d12410d285617061f22de7c5624c87",
+      "archiveMember": "handoff/jobs/flat_machine_chest_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/forearm_plank.json",
+      "category": "C",
+      "bytes": 1005,
+      "sha256": "813a329929557602fb1e3caa774ba27ae97c0b61207557fcf7f8e6f9177de9f6",
+      "archiveMember": "handoff/jobs/forearm_plank.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/goblet_squat.json",
+      "category": "C",
+      "bytes": 542,
+      "sha256": "f19cf177d48e4a7e6c4ef90b7c635c9013e8de78dbca6027d02dc2c7ad9a837c",
+      "archiveMember": "handoff/jobs/goblet_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/hammer_curl.json",
+      "category": "C",
+      "bytes": 540,
+      "sha256": "2d3e09151d38c9ee48e3f5e0df44f5a7c288b2024dc662148835db770c18f49d",
+      "archiveMember": "handoff/jobs/hammer_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/hanging_knee_raise.json",
+      "category": "C",
+      "bytes": 578,
+      "sha256": "49602cd5c204be315a905caebfe769f11f9917ab652ea89c79c8c182cd987824",
+      "archiveMember": "handoff/jobs/hanging_knee_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/hip_90_90_switches.json",
+      "category": "C",
+      "bytes": 565,
+      "sha256": "1916e4a47b6178e24c28fa1c6d7b939926f98327ae4850e7ae51d063482dab6c",
+      "archiveMember": "handoff/jobs/hip_90_90_switches.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/hip_thrust.json",
+      "category": "C",
+      "bytes": 536,
+      "sha256": "e5f36fdbcb06e1aede098018602c24521fe42bd069bf045f0b7611dc631b44e2",
+      "archiveMember": "handoff/jobs/hip_thrust.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/incline_db_curl.json",
+      "category": "C",
+      "bytes": 568,
+      "sha256": "075ded68cc65777d319bd80555b2a8cbb0f7fde16e4237fa7de558e1b3109d50",
+      "archiveMember": "handoff/jobs/incline_db_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/incline_db_press.json",
+      "category": "C",
+      "bytes": 1097,
+      "sha256": "59d3e162d8ccf03ecf7f9cad257188ed342a79114ca334b44844e10d44187447",
+      "archiveMember": "handoff/jobs/incline_db_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/incline_machine_press.json",
+      "category": "C",
+      "bytes": 587,
+      "sha256": "d97ffff11115cc164495f7068a9de5aa42c99521495a10c32376115c331db7dc",
+      "archiveMember": "handoff/jobs/incline_machine_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/incline_push_up.json",
+      "category": "C",
+      "bytes": 551,
+      "sha256": "53b6fe5382682c1800a7070f5cdda98a7e9ca120b51737a44264fec9e0938f1f",
+      "archiveMember": "handoff/jobs/incline_push_up.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/incline_treadmill_walk.json",
+      "category": "C",
+      "bytes": 585,
+      "sha256": "ba8179e60d47e9c0bab0a08a88b36ebbc4c172d1b8e1207ffd97f1b129c09c3e",
+      "archiveMember": "handoff/jobs/incline_treadmill_walk.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/inverted_row.json",
+      "category": "C",
+      "bytes": 551,
+      "sha256": "a593fdda68a8eb8abfda90ecdfa0299dd7e572166f3303fda28dc071ad12086d",
+      "archiveMember": "handoff/jobs/inverted_row.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/jump_rope_conditioning.json",
+      "category": "C",
+      "bytes": 594,
+      "sha256": "a97771d84b39e4cdd789f7556bbd9e8d391c86fb794064cd4c503ad1ca08521a",
+      "archiveMember": "handoff/jobs/jump_rope_conditioning.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/kettlebell_db_swing.json",
+      "category": "C",
+      "bytes": 571,
+      "sha256": "8f5df0b2d8fccd877b350f95d928055a8b348cd1e0a1f0004b5d34ecd5cfa257",
+      "archiveMember": "handoff/jobs/kettlebell_db_swing.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/lat_pulldown.json",
+      "category": "C",
+      "bytes": 1061,
+      "sha256": "a424ee68f85253f91ea62d6464d1dc3aebde1a2e4cf1490f21a84c88cf8bed86",
+      "archiveMember": "handoff/jobs/lat_pulldown.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/leg_extension.json",
+      "category": "C",
+      "bytes": 548,
+      "sha256": "22c0941036fcb8f92c7e230fdacebd43ea6765fc34adf60a4ef5d5facb7e660b",
+      "archiveMember": "handoff/jobs/leg_extension.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/leg_press_hack_squat.json",
+      "category": "C",
+      "bytes": 572,
+      "sha256": "946e6fad8878f846661f374deb6ad83d44e275e6cb76800186087db13850acde",
+      "archiveMember": "handoff/jobs/leg_press_hack_squat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/lying_leg_curl.json",
+      "category": "C",
+      "bytes": 557,
+      "sha256": "7a35be77cb07974c0df7c9f85427444e0873d4e1109e4ef300eed31b856609a8",
+      "archiveMember": "handoff/jobs/lying_leg_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/machine_hip_abduction.json",
+      "category": "C",
+      "bytes": 574,
+      "sha256": "6b16f2d62e3e23ecdf4e6901dd33fb517859b31ea8011f3c488d8d8c61055ab5",
+      "archiveMember": "handoff/jobs/machine_hip_abduction.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/mountain_climber_controlled.json",
+      "category": "C",
+      "bytes": 593,
+      "sha256": "12cc0925a11ad0ebdf202eda20c4a9707a53b31db1ea95326af1f35513617a1e",
+      "archiveMember": "handoff/jobs/mountain_climber_controlled.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/overhead_triceps_ext.json",
+      "category": "C",
+      "bytes": 566,
+      "sha256": "aeaf0c6d95702181855f308908c37cae29d3051c5a9463e9ce6cbf214c1c5777",
+      "archiveMember": "handoff/jobs/overhead_triceps_ext.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/pallof_press.json",
+      "category": "C",
+      "bytes": 556,
+      "sha256": "37774b442c8a7d551e522b2bb951dc2713b22639e77d03b5b3b22954062d0244",
+      "archiveMember": "handoff/jobs/pallof_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/pec_deck_fly.json",
+      "category": "C",
+      "bytes": 541,
+      "sha256": "1a278f15ec3c83a87d2e712041c0789202e945e25bcac47b825bdb60c0e8432a",
+      "archiveMember": "handoff/jobs/pec_deck_fly.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/pike_push_up.json",
+      "category": "C",
+      "bytes": 538,
+      "sha256": "b4f5cafd386e2761d84c49188f8a23f5ee003f6a1bd63e64d2dffd6ed0c4f86b",
+      "archiveMember": "handoff/jobs/pike_push_up.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/preacher_curl.json",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "af5f2b3f40c3f7b94af132a79a1764cdf74cf80b7e3bf4d0b5ed9729bb22746b",
+      "archiveMember": "handoff/jobs/preacher_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/pull_up.json",
+      "category": "C",
+      "bytes": 541,
+      "sha256": "d706c33f8cdb29fe3dd7061c9265c46b8a370d740121ab2da54a9e71dd72fd53",
+      "archiveMember": "handoff/jobs/pull_up.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/push_up.json",
+      "category": "C",
+      "bytes": 947,
+      "sha256": "dac1e5047135a9d550b3bf2aad91b6376910a75f8d85f791af3c154439fe3e73",
+      "archiveMember": "handoff/jobs/push_up.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/recovery_box_breathing.json",
+      "category": "C",
+      "bytes": 583,
+      "sha256": "4d88adf0f876b261ab03f6989be77cd1dfe1364302e92356d4cf00a75922ed1e",
+      "archiveMember": "handoff/jobs/recovery_box_breathing.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/recovery_foam_roll_glutes_quads.json",
+      "category": "C",
+      "bytes": 597,
+      "sha256": "54904b9057649cf89bc265b1e2e24910c3bb43694a031698c9b77ceaa5d79808",
+      "archiveMember": "handoff/jobs/recovery_foam_roll_glutes_quads.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/recovery_foam_roll_upper_back.json",
+      "category": "C",
+      "bytes": 596,
+      "sha256": "1fd3e6c8751fd068b9f8997395b3cb843471a33d4b14a35d7935c6cb113fa22a",
+      "archiveMember": "handoff/jobs/recovery_foam_roll_upper_back.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/reverse_crunch.json",
+      "category": "C",
+      "bytes": 539,
+      "sha256": "6eef0e10234c965df0bf9ccdf91d2e9f7859b0e451beb4383f7dcef610adc663",
+      "archiveMember": "handoff/jobs/reverse_crunch.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/reverse_lunge.json",
+      "category": "C",
+      "bytes": 549,
+      "sha256": "ee106637dd8bea987147ae8eaf17fd214b15a3b64e13f846b853464bfa68f408",
+      "archiveMember": "handoff/jobs/reverse_lunge.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/reverse_pec_deck.json",
+      "category": "C",
+      "bytes": 557,
+      "sha256": "0446f25a5a49f0b02a5369282191fd85304a9f79ad51af03f84cb9325d61ecaf",
+      "archiveMember": "handoff/jobs/reverse_pec_deck.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/romanian_deadlift.json",
+      "category": "C",
+      "bytes": 563,
+      "sha256": "b3ac9a9b37b314dcb1377430537cb7ba48a8595d5acf19a11684b6b40d6e77ad",
+      "archiveMember": "handoff/jobs/romanian_deadlift.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/rowing_ergometer_intervals.json",
+      "category": "C",
+      "bytes": 1173,
+      "sha256": "e2f7ecac8a8d31d5411fc033d182c62fc0669358f1973bb81beb4f1191436eaa",
+      "archiveMember": "handoff/jobs/rowing_ergometer_intervals.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/seated_cable_row.json",
+      "category": "C",
+      "bytes": 548,
+      "sha256": "af131d275dd305f7119e47b193ccbfddf74436abaa11477ba8abb2b5e58ccc1e",
+      "archiveMember": "handoff/jobs/seated_cable_row.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/seated_calf_raise.json",
+      "category": "C",
+      "bytes": 559,
+      "sha256": "8134f9399a5adb0f3e964f9618954253868116b20e9874131f20b14729d5051f",
+      "archiveMember": "handoff/jobs/seated_calf_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/seated_leg_curl.json",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "68c36a590d0eab7c03ee140f6e158cecaac4b94ab1253c74d13ff5333359dc17",
+      "archiveMember": "handoff/jobs/seated_leg_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/seated_shoulder_press.json",
+      "category": "C",
+      "bytes": 583,
+      "sha256": "a2bbe2e79cf52f48f644fb2a4431d9fd16f036f8cd4f003d61035eb933accf09",
+      "archiveMember": "handoff/jobs/seated_shoulder_press.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/side_plank.json",
+      "category": "C",
+      "bytes": 545,
+      "sha256": "4221df819409469be8d2f3121404b78cb8523b87fc9a7e55d8d5bf790adabffd",
+      "archiveMember": "handoff/jobs/side_plank.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/single_arm_cable_pulldown.json",
+      "category": "C",
+      "bytes": 590,
+      "sha256": "329c298e895c826503597ccd53059e71699a54f8b60773ae685c1a56efd2a988",
+      "archiveMember": "handoff/jobs/single_arm_cable_pulldown.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/single_arm_db_row.json",
+      "category": "C",
+      "bytes": 555,
+      "sha256": "9730a2f5a6246cabbea19909da73af70fa4358a0e78b174f95487ac98ce85aba",
+      "archiveMember": "handoff/jobs/single_arm_db_row.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/single_leg_bw_calf_raise.json",
+      "category": "C",
+      "bytes": 578,
+      "sha256": "7cbadef44b886ec81519f10a9f319fd6368fe741044b39d3cb9a6a3c78a144ff",
+      "archiveMember": "handoff/jobs/single_leg_bw_calf_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/single_leg_db_rdl.json",
+      "category": "C",
+      "bytes": 553,
+      "sha256": "2def3ff0e37c5b527e7ef9e58ded9f82eb7a689ec4045849fc55ca7bc0c10c37",
+      "archiveMember": "handoff/jobs/single_leg_db_rdl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/single_leg_glute_bridge.json",
+      "category": "C",
+      "bytes": 574,
+      "sha256": "6662a7c8fde095d83e50af2a8c903b8adc508b9f17bd8701f231660e4a024d7e",
+      "archiveMember": "handoff/jobs/single_leg_glute_bridge.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/slider_hamstring_curl.json",
+      "category": "C",
+      "bytes": 585,
+      "sha256": "e29958073264f87338e9430f0878b057b2f7a94ce3c5b8682a4132728af0ed86",
+      "archiveMember": "handoff/jobs/slider_hamstring_curl.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/standing_barbell_ohp.json",
+      "category": "C",
+      "bytes": 568,
+      "sha256": "9ef85cc1bfca169d5dd0a45d44b87203891b41a6a623285cfa203e3882e9c0f7",
+      "archiveMember": "handoff/jobs/standing_barbell_ohp.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/standing_calf_raise.json",
+      "category": "C",
+      "bytes": 566,
+      "sha256": "a366e0d780ff0b4cfb215af87c9116df6642c63d0d8971bf47787a27ef82dcca",
+      "archiveMember": "handoff/jobs/standing_calf_raise.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/step_up_glute_bias.json",
+      "category": "C",
+      "bytes": 573,
+      "sha256": "ed49855b13ab3903194b3c4bc0edd98b1e982014c7794be9effa4befdbf7e4e8",
+      "archiveMember": "handoff/jobs/step_up_glute_bias.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/straight_arm_cable_pulldown.json",
+      "category": "C",
+      "bytes": 579,
+      "sha256": "05dc50f4c2ecbc67cc3a2adf0913a39f057b9a74b9da75999585b863d3cd9be6",
+      "archiveMember": "handoff/jobs/straight_arm_cable_pulldown.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_biceps_wall.json",
+      "category": "C",
+      "bytes": 572,
+      "sha256": "052f4dde8f92904ca99fec42cd1fbefd253cbad5b85d3a09d9ae56b86b29c983",
+      "archiveMember": "handoff/jobs/stretch_biceps_wall.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_cross_body_shoulder.json",
+      "category": "C",
+      "bytes": 593,
+      "sha256": "8c90900dc790b1470be61edcb59fdda8d6f78ff940ef743296844c9e16876638",
+      "archiveMember": "handoff/jobs/stretch_cross_body_shoulder.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_doorway_chest.json",
+      "category": "C",
+      "bytes": 579,
+      "sha256": "095e2273496c8f32cb3230296a948132e48143b5bc0fb2e80d1f801169c22939",
+      "archiveMember": "handoff/jobs/stretch_doorway_chest.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_figure_four_glute.json",
+      "category": "C",
+      "bytes": 592,
+      "sha256": "857b940fe3eb2d78001faae9a6844789a76dc0805452405f1dc2a65f6568d906",
+      "archiveMember": "handoff/jobs/stretch_figure_four_glute.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_gentle_adductor.json",
+      "category": "C",
+      "bytes": 576,
+      "sha256": "884bdd8ab073a4f970564b7603e470be8b774db07086a2faed76869236ac034b",
+      "archiveMember": "handoff/jobs/stretch_gentle_adductor.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_gentle_lat.json",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "b25b954a14717961f39412050863015da686f0ffd8badd03a3d3e9c5dc5f879d",
+      "archiveMember": "handoff/jobs/stretch_gentle_lat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_hip_flexor_kneel.json",
+      "category": "C",
+      "bytes": 578,
+      "sha256": "dd8d2d75227f74e800a21aeaa4482d501b0b06626187b02ddfb3efb83c6c8ead",
+      "archiveMember": "handoff/jobs/stretch_hip_flexor_kneel.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_overhead_triceps.json",
+      "category": "C",
+      "bytes": 587,
+      "sha256": "1aac63a515e531879d34b1b0124f8dfef6f889b860c6ccd9268f62db48df6013",
+      "archiveMember": "handoff/jobs/stretch_overhead_triceps.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_standing_calf.json",
+      "category": "C",
+      "bytes": 571,
+      "sha256": "0720f437ce5f98719524ac09c55854e9ecba87a95578f96d468869b6e9f6d87b",
+      "archiveMember": "handoff/jobs/stretch_standing_calf.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_standing_quad.json",
+      "category": "C",
+      "bytes": 570,
+      "sha256": "e536a2e1d98ee3557cc4b024ea3cf42680b2e6c2d0760f1431526ec79c60d03e",
+      "archiveMember": "handoff/jobs/stretch_standing_quad.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_supine_hamstring.json",
+      "category": "C",
+      "bytes": 584,
+      "sha256": "a9c7b2f19af9e15569f6c1b32e13c8b13798ff58088685521f71223ecf30451e",
+      "archiveMember": "handoff/jobs/stretch_supine_hamstring.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/stretch_upper_back.json",
+      "category": "C",
+      "bytes": 569,
+      "sha256": "7b468e373895f3acc7869f037508958afb079abc83052efa3e86c1d9f4eb57ce",
+      "archiveMember": "handoff/jobs/stretch_upper_back.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/thoracic_open_book.json",
+      "category": "C",
+      "bytes": 573,
+      "sha256": "3e62d718ac725aec7b63c1aed79d9105097f4aac2f880098ac67cd3611585ec9",
+      "archiveMember": "handoff/jobs/thoracic_open_book.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/trap_bar_deadlift.json",
+      "category": "C",
+      "bytes": 570,
+      "sha256": "5ad716dfb0d4e4d64e8e871cecdf79c1ca17da783cfc37bb8669cb8ca38beb0b",
+      "archiveMember": "handoff/jobs/trap_bar_deadlift.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/triceps_rope_pushdown.json",
+      "category": "C",
+      "bytes": 564,
+      "sha256": "44c90336cc2088ac53df6990becbbbee3b307f369a33c3c6c623cc6206c267c0",
+      "archiveMember": "handoff/jobs/triceps_rope_pushdown.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/walking_lunge.json",
+      "category": "C",
+      "bytes": 537,
+      "sha256": "1f3fd549ae936db75d119fb4ed9ef3ca414b0f17dfbd15621cb0e495da480188",
+      "archiveMember": "handoff/jobs/walking_lunge.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_ankle_mobility.json",
+      "category": "C",
+      "bytes": 566,
+      "sha256": "761636c6a472feebf448aa90634fa4b5b55252947bb1df65220f01098183c72e",
+      "archiveMember": "handoff/jobs/warmup_ankle_mobility.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_arm_circles.json",
+      "category": "C",
+      "bytes": 561,
+      "sha256": "22d1c768574194ecf0b0362db15d60ab597498473f774d19fde1181a3fb76427",
+      "archiveMember": "handoff/jobs/warmup_arm_circles.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_gentle_march_flow.json",
+      "category": "C",
+      "bytes": 587,
+      "sha256": "69fd4fc35c6133cc77ece8346be504fe27f3c9074027cd4eb63bb39817976533",
+      "archiveMember": "handoff/jobs/warmup_gentle_march_flow.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_hip_circles.json",
+      "category": "C",
+      "bytes": 566,
+      "sha256": "1c9a66b8f2fe54b8ff9c897ac516037127ebf622ae4b7e4cabae8c2ef875b1a5",
+      "archiveMember": "handoff/jobs/warmup_hip_circles.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_leg_swings_fb.json",
+      "category": "C",
+      "bytes": 567,
+      "sha256": "25fc5587c57148720051b9928f5bb2e38a82a4792a284aeaaac70b707e3cb66d",
+      "archiveMember": "handoff/jobs/warmup_leg_swings_fb.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_leg_swings_lat.json",
+      "category": "C",
+      "bytes": 566,
+      "sha256": "66a8004d42c878a582e6dce1b8885f83db2a5c52c432f7e1b79af829139949e5",
+      "archiveMember": "handoff/jobs/warmup_leg_swings_lat.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_marching_knee_lifts.json",
+      "category": "C",
+      "bytes": 589,
+      "sha256": "a63e412aa28a6cf6f740090f8b5c73f9c6622e1004ee5f61b32b80d915ed5200",
+      "archiveMember": "handoff/jobs/warmup_marching_knee_lifts.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_scapular_slides.json",
+      "category": "C",
+      "bytes": 573,
+      "sha256": "7fe2036db8489b7b8eaa998dca3866ae592a70c6c743b41d0ee60838cf42d9d0",
+      "archiveMember": "handoff/jobs/warmup_scapular_slides.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_shoulder_cars.json",
+      "category": "C",
+      "bytes": 575,
+      "sha256": "ee4feca1c14f2dda9653cb60621f07fd05539f6dd40884d21d141bce208956df",
+      "archiveMember": "handoff/jobs/warmup_shoulder_cars.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/warmup_wrist_mobility.json",
+      "category": "C",
+      "bytes": 573,
+      "sha256": "b2c36a74fe2cf3b47af917b8bb6353a8d6f8c410e20ae88744189f33dee729c5",
+      "archiveMember": "handoff/jobs/warmup_wrist_mobility.json"
+    },
+    {
+      "path": "gpu_handoff/jobs/worlds_greatest_stretch.json",
+      "category": "C",
+      "bytes": 588,
+      "sha256": "c7039f229b3884ccb57d3cf4932395310fdd1bb714fdc010137ff655870de0f1",
+      "archiveMember": "handoff/jobs/worlds_greatest_stretch.json"
+    },
+    {
+      "path": "gpu_handoff/licenses/README.md",
+      "category": "C",
+      "bytes": 2352,
+      "sha256": "4b07cd676d88a69352cfc39b2c2c9d1b048b295e9cf6a621608fa480c235d9ce"
+    },
+    {
+      "path": "gpu_handoff/licenses/human-muscle-rig.NOTICE.md",
+      "category": "C",
+      "bytes": 1865,
+      "sha256": "deeb4ab134ef6bc7930cc18e50a87ffabbc7eaa20466cc16179a27a93356bc53"
+    },
+    {
+      "path": "gpu_handoff/licenses/sources.json",
+      "category": "C",
+      "bytes": 633,
+      "sha256": "938b908353a0afc6e82d14d652080c9577dd421d4cf58927028c6e48a882e85d"
+    },
+    {
+      "path": "gpu_handoff/lod/barbell_back_squat.glb",
+      "category": "G",
+      "bytes": 2564304,
+      "sha256": "c5de8ca50c2cb880caa011e576bcaf449d56d2d3cf336be5688a40fbf94eed78",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/barbell_back_squat.glb",
+      "clip": "barbell_back_squat",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/bulgarian_split_squat.glb",
+      "category": "G",
+      "bytes": 2087468,
+      "sha256": "0acafe1cf4b97d6b68c4cd7efeca19fac0fad5720d742920d31b49e69c438d66",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/bulgarian_split_squat.glb",
+      "clip": "bulgarian_split_squat",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/conventional_deadlift.glb",
+      "category": "G",
+      "bytes": 2564184,
+      "sha256": "5117308d85118e638fb5f0d75479a588156ae77d1b64acc90c7429c76054066e",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/conventional_deadlift.glb",
+      "clip": "conventional_deadlift",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/forearm_plank.glb",
+      "category": "G",
+      "bytes": 2015760,
+      "sha256": "b7358da4273eb127489e6602ab70a15c4b860c74a825cbc5a2dfa94991d74914",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/forearm_plank.glb",
+      "clip": "forearm_plank",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/incline_db_press.glb",
+      "category": "G",
+      "bytes": 2640244,
+      "sha256": "7b46ba416d189e4b4f9c660dfa7ca6721c22e65a565e5cb5b62c4af3f6ae39bd",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/incline_db_press.glb",
+      "clip": "incline_db_press",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/lat_pulldown.glb",
+      "category": "G",
+      "bytes": 2427880,
+      "sha256": "da9d0f25290751f1b66f922a1a933158f19f55111926ecc95c681b3e8d70a371",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/lat_pulldown.glb",
+      "clip": "lat_pulldown",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/push_up.glb",
+      "category": "G",
+      "bytes": 2034496,
+      "sha256": "cdbe14298eb32cb4bc04d5b28153712a570f688b6c93f13c148b04f8156e5f01",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/push_up.glb",
+      "clip": "push_up",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/lod/rowing_ergometer_intervals.glb",
+      "category": "G",
+      "bytes": 2226600,
+      "sha256": "226e433613f200eb048c852e5d2ad50e60fdab6e9cd3bc0583f9d227f82f8003",
+      "license": "project and CC0 inputs • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "handoff/lod/rowing_ergometer_intervals.glb",
+      "clip": "rowing_ergometer_intervals",
+      "joints": 53,
+      "embeddedImages": [
+        "warrior_eyes_albedo",
+        "eyebrow001",
+        "eyelashes01",
+        "shoes05_diffuse",
+        "short02_diffuse",
+        "young_lightskinned_male_diffuse3"
+      ],
+      "structuralValidation": true
+    },
+    {
+      "path": "gpu_handoff/registration/audit.py",
+      "category": "C",
+      "bytes": 2730,
+      "sha256": "d35454b687e57ca06292a5e083bdb501c6251f474f47d365a481ab5ac4aecc81",
+      "archiveMember": "exit_delta/audit.py"
+    },
+    {
+      "path": "gpu_handoff/registration/boards.py",
+      "category": "C",
+      "bytes": 2293,
+      "sha256": "71338c8243f6e9b1fb509310ecb28497633de94bb0c1ba80f202ca1f5e7ea889",
+      "archiveMember": "exit_delta/boards.py"
+    },
+    {
+      "path": "gpu_handoff/registration/check_mobile.py",
+      "category": "C",
+      "bytes": 559,
+      "sha256": "5807a5a1f577c3e9cd0a3f2564e9e623c266c0618d6d69fa56097841950f50ee",
+      "archiveMember": "exit_delta/check_mobile.py",
+      "adaptedFromSha256": "6cc5f39d28754ed4a6a1ddab13aeae5335ab751d0095bfd2a6bcd5fbdce7d816"
+    },
+    {
+      "path": "gpu_handoff/registration/fit.py",
+      "category": "C",
+      "bytes": 1589,
+      "sha256": "9be19bc981cef17e76321a6f1126fc7be037a58e8ecb1854ac34ca61c58e8d13",
+      "archiveMember": "exit_delta/fit.py",
+      "adaptedFromSha256": "2e885dbb826296c07a7b94b8e2bb7271222730775497b5bb2275afc0ef01bde6"
+    },
+    {
+      "path": "gpu_handoff/registration/mobile.py",
+      "category": "C",
+      "bytes": 1031,
+      "sha256": "ecfc74e9ff11a225e311f46cc8bc25891c7e2e9e21ced7a39cbfc9c814efb7ab",
+      "archiveMember": "exit_delta/mobile.py"
+    },
+    {
+      "path": "gpu_handoff/registration/rebase.py",
+      "category": "C",
+      "bytes": 3518,
+      "sha256": "066ad58d17d9782ac882492ba8816a9ba856a7fd9025ba1ab8bb6aeda7683707",
+      "archiveMember": "exit_delta/rebase.py"
+    },
+    {
+      "path": "gpu_handoff/registration/render.py",
+      "category": "C",
+      "bytes": 1460,
+      "sha256": "1f86147e813005b39214e3522224e14d0d0bd30c7184daa1663441b30c3e9257",
+      "archiveMember": "exit_delta/render.py"
+    },
+    {
+      "path": "gpu_handoff/registration/world.py",
+      "category": "C",
+      "bytes": 2158,
+      "sha256": "0f0dcb2c9ab41572d737709ac42aeed93f98302da870d448a17eeb67f6aec39b",
+      "archiveMember": "exit_delta/world.py"
+    },
+    {
+      "path": "gpu_handoff/reports/contact.json",
+      "category": "C",
+      "bytes": 101580,
+      "sha256": "17aea40997d29276d63fc158b0eec6df88a173e69967a20168352a4dd49425f4",
+      "archiveMember": "handoff/reports/contact.json"
+    },
+    {
+      "path": "gpu_handoff/reports/mobile_world.json",
+      "category": "C",
+      "bytes": 957,
+      "sha256": "082349951d96f81a0fd0be535ce6e44c19be9fe057e95026edd301361b2d5bd5",
+      "archiveMember": "exit_delta/reports/mobile_world.json"
+    },
+    {
+      "path": "gpu_handoff/reports/summary.json",
+      "category": "C",
+      "bytes": 3572,
+      "sha256": "88613f18e4546a51f1cbc5af9312358acb2cfb1ad50123073bc362581d62f46f",
+      "archiveMember": "exit_delta/reports/summary.json"
+    },
+    {
+      "path": "gpu_handoff/trials/barbell_back_squat.blend",
+      "category": "G",
+      "bytes": 7690082,
+      "sha256": "1fbf64379ae3d3e417a09c468b6fca09a695e249f9a3476abd066b8c6b7e1c60",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "exit_delta/trials/barbell_back_squat.blend"
+    },
+    {
+      "path": "gpu_handoff/trials/forearm_plank.blend",
+      "category": "G",
+      "bytes": 7804078,
+      "sha256": "77c0b3be679bd0546d1d7e9df5e99a22869fd6308ed62431ddac39b5e1a9f14b",
+      "license": "CC BY 4.0 • see licenses/",
+      "deviceVerified": false,
+      "professionalReview": false,
+      "archiveMember": "exit_delta/trials/forearm_plank.blend"
+    },
+    {
+      "path": "gpu_handoff/verify.py",
+      "category": "C",
+      "bytes": 2329,
+      "sha256": "4b59aaf048a78bef974f4defed4a0e68d14690e5802a4b2b8a14f7ca4ffbb4f6"
+    }
+  ]
+}

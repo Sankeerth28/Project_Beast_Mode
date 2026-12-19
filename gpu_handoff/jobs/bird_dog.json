@@ -1,0 +1,19 @@
+{
+  "exerciseId": "bird_dog",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "ALTERNATING",
+  "durationSec": 3.6,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/bird_dog.glb",
+  "thumbnailDrawableName": "thumb_ex_bird_dog",
+  "primaryMuscle": "Core",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

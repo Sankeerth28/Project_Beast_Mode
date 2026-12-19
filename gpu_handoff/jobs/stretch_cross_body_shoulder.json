@@ -1,0 +1,19 @@
+{
+  "exerciseId": "stretch_cross_body_shoulder",
+  "equipment": "Bodyweight",
+  "motionType": "STATIC_STRETCH_HOLD",
+  "durationSec": 4.0,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/stretch_cross_body_shoulder.glb",
+  "thumbnailDrawableName": "thumb_ex_stretch_cross_body_shoulder",
+  "primaryMuscle": "Shoulders",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

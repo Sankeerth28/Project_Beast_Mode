@@ -1,0 +1,19 @@
+{
+  "exerciseId": "band_lat_pulldown",
+  "equipment": "Resistance Bands",
+  "motionType": "REPETITION",
+  "durationSec": 2.9,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/band_lat_pulldown.glb",
+  "thumbnailDrawableName": "thumb_ex_band_lat_pulldown",
+  "primaryMuscle": "Lats",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

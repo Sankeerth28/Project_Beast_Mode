@@ -1,0 +1,19 @@
+{
+  "exerciseId": "machine_hip_abduction",
+  "equipment": "Hip Abduction Machine",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/machine_hip_abduction.glb",
+  "thumbnailDrawableName": "thumb_ex_machine_hip_abduction",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,19 @@
+{
+  "exerciseId": "mountain_climber_controlled",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "ALTERNATING",
+  "durationSec": 2.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/mountain_climber_controlled.glb",
+  "thumbnailDrawableName": "thumb_ex_mountain_climber_controlled",
+  "primaryMuscle": "Conditioning",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

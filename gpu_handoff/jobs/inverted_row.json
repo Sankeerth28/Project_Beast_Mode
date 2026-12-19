@@ -1,0 +1,19 @@
+{
+  "exerciseId": "inverted_row",
+  "equipment": "Bodyweight & Bar/Rings",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/inverted_row.glb",
+  "thumbnailDrawableName": "thumb_ex_inverted_row",
+  "primaryMuscle": "Upper Back",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

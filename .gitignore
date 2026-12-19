@@ -98,3 +98,26 @@ cult_classes.csv
 trainer_feedback.csv
 beast_schedule.ics
 cult_planned_classes.ics
+
+# Private recovery kits and generated GPU output
+/BEAST_DRIVE/
+/sync-gpu-review/
+/handoff/
+/exit_delta/
+/review0[123]/
+*.bundle
+*.bundle.sha256
+/gpu_handoff/private/
+/gpu_handoff/registration/work/
+/gpu_handoff/registration/trials/
+/gpu_handoff/registration/renders/
+/gpu_handoff/registration/exchange/
+/gpu_handoff/registration/reports/
+/gpu_handoff/registration/*.jpg
+/gpu_handoff/**/*.mp4
+/gpu_handoff/**/*.blend
+!/gpu_handoff/actions/*.blend
+!/gpu_handoff/equipment/Ergometer.blend
+!/gpu_handoff/equipment/Pulldown.blend
+!/gpu_handoff/trials/barbell_back_squat.blend
+!/gpu_handoff/trials/forearm_plank.blend

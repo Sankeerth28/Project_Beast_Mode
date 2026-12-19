@@ -1,0 +1,19 @@
+{
+  "exerciseId": "thoracic_open_book",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "MOBILITY_FLOW",
+  "durationSec": 3.6,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/thoracic_open_book.glb",
+  "thumbnailDrawableName": "thumb_ex_thoracic_open_book",
+  "primaryMuscle": "Mobility",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

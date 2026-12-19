@@ -1,0 +1,19 @@
+{
+  "exerciseId": "seated_cable_row",
+  "equipment": "Cable Row",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/seated_cable_row.glb",
+  "thumbnailDrawableName": "thumb_ex_seated_cable_row",
+  "primaryMuscle": "Mid Back",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

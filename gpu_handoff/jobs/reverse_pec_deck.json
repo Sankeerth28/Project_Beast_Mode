@@ -1,0 +1,19 @@
+{
+  "exerciseId": "reverse_pec_deck",
+  "equipment": "Pec Deck Machine",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "REAR",
+  "assetPath": "models/reverse_pec_deck.glb",
+  "thumbnailDrawableName": "thumb_ex_reverse_pec_deck",
+  "primaryMuscle": "Rear Delts",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

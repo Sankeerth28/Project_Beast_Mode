@@ -1,0 +1,19 @@
+{
+  "exerciseId": "activation_scapular_pushup",
+  "equipment": "Bodyweight",
+  "motionType": "ACTIVATION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/activation_scapular_pushup.glb",
+  "thumbnailDrawableName": "thumb_ex_activation_scapular_pushup",
+  "primaryMuscle": "Chest",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

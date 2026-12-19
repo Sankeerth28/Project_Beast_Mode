@@ -1,0 +1,19 @@
+{
+  "exerciseId": "db_standing_calf_raise",
+  "equipment": "Dumbbells & Step",
+  "motionType": "REPETITION",
+  "durationSec": 2.6,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/db_standing_calf_raise.glb",
+  "thumbnailDrawableName": "thumb_ex_db_standing_calf_raise",
+  "primaryMuscle": "Calves",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

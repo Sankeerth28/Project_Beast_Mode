@@ -1,0 +1,19 @@
+{
+  "exerciseId": "bodyweight_squat",
+  "equipment": "Bodyweight",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/bodyweight_squat.glb",
+  "thumbnailDrawableName": "thumb_ex_bodyweight_squat",
+  "primaryMuscle": "Quads",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,19 @@
+{
+  "exerciseId": "db_romanian_deadlift",
+  "equipment": "Dumbbells",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/db_romanian_deadlift.glb",
+  "thumbnailDrawableName": "thumb_ex_db_romanian_deadlift",
+  "primaryMuscle": "Hamstrings",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

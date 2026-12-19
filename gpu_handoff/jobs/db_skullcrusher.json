@@ -1,0 +1,19 @@
+{
+  "exerciseId": "db_skullcrusher",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/db_skullcrusher.glb",
+  "thumbnailDrawableName": "thumb_ex_db_skullcrusher",
+  "primaryMuscle": "Triceps",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

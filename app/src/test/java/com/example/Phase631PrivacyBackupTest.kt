@@ -74,8 +74,10 @@ class Phase631PrivacyBackupTest {
  }
  @Test fun scan(){
   val input="Name: Synthetic Person\nInBody 570\nWeight (kg) 72.5\nBody Fat Mass (kg) 12.0\nBody Composition History\nWeight 91.0"
-  assertFalse(InBodyScannerEngine.redactPiiForCloudAi(input).contains("Synthetic"))
   val report=InBodyScannerEngine.parseOcrText(input,InBodyScannerEngine.DataSource.CAMERA_OCR)
+  val preview = requireNotNull(report.sanitizedOcrText)
+  assertTrue(preview.contains("[REDACTED_IDENTIFIER]"))
+  assertFalse(preview.contains("Synthetic"))
   assertEquals(72.5,report.weightKg!!,0.01)
  }
  @Test fun restoredCloudPermissionsRequireNewConsent() = runBlocking {

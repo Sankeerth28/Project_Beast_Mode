@@ -1,0 +1,37 @@
+{
+  "exerciseId": "lat_pulldown",
+  "equipment": "Cable Pulldown",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/lat_pulldown.glb",
+  "thumbnailDrawableName": "thumb_ex_lat_pulldown",
+  "primaryMuscle": "Lats",
+  "spec": [
+    "overhead, chest level, overhead",
+    "thighs restrained, hips seated, both hands fixed to handle",
+    "cable follows handle and stack",
+    "latissimus_dorsi biceps_brachii"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "lat_pulldown",
+  "rig": "Human53",
+  "animation": "actions/lat_pulldown.blend",
+  "binding": "actions/lat_pulldown.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/lat_pulldown.glb",
+  "lod": "lod/lat_pulldown.glb",
+  "atlas": false
+}

@@ -1,0 +1,19 @@
+{
+  "exerciseId": "db_lateral_raise",
+  "equipment": "Dumbbells",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/db_lateral_raise.glb",
+  "thumbnailDrawableName": "thumb_ex_db_lateral_raise",
+  "primaryMuscle": "Lateral Delts",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

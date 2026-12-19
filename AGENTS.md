@@ -9,3 +9,9 @@
 - Review `git diff --cached --no-renames --stat` and inspect new binary sizes before committing. Do not enable paid storage or push without approval.
 
 - Keep InBody OCR and document review local. Never restore active external processing consent from backups. Never use a target or rest interval as actual completed exercise time.
+
+## GPU handoff review
+
+- Keep gpu_handoff separate from app/src/main. Verify its SHA256SUMS and run python3 gpu_handoff/verify.py with NumPy and Pillow. Preserve the original 123 exercise IDs, model filenames, thumbnails and rank art.
+- Read gpu_handoff/licenses/README.md and KNOWN_DEFECTS.md before reuse. Atlas attribution must travel with derivatives. Treat the job records as unapproved data. Never execute unreviewed queue steps or publish the private recovery set.
+- InBody privacy, restored cloud permissions and actual duration integrity remain release blockers. Do not infer sign-off from historical commit names or passing automated tests.
