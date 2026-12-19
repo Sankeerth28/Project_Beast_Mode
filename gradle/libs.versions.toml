@@ -45,8 +45,6 @@ healthConnect = "1.1.0"
 biometric = "1.1.0"
 fragmentKtx = "1.8.6"
 mlkitTextRecognition = "16.0.1"
-mlkitBarcodeScanning = "17.3.0"
-exifinterface = "1.4.0"
 filament = "1.56.0"
 
 
@@ -107,8 +105,6 @@ androidx-health-connect-client = { group = "androidx.health.connect", name = "co
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentKtx" }
 mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
-mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcodeScanning" }
-androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 filament-android = { group = "com.google.android.filament", name = "filament-android", version.ref = "filament" }
 filament-gltfio = { group = "com.google.android.filament", name = "gltfio-android", version.ref = "filament" }
 filament-utils = { group = "com.google.android.filament", name = "filament-utils-android", version.ref = "filament" }

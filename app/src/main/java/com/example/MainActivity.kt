@@ -58,7 +58,6 @@ import com.example.ui.three_d.AscensionGraphicsPreferences
 class MainActivity : FragmentActivity() {
 
     private val pendingRouteState = mutableStateOf<String?>(null)
-    private val pending3DExerciseIdState = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,7 +69,6 @@ class MainActivity : FragmentActivity() {
         Ascension3DCrashGuard.evaluatePreviousSessionOnStartup(this)
 
         pendingRouteState.value = extractRouteFromIntent(intent)
-        pending3DExerciseIdState.value = extract3DExerciseIdFromIntent(intent)
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
@@ -81,7 +79,6 @@ class MainActivity : FragmentActivity() {
             val viewModel: BeastViewModel = viewModel()
             val state by viewModel.state.collectAsStateWithLifecycle()
             val pendingRoute by pendingRouteState
-            val pending3DExerciseId by pending3DExerciseIdState
             LaunchedEffect(Unit) { AscensionGraphicsPreferences.ensureLoaded(this@MainActivity) }
             val graphicsQuality by AscensionGraphicsPreferences.quality.collectAsStateWithLifecycle()
 
@@ -112,9 +109,7 @@ class MainActivity : FragmentActivity() {
                         activity = this,
                         viewModel = viewModel,
                         pendingRoute = pendingRoute,
-                        onConsumePendingRoute = { pendingRouteState.value = null },
-                        pending3DExerciseId = pending3DExerciseId,
-                        onConsumePending3DExerciseId = { pending3DExerciseIdState.value = null }
+                        onConsumePendingRoute = { pendingRouteState.value = null }
                     )
                 }
             }
@@ -128,21 +123,12 @@ class MainActivity : FragmentActivity() {
         if (!route.isNullOrBlank()) {
             pendingRouteState.value = route
         }
-        val demo3DId = extract3DExerciseIdFromIntent(intent)
-        if (!demo3DId.isNullOrBlank()) {
-            pending3DExerciseIdState.value = demo3DId
-        }
     }
 
     private fun extractRouteFromIntent(intent: Intent?): String? {
         if (intent == null) return null
         return intent.getStringExtra(BeastNotificationHelper.EXTRA_BEAST_ROUTE)
             ?: intent.getStringExtra("beast_route")
-    }
-
-    private fun extract3DExerciseIdFromIntent(intent: Intent?): String? {
-        if (intent == null) return null
-        return intent.getStringExtra(com.example.widgets.BeastWidgetUpdater.EXTRA_3D_DEMO_EXERCISE_ID)
     }
 }
 
@@ -151,9 +137,7 @@ fun BeastModeAppRoot(
     activity: FragmentActivity,
     viewModel: BeastViewModel,
     pendingRoute: String? = null,
-    onConsumePendingRoute: () -> Unit = {},
-    pending3DExerciseId: String? = null,
-    onConsumePending3DExerciseId: () -> Unit = {}
+    onConsumePendingRoute: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -266,7 +250,8 @@ fun BeastModeAppRoot(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -385,7 +370,6 @@ fun BeastModeAppRoot(
             "cult" -> navigateTo(BeastRoute.CULT_HUB)
             "gym_prep" -> navigateTo(BeastRoute.GYM_PREP)
             "womens_health" -> navigateTo(BeastRoute.WOMENS_HEALTH)
-            "inbody" -> navigateTo(BeastRoute.INBODY)
             "home" -> navigateTo(BeastRoute.HOME)
         }
         onConsumePendingRoute()
@@ -710,17 +694,6 @@ fun BeastModeAppRoot(
                         onNavigate = { navigateTo(it) }
                     )
                 }
-
-                // ---- PHASE 7D INTELLIGENT AUTOMATION CONTROL CENTRE ----
-                BeastRoute.AUTOMATION_CENTRE -> AscensionSubScreenScaffold(
-                    title = "Automation & Controls",
-                    onBack = { currentRoute = lastPrimaryTab }
-                ) {
-                    AutomationControlCentreScreen(
-                        state = state,
-                        viewModel = viewModel
-                    )
-                }
                         }
                     }
                 }
@@ -872,24 +845,6 @@ fun BeastModeAppRoot(
             onNavigate = { navigateTo(it) }
         )
     }
-
-    // NON-DESTRUCTIVE 3D EXERCISE DEMO OVERLAY (Launched from Train Command Widget without resetting active workout state)
-    pending3DExerciseId?.let { exId ->
-        val ex = remember(exId, state.exercises) { state.exercises.firstOrNull { it.id == exId } }
-        val prepMov = remember(exId) { com.example.core.PrepRecoveryCatalog.byId[exId] }
-        com.example.ui.three_d.FullscreenExercise3DDialog(
-            exerciseId = exId,
-            exerciseName = ex?.name ?: prepMov?.displayName ?: exId.replace('_', ' '),
-            primaryMuscle = ex?.primaryMuscle ?: prepMov?.targetMuscles?.firstOrNull() ?: "Full Body",
-            secondaryMuscles = ex?.secondaryMuscles ?: prepMov?.targetMuscles?.drop(1)?.joinToString(", ").orEmpty(),
-            equipment = ex?.equipment ?: prepMov?.requiredEquipment ?: "Bodyweight",
-            techniqueCues = ex?.techniqueCues ?: prepMov?.coachingCue.orEmpty(),
-            commonMistakes = ex?.commonMistakes.orEmpty(),
-            safetyNotes = ex?.safetyNotes ?: prepMov?.safetyPrecaution.orEmpty(),
-            onGraphicsQualityChange = { tier -> AscensionGraphicsPreferences.setQuality(context, tier) },
-            onDismiss = onConsumePending3DExerciseId
-        )
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -957,7 +912,8 @@ internal fun BeastStartupLoadingScreen() {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(horizontal = 28.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally

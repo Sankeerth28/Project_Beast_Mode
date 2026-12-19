@@ -92,22 +92,19 @@ class Phase58StageC3DExpansionTest {
         assertEquals(6, Exercise3DAssetManifest.PRESERVED_PILOT_COUNT)
         assertEquals(21, Exercise3DAssetManifest.STAGE_B_ADDED_COUNT)
         assertEquals(23, Exercise3DAssetManifest.STAGE_C_ADDED_COUNT)
-        assertEquals(25, Exercise3DAssetManifest.STAGE_D_ADDED_COUNT)
-        assertEquals(21, Exercise3DAssetManifest.STAGE_E_ADDED_COUNT)
-        assertEquals(96, Exercise3DAssetManifest.COMPLETED_ANIMATED_COUNT)
-        assertEquals(0, Exercise3DAssetManifest.PENDING_EXERCISES_COUNT)
+        assertEquals(50, Exercise3DAssetManifest.COMPLETED_ANIMATED_COUNT)
+        assertEquals(46, Exercise3DAssetManifest.PENDING_EXERCISES_COUNT)
 
-        assertEquals(96, Exercise3DAssetManifest.allAssets().size)
-        assertEquals(123, Exercise3DAssetManifest.allExpandedAssets().size)
+        assertEquals(50, Exercise3DAssetManifest.allAssets().size)
         assertEquals(6, Exercise3DAssetManifest.originalPilotIds.size)
         assertEquals(21, Exercise3DAssetManifest.stageBExerciseIds.size)
         assertEquals(expectedStageCIds.toSet(), Exercise3DAssetManifest.stageCExerciseIds)
-        assertEquals(17_495_620L, Exercise3DAssetManifest.totalBundledGlbBytes())
+        assertEquals(8_819_352L, Exercise3DAssetManifest.totalBundledGlbBytes())
 
-        // All 96 original + 27 Stage F4 animated exercises must have unique clip names and zero animation reuse
-        val allClips = Exercise3DAssetManifest.allExpandedAssets().map { it.animationClips.single() }
-        assertEquals("Every animated exercise must own a unique clip name", 123, allClips.toSet().size)
-        Exercise3DAssetManifest.allExpandedAssets().forEach { spec ->
+        // All 50 animated exercises must have unique clip names and zero animation reuse
+        val allClips = Exercise3DAssetManifest.allAssets().map { it.animationClips.single() }
+        assertEquals("Every animated exercise must own a unique clip name", 50, allClips.toSet().size)
+        Exercise3DAssetManifest.allAssets().forEach { spec ->
             assertNull("Animation reuse is forbidden: ${spec.exerciseId}", spec.sharedAnimationFrom)
             assertTrue(spec.structurallyValidated)
             assertTrue(spec.visualPreviewReviewed)
@@ -120,23 +117,25 @@ class Phase58StageC3DExpansionTest {
     fun machineReadableManifest_tracksFourSeparateVerificationFlagsAcrossAll96Exercises() {
         val manifestFile = resolveProjectFile("app/src/main/assets/${Exercise3DAssetManifest.MANIFEST_ASSET_PATH}")
         val root = JSONObject(manifestFile.readText())
-        assertEquals("5.8F-deduplicated-123", root.getString("schemaVersion"))
-        assertEquals(96, root.getInt("originalAnimatedCount"))
-        assertEquals(0, root.getInt("originalPendingCount"))
-        assertEquals(123, root.getInt("expandedTotalAnimatedCount"))
+        assertEquals("5.8-stage-c", root.getString("schemaVersion"))
+        assertEquals(50, root.getInt("completedAnimatedCount"))
+        assertEquals(23, root.getInt("stageCAddedCount"))
+        assertEquals(46, root.getInt("pendingCount"))
+        assertEquals(4_099_556, root.getInt("stageCAddedGlbBytes"))
+        assertEquals(350_028, root.getInt("stageCAddedThumbnailBytes"))
 
-        val verification = root.getJSONObject("verificationSummary")
-        assertEquals(123, verification.getInt("structurallyValidatedCount"))
-        assertEquals(123, verification.getInt("visualPreviewReviewedCount"))
-        assertEquals(0, verification.getInt("deviceRenderedVerifiedCount"))
-        assertEquals(0, verification.getInt("techniqueValidatedCount"))
+        val disclosure = root.getJSONObject("validationDisclosure")
+        assertEquals(50, disclosure.getInt("structurallyValidatedCount"))
+        assertEquals(50, disclosure.getInt("visualPreviewReviewedCount"))
+        assertEquals(0, disclosure.getInt("deviceRenderedVerifiedCount"))
+        assertEquals(0, disclosure.getInt("techniqueValidatedCount"))
 
         val exercises = root.getJSONArray("exercises")
-        assertEquals(123, exercises.length())
+        assertEquals(96, exercises.length())
 
         var stageCCount = 0
-        var stageDCount = 0
-        var stageECount = 0
+        var stageDPending = 0
+        var stageEPending = 0
 
         for (i in 0 until exercises.length()) {
             val item = exercises.getJSONObject(i)
@@ -155,23 +154,23 @@ class Phase58StageC3DExpansionTest {
                     assertTrue(item.getBoolean("visualPreviewReviewed"))
                     assertEquals(64, item.getString("sha256").length)
                 }
-                "COMPLETED_STAGE_D" -> {
-                    stageDCount++
-                    assertTrue(item.getBoolean("hasAnimated3DModel"))
-                    assertTrue(item.getBoolean("structurallyValidated"))
-                    assertTrue(item.getBoolean("visualPreviewReviewed"))
+                "PENDING_STAGE_D" -> {
+                    stageDPending++
+                    assertFalse(item.getBoolean("hasAnimated3DModel"))
+                    assertFalse(item.getBoolean("structurallyValidated"))
+                    assertFalse(item.getBoolean("visualPreviewReviewed"))
                 }
-                "COMPLETED_STAGE_E" -> {
-                    stageECount++
-                    assertTrue(item.getBoolean("hasAnimated3DModel"))
-                    assertTrue(item.getBoolean("structurallyValidated"))
-                    assertTrue(item.getBoolean("visualPreviewReviewed"))
+                "PENDING_STAGE_E" -> {
+                    stageEPending++
+                    assertFalse(item.getBoolean("hasAnimated3DModel"))
+                    assertFalse(item.getBoolean("structurallyValidated"))
+                    assertFalse(item.getBoolean("visualPreviewReviewed"))
                 }
             }
         }
         assertEquals(23, stageCCount)
-        assertEquals(25, stageDCount)
-        assertEquals(21, stageECount)
+        assertEquals(25, stageDPending)
+        assertEquals(21, stageEPending)
     }
 
     @Test
@@ -343,13 +342,13 @@ class Phase58StageC3DExpansionTest {
 
     @Test
     fun remaining46StageDAndEExercises_stayStrictlyPendingWithZeroFalse3DClaims() {
-        // Following Phase 5.8 Stages D & E completion, all 96/96 original exercises now have verified animated 3D models.
         val all96 = BeastSeedData.exercises()
         assertEquals(96, all96.size)
-        val pending = all96.filterNot { Exercise3DAssetManifest.hasAsset(it.id) }
-        assertEquals(0, pending.size)
+        val pending46 = all96.filterNot { Exercise3DAssetManifest.hasAsset(it.id) }
+        assertEquals(46, pending46.size)
 
-        val completedStageDE = listOf(
+        // Spot-check key Stage D & Stage E exercises explicitly deferred beyond Stage C
+        val expectedDeferred = listOf(
             "barbell_back_squat",
             "goblet_squat",
             "bulgarian_split_squat",
@@ -358,9 +357,10 @@ class Phase58StageC3DExpansionTest {
             "forearm_plank",
             "worlds_greatest_stretch"
         )
-        completedStageDE.forEach { exId ->
-            assertTrue("Stage D/E exercise $exId must now have an animated 3D model", Exercise3DAssetManifest.hasAsset(exId))
-            assertEquals("3D Animated Model", UniversalExerciseCatalog.visualizationModeLabel(exId))
+        expectedDeferred.forEach { deferredId ->
+            assertFalse("Deferred exercise $deferredId must not claim 3D model in Stage C", Exercise3DAssetManifest.hasAsset(deferredId))
+            assertEquals("Instructional Guide (No 3D Model Yet)", UniversalExerciseCatalog.visualizationModeLabel(deferredId))
+            assertTrue(resolveInitialViewerState(deferredId, AscensionGraphicsQuality.ULTRA, true) is ViewerRenderState.MissingAsset)
         }
     }
 }

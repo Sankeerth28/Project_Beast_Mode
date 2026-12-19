@@ -280,7 +280,8 @@ fun OnboardingScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .widthIn(max = 640.dp)
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
         // Header with Step Indicator & Skippable Quick Start

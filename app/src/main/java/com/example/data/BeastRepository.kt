@@ -2,11 +2,8 @@ package com.example.data
 
 import androidx.room.withTransaction
 import com.example.core.BeastCalculations
-import com.example.core.BodySide
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
-import com.example.core.ExerciseTrackingTypes
-import com.example.core.PrMetricKind
 import com.example.data.db.*
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONArray
@@ -21,10 +18,7 @@ data class TemplateExerciseSpec(
     val repMin: Int,
     val repMax: Int,
     val restSec: Int,
-    val priority: Int = 2,
-    val trackingType: String? = null,
-    val targetDurationSec: Int? = null,
-    val targetDistanceMeters: Double? = null
+    val priority: Int = 2
 )
 
 class BeastRepository(
@@ -93,28 +87,9 @@ class BeastRepository(
     val menstrualCycles: Flow<List<MenstrualCycleEntity>> = dao.observeMenstrualCycles()
     val wellnessSymptomLogs: Flow<List<WellnessSymptomLogEntity>> = dao.observeWellnessSymptomLogs()
     val womensWellnessPreferences: Flow<WomensWellnessPreferencesEntity?> = dao.observeWomensWellnessPreferences()
-    // Phase 6 Beast Intelligence & Universal Quick Log streams
-    val savedMealCombos: Flow<List<SavedMealComboEntity>> = dao.observeSavedMealCombos()
-    val packagedFoodBarcodes: Flow<List<PackagedFoodBarcodeEntity>> = dao.observePackagedFoodBarcodes()
-    val quickLogEvents: Flow<List<QuickLogEventEntity>> = dao.observeQuickLogEvents()
-    // Phase 5.8F Prime, Train, Recover & Beast Guardian streams (Room v7)
-    val bodyDiscomfortReports: Flow<List<BodyDiscomfortReportEntity>> = dao.observeBodyDiscomfortReports()
-    val workoutReadinessCheckins: Flow<List<WorkoutReadinessCheckinEntity>> = dao.observeWorkoutReadinessCheckins()
-    val workoutLifecycleLogs: Flow<List<WorkoutLifecycleLogEntity>> = dao.observeWorkoutLifecycleLogs()
-    // Phase 7 Ascension 4.0 Living 3D Characters, RPG Engine & Automation streams (Room v8)
-    val characterLoadout: Flow<CharacterEquipmentLoadoutEntity?> = dao.observeCharacterLoadout()
-    val unlockedCosmetics: Flow<List<UnlockedCosmeticEntity>> = dao.observeUnlockedCosmetics()
-    val skillTreeNodes: Flow<List<SkillTreeNodeEntity>> = dao.observeSkillTreeNodes()
-    val rpgQuests: Flow<List<RpgQuestEntity>> = dao.observeRpgQuests()
-    val rpgCampaigns: Flow<List<RpgCampaignEntity>> = dao.observeRpgCampaigns()
-    val rpgRewardEvents: Flow<List<RpgRewardEventEntity>> = dao.observeRpgRewardEvents()
-    val automationPreferences: Flow<AutomationPreferencesEntity?> = dao.observeAutomationPreferences()
-    // Phase 6.3 Persistent Exercise Timer States
-    val exerciseTimerStates: Flow<List<ExerciseTimerStateEntity>> = dao.observeExerciseTimerStates()
 
     suspend fun ensureSeeded() {
         BeastSeedData.seedReferenceDataIfNeeded(dao)
-        ensurePhase7RpgSeeded()
     }
 
     fun parseTemplateExercises(json: String): List<TemplateExerciseSpec> {
@@ -130,10 +105,7 @@ class BeastRepository(
                         repMin = obj.optInt("repMin", 8),
                         repMax = obj.optInt("repMax", 12),
                         restSec = obj.optInt("restSec", 120),
-                        priority = obj.optInt("priority", 2),
-                        trackingType = obj.optString("trackingType", "").takeIf { it.isNotBlank() },
-                        targetDurationSec = if (obj.has("targetDurationSec") && !obj.isNull("targetDurationSec")) obj.optInt("targetDurationSec") else null,
-                        targetDistanceMeters = if (obj.has("targetDistanceMeters") && !obj.isNull("targetDistanceMeters")) obj.optDouble("targetDistanceMeters") else null
+                        priority = obj.optInt("priority", 2)
                     )
                 )
             }
@@ -144,7 +116,7 @@ class BeastRepository(
     /**
      * Starts a draft workout session adapted to BEAST / BUSY / SURVIVAL mode
      * and the First-Two-Weeks 2-set ramp-up rule (Section 9 & 12).
-     * Pre-fills exercise-specific targets & prior weight only where appropriate.
+     * Pre-fills previous logged weights for each exercise for instant tracking.
      */
     suspend fun startWorkoutSession(
         template: WorkoutTemplateEntity,
@@ -183,28 +155,13 @@ class BeastRepository(
         val generatedSets = mutableListOf<WorkoutSetEntity>()
         filteredSpecs.forEachIndexed { idx, spec ->
             val ex = allExercises[spec.exerciseId] ?: return@forEachIndexed
-            val resolvedType = spec.trackingType?.let {
-                com.example.core.ExerciseTrackingType.fromKey(it)
-            } ?: ExerciseTrackingTypes.resolveForExercise(ex)
-            val desc = ExerciseTrackingTypes.descriptorFor(resolvedType)
-            val targetDuration = spec.targetDurationSec
-                ?: ex.defaultDurationSec
-                ?: ExerciseTrackingTypes.defaultDurationFor(ex, resolvedType)
-            val defaultSide = if (ExerciseTrackingTypes.defaultUnilateralFor(ex, resolvedType)) {
-                BodySide.BOTH.key
-            } else {
-                BodySide.NONE.key
-            }
             val targetSets = when {
                 mode == "SURVIVAL" -> min(2, max(1, spec.sets - 1))
                 mode == "BUSY" -> min(2, spec.sets)
                 firstTwoWeeksRampUp -> min(2, spec.sets)
                 else -> spec.sets
             }
-            val prevWeight = if (desc.usesWeight && !desc.weightIsAddedOrAssistanceOptional) {
-                lastWeightByEx[ex.id] ?: 0.0
-            } else 0.0
-            val initialReps = if (desc.usesReps && !desc.repsOptional) spec.repMin else 0
+            val prevWeight = lastWeightByEx[ex.id] ?: 0.0
             for (sNum in 1..targetSets) {
                 generatedSets.add(
                     WorkoutSetEntity(
@@ -216,17 +173,12 @@ class BeastRepository(
                         exerciseOrder = idx,
                         setNumber = sNum,
                         isWarmup = false,
-                        targetRepMin = if (desc.usesReps) spec.repMin else 0,
-                        targetRepMax = if (desc.usesReps) spec.repMax else 0,
+                        targetRepMin = spec.repMin,
+                        targetRepMax = spec.repMax,
                         weightKg = prevWeight,
-                        reps = initialReps,
-                        rir = if (desc.usesRir) 2 else null,
-                        isCompleted = false,
-                        trackingType = resolvedType.key,
-                        durationSec = null,
-                        targetDurationSec = targetDuration,
-                        targetDistanceMeters = spec.targetDistanceMeters,
-                        side = defaultSide
+                        reps = spec.repMin,
+                        rir = 2,
+                        isCompleted = false
                     )
                 )
             }
@@ -241,56 +193,38 @@ class BeastRepository(
     suspend fun finishWorkoutSession(sessionId: Long, notes: String = ""): WorkoutSessionEntity? = runInTransaction {
         val sessions = dao.getSessionsOnce()
         val session = sessions.find { it.id == sessionId } ?: return@runInTransaction null
-        if (session.isCompleted) return@runInTransaction session
-        val exercisesById = dao.getExercisesOnce().associateBy { it.id }
         val sets = dao.getSetsForSessionOnce(sessionId)
-        val completedWorking = sets.filter {
-            it.isCompleted && !it.isWarmup && ExerciseTrackingTypes.hasLoggedEffort(it, exercisesById[it.exerciseId])
-        }
+        val completedWorking = sets.filter { it.isCompleted && !it.isWarmup && it.reps > 0 }
 
         val totalVolume = completedWorking.sumOf {
-            ExerciseTrackingTypes.computeSetTonnageKg(it, exercisesById[it.exerciseId])
+            BeastCalculations.setVolumeKg(it.weightKg, it.reps, it.loadType)
         }
-        val totalReps = completedWorking.sumOf {
-            val type = ExerciseTrackingTypes.resolveForSet(it, exercisesById[it.exerciseId])
-            ExerciseTrackingTypes.effectiveRepsCount(it, type)
-        }
+        val totalReps = completedWorking.sumOf { it.reps }
 
-        // Detect legitimate modality-specific PRs per exercise (never computes 1RM on planks/stretches/cardio)
+        // Detect legitimate PRs per exercise (never cross-comparing different machines!)
         val existingPrs = dao.getPersonalRecordsOnce()
         var newPrsCount = 0
         completedWorking.groupBy { it.exerciseId }.forEach { (exId, exSets) ->
-            val exercise = exercisesById[exId]
-            val candidates = exSets.mapNotNull { set ->
-                ExerciseTrackingTypes.computePrCandidate(set, exercise)?.let { (kind, value) ->
-                    Triple(set, kind, value)
-                }
-            }
-            val bestTriple = candidates.maxByOrNull { it.third } ?: return@forEach
-            val (bestSet, prKind, bestValue) = bestTriple
-            if (prKind == PrMetricKind.NONE || bestValue <= 0.0) return@forEach
-
-            val prevBest = existingPrs
-                .filter { it.exerciseId == exId && it.recordType == prKind.dbKey }
+            val bestSet = exSets.maxByOrNull { BeastCalculations.estimated1RmKg(it.weightKg, it.reps) } ?: return@forEach
+            if (bestSet.weightKg <= 0.0) return@forEach
+            val bestE1rm = BeastCalculations.estimated1RmKg(bestSet.weightKg, bestSet.reps)
+            val prevBestE1rm = existingPrs
+                .filter { it.exerciseId == exId && it.recordType == "ESTIMATED_1RM" }
                 .maxOfOrNull { it.value } ?: 0.0
 
-            if (bestValue > prevBest) {
+            if (bestE1rm > prevBestE1rm) {
                 dao.updateSet(bestSet.copy(isPr = true))
                 dao.insertPersonalRecord(
                     PersonalRecordEntity(
                         exerciseId = exId,
                         exerciseName = bestSet.exerciseName,
                         loadType = bestSet.loadType,
-                        recordType = prKind.dbKey,
-                        value = bestValue,
+                        recordType = "ESTIMATED_1RM",
+                        value = bestE1rm,
                         weightKg = bestSet.weightKg,
                         reps = bestSet.reps,
                         localDate = session.localDate,
-                        sessionId = sessionId,
-                        unit = prKind.unitLabel,
-                        secondaryValue = ExerciseTrackingTypes.effectiveDurationSec(bestSet).takeIf { it > 0 }?.toDouble()
-                            ?: bestSet.distanceMeters,
-                        summaryLabel = ExerciseTrackingTypes.formatLoggedSet(bestSet, "KG", exercise)
+                        sessionId = sessionId
                     )
                 )
                 newPrsCount++
@@ -367,50 +301,20 @@ class BeastRepository(
     suspend fun replaceExerciseInSession(sessionId: Long, oldExerciseId: String, newExercise: ExerciseEntity) = runInTransaction {
         val currentSets = dao.getSetsForSessionOnce(sessionId).filter { it.exerciseId == oldExerciseId }
         if (currentSets.isEmpty()) return@runInTransaction
-        val newType = ExerciseTrackingTypes.resolveForExercise(newExercise)
-        val desc = ExerciseTrackingTypes.descriptorFor(newType)
-        val defaultDuration = ExerciseTrackingTypes.defaultDurationFor(newExercise, newType)
-        val defaultSide = if (ExerciseTrackingTypes.defaultUnilateralFor(newExercise, newType)) BodySide.BOTH.key else BodySide.NONE.key
         val priorSets = dao.getAllSetsOnce().filter { it.exerciseId == newExercise.id && it.isCompleted && !it.isWarmup }
-        val prevWeight = if (desc.usesWeight && !desc.weightIsAddedOrAssistanceOptional) {
-            priorSets.maxByOrNull { it.timestamp }?.weightKg ?: 0.0
-        } else 0.0
+        val prevWeight = priorSets.maxByOrNull { it.timestamp }?.weightKg ?: 0.0
         currentSets.forEach { set ->
-            if (set.isCompleted) {
-                dao.updateSet(
-                    set.copy(
-                        exerciseId = newExercise.id,
-                        exerciseName = newExercise.name,
-                        primaryMuscle = newExercise.primaryMuscle,
-                        loadType = newExercise.loadType,
-                        isPr = false,
-                        timestamp = System.currentTimeMillis()
-                    )
+            dao.updateSet(
+                set.copy(
+                    exerciseId = newExercise.id,
+                    exerciseName = newExercise.name,
+                    primaryMuscle = newExercise.primaryMuscle,
+                    loadType = newExercise.loadType,
+                    weightKg = if (set.isCompleted) set.weightKg else prevWeight,
+                    isPr = false,
+                    timestamp = System.currentTimeMillis()
                 )
-            } else {
-                dao.updateSet(
-                    set.copy(
-                        exerciseId = newExercise.id,
-                        exerciseName = newExercise.name,
-                        primaryMuscle = newExercise.primaryMuscle,
-                        loadType = newExercise.loadType,
-                        trackingType = newType.key,
-                        weightKg = prevWeight,
-                        reps = if (desc.usesReps && !desc.repsOptional) set.targetRepMin.coerceAtLeast(8) else 0,
-                        rir = if (desc.usesRir) (set.rir ?: 2) else null,
-                        durationSec = null,
-                        targetDurationSec = defaultDuration,
-                        side = defaultSide,
-                        leftReps = null,
-                        rightReps = null,
-                        leftDurationSec = null,
-                        rightDurationSec = null,
-                        bandColorOrTension = null,
-                        isPr = false,
-                        timestamp = System.currentTimeMillis()
-                    )
-                )
-            }
+            )
         }
     }
 
@@ -464,16 +368,10 @@ class BeastRepository(
     /** Atomically recalculates a completed workout session's totals after editing its sets or notes. */
     suspend fun updateCompletedSessionTotals(sessionId: Long, notes: String) = runInTransaction {
         val session = dao.getSessionsOnce().find { it.id == sessionId } ?: return@runInTransaction
-        val exercisesById = dao.getExercisesOnce().associateBy { it.id }
         val sets = dao.getSetsForSessionOnce(sessionId)
-        val working = sets.filter {
-            it.isCompleted && !it.isWarmup && ExerciseTrackingTypes.hasLoggedEffort(it, exercisesById[it.exerciseId])
-        }
-        val totalVol = working.sumOf { ExerciseTrackingTypes.computeSetTonnageKg(it, exercisesById[it.exerciseId]) }
-        val totalReps = working.sumOf {
-            val type = ExerciseTrackingTypes.resolveForSet(it, exercisesById[it.exerciseId])
-            ExerciseTrackingTypes.effectiveRepsCount(it, type)
-        }
+        val working = sets.filter { it.isCompleted && !it.isWarmup && it.reps > 0 }
+        val totalVol = working.sumOf { BeastCalculations.setVolumeKg(it.weightKg, it.reps, it.loadType) }
+        val totalReps = working.sumOf { it.reps }
         dao.updateSession(
             session.copy(
                 totalWorkingSets = working.size,
@@ -484,9 +382,8 @@ class BeastRepository(
         )
     }
 
-    /** Atomically deletes a completed workout session along with its sets, timers, and PRs so no orphan records remain. */
+    /** Atomically deletes a completed workout session along with its sets and PRs so no orphan records remain. */
     suspend fun deleteCompletedSession(sessionId: Long) = runInTransaction {
-        dao.clearExerciseTimerStatesForSession(sessionId)
         dao.deletePersonalRecordsForSession(sessionId)
         dao.deleteSetsForSession(sessionId)
         dao.deleteSessionById(sessionId)
@@ -899,407 +796,4 @@ class BeastRepository(
             appendLine("• Personal Spend: ₹${expenses.filter { it.payerType == "Personal" }.sumOf { it.amountInr }.roundToInt()}")
         }
     }
-
-    // =========================================================================
-    // PHASE 5.8F — PRIME, TRAIN, RECOVER & BEAST GUARDIAN PERSISTENCE & GUARDS
-    // =========================================================================
-
-    suspend fun saveBodyDiscomfortReport(report: BodyDiscomfortReportEntity): Long =
-        dao.upsertBodyDiscomfortReport(report)
-
-    suspend fun resolveBodyDiscomfortReport(id: Long) {
-        dao.resolveBodyDiscomfortReport(id)
-    }
-
-    suspend fun saveWorkoutReadinessCheckin(checkin: WorkoutReadinessCheckinEntity): Long =
-        dao.insertWorkoutReadinessCheckin(checkin)
-
-    /**
-     * Inserts generated ramp-up sets (`isWarmup = true`) for an exercise inside an active session.
-     * Strictly tagged `isWarmup = true` so they NEVER affect PRs, working tonnage, progressive overload,
-     * XP, or achievements. Avoids duplicating existing ramp-up sets for the same exercise.
-     */
-    suspend fun insertRampUpSetsForExercise(
-        sessionId: Long,
-        exercise: ExerciseEntity,
-        plan: com.example.core.PrimeWarmupEngine.RampUpPlan
-    ): Int = runInTransaction {
-        if (plan.sets.isEmpty()) return@runInTransaction 0
-        val existing = dao.getSetsForSessionOnce(sessionId).filter { it.exerciseId == exercise.id }
-        if (existing.any { it.isWarmup }) return@runInTransaction 0
-        val exerciseOrder = existing.firstOrNull()?.exerciseOrder ?: 0
-        val entities = com.example.core.PrimeWarmupEngine.toWarmupSetEntities(
-            sessionId = sessionId,
-            exercise = exercise,
-            exerciseOrder = exerciseOrder,
-            plan = plan
-        )
-        dao.insertSets(entities)
-        entities.size
-    }
-
-    /**
-     * Records a PRIME warm-up, RESET cooldown, or RECOVER active-recovery / rest-day completion
-     * with strict anti-XP-farming daily caps:
-     * - Max 1 PRIME XP reward (+15 XP) per localDate
-     * - Max 1 RESET XP reward (+15 XP) per localDate
-     * - Max 1 RECOVER XP reward (+20 XP) per localDate
-     * - 0 XP if skipped or stopped for safety/pain
-     */
-    suspend fun recordLifecyclePhaseCompletion(
-        sessionId: Long?,
-        phase: String,
-        status: String,
-        durationSec: Int,
-        planSummary: String,
-        completedMovementIdsCsv: String,
-        localDate: String = DateUtils.todayIso(),
-        stopReason: String = ""
-    ): Int = runInTransaction {
-        val normalizedPhase = phase.uppercase()
-        val normalizedStatus = status.uppercase()
-        val existingXp = dao.getXpTransactionsOnce()
-
-        val xpEventKey = when (normalizedPhase) {
-            "PRIME" -> "xp_prime_$localDate"
-            "RESET" -> "xp_reset_$localDate"
-            "RECOVER" -> "xp_recover_$localDate"
-            else -> null
-        }
-        val candidateXp = when {
-            normalizedStatus != "COMPLETED" -> 0
-            normalizedPhase == "PRIME" -> 15
-            normalizedPhase == "RESET" -> 15
-            normalizedPhase == "RECOVER" -> 20
-            else -> 0
-        }
-        val alreadyAwardedToday = xpEventKey != null && existingXp.any { it.eventKey == xpEventKey }
-        val awardedXp = if (candidateXp > 0 && !alreadyAwardedToday && xpEventKey != null) {
-            awardXpOnce(
-                eventKey = xpEventKey,
-                localDate = localDate,
-                category = when (normalizedPhase) {
-                    "PRIME" -> "Warm-Up"
-                    "RESET" -> "Cooldown"
-                    else -> "Active Recovery"
-                },
-                xpAmount = candidateXp,
-                description = "$normalizedPhase completed ($localDate)"
-            )
-            candidateXp
-        } else 0
-
-        dao.insertWorkoutLifecycleLog(
-            WorkoutLifecycleLogEntity(
-                sessionId = sessionId,
-                localDate = localDate,
-                phase = normalizedPhase,
-                status = normalizedStatus,
-                durationSec = durationSec.coerceAtLeast(0),
-                completedItemsCsv = completedMovementIdsCsv,
-                stopReason = stopReason,
-                xpAwarded = awardedXp
-            )
-        )
-
-        if (normalizedPhase == "RECOVER" && normalizedStatus == "COMPLETED") {
-            val existingRec = dao.getRecoveryLogsOnce().firstOrNull { it.localDate == localDate }
-            dao.upsertRecoveryLog(
-                (existingRec ?: RecoveryLogEntity(localDate = localDate, energyRating = 3, sorenessRating = 3, stressRating = 3))
-                    .copy(
-                        isPlannedOrMedicalRest = true,
-                        readinessNote = planSummary.take(120),
-                        updatedAt = System.currentTimeMillis()
-                    )
-            )
-        }
-
-        evaluateAndUnlockPhase58FAchievements(localDate)
-        awardedXp
-    }
-
-    /**
-     * Evaluates and unlocks the 5 Phase 5.8F achievements using distinct-day counts so same-day
-     * spamming cannot farm XP or badges, and conservative Guardian adherence is rewarded honestly.
-     */
-    suspend fun evaluateAndUnlockPhase58FAchievements(dateIso: String = DateUtils.todayIso()) {
-        val logs = dao.getWorkoutLifecycleLogsOnce()
-        val checkins = dao.getWorkoutReadinessCheckinsOnce()
-        val recoveryLogs = dao.getRecoveryLogsOnce()
-
-        val completedPrimeDays = logs
-            .filter { it.phase == "PRIME" && it.status == "COMPLETED" }
-            .map { it.localDate }
-            .distinct()
-        val completedResetDays = logs
-            .filter { it.phase == "RESET" && it.status == "COMPLETED" }
-            .map { it.localDate }
-            .distinct()
-        val completedMobilityDays = logs
-            .filter { it.phase == "RECOVER" && it.status == "COMPLETED" }
-            .map { it.localDate }
-            .distinct()
-        val protectedRestDays = recoveryLogs
-            .filter { it.isPlannedOrMedicalRest }
-            .map { it.localDate }
-            .distinct()
-        val recoveryDisciplineDays = (completedResetDays + protectedRestDays).distinct()
-        val followedGuardianConservatively = logs.any { it.status == "STOPPED_SAFETY" } ||
-            checkins.any {
-                it.guardianDecisionState in setOf(
-                    com.example.core.BeastGuardianSafetyEngine.GuardianDecisionState.MODIFICATION_SUGGESTED.name,
-                    com.example.core.BeastGuardianSafetyEngine.GuardianDecisionState.STOP_AFFECTED_ACTIVITY.name,
-                    com.example.core.BeastGuardianSafetyEngine.GuardianDecisionState.SEEK_MEDICAL_ASSESSMENT.name,
-                    com.example.core.BeastGuardianSafetyEngine.GuardianDecisionState.EMERGENCY_GUIDANCE.name
-                )
-            }
-
-        if (completedPrimeDays.isNotEmpty()) {
-            unlockAchievement("ach_preparation_protocol", dateIso)
-        }
-        if (completedMobilityDays.size >= 3) {
-            unlockAchievement("ach_mobility_master", dateIso)
-        }
-        if (recoveryDisciplineDays.size >= 3) {
-            unlockAchievement("ach_recovery_discipline", dateIso)
-        }
-        if (followedGuardianConservatively) {
-            unlockAchievement("ach_smart_training", dateIso)
-        }
-        if (completedPrimeDays.size >= 5) {
-            unlockAchievement("ach_consistent_preparation", dateIso)
-        }
-    }
-
-    // =========================================================================
-    // PHASE 7 — LIVING 3D CHARACTER LOADOUT, RPG ENGINE & AUTOMATION (ROOM v8)
-    // =========================================================================
-
-    suspend fun ensurePhase7RpgSeeded(todayIso: String = DateUtils.todayIso()) {
-        if (dao.getCharacterLoadoutOnce() == null) {
-            dao.upsertCharacterLoadout(CharacterEquipmentLoadoutEntity())
-        }
-        if (dao.getAutomationPreferencesOnce() == null) {
-            dao.upsertAutomationPreferences(AutomationPreferencesEntity())
-        }
-        if (dao.getSkillTreeNodesOnce().isEmpty()) {
-            dao.upsertSkillTreeNodes(com.example.core.AscensionRpgEngine.defaultSkillTreeSeed())
-        }
-        if (dao.getRpgCampaignsOnce().isEmpty()) {
-            dao.upsertRpgCampaigns(com.example.core.AscensionRpgEngine.defaultCampaignSeed())
-        }
-        val existingQuests = dao.getRpgQuestsOnce()
-        val hasTodayDaily = existingQuests.any { it.createdDateIso == todayIso && it.status == "ACTIVE" }
-        if (!hasTodayDaily) {
-            val activeDiscomfort = dao.getActiveBodyDiscomfortReportsOnce().any { it.severity >= 3 || it.isClinicianRestriction }
-            val lastSessionDate = dao.getSessionsOnce().filter { it.isCompleted }.maxOfOrNull { it.localDate }
-            val gapDays = if (lastSessionDate != null) DateUtils.daysBetweenIso(lastSessionDate, todayIso) else 0
-            val fresh = com.example.core.AscensionRpgEngine.generateFreshQuestsForDate(
-                todayIso = todayIso,
-                hasActiveSafetyOrInjury = activeDiscomfort,
-                isReturningAfterGap = gapDays >= 4
-            )
-            val existingIds = existingQuests.map { it.questId }.toSet()
-            val toInsert = fresh.filter { it.questId !in existingIds }
-            if (toInsert.isNotEmpty()) {
-                dao.upsertRpgQuests(toInsert)
-            }
-        }
-    }
-
-    suspend fun saveCharacterLoadout(loadout: CharacterEquipmentLoadoutEntity) {
-        dao.upsertCharacterLoadout(loadout.copy(id = 1, updatedAt = System.currentTimeMillis()))
-    }
-
-    suspend fun saveAutomationPreferences(prefs: AutomationPreferencesEntity) {
-        dao.upsertAutomationPreferences(prefs.copy(id = 1, updatedAt = System.currentTimeMillis()))
-    }
-
-    /**
-     * Idempotent RPG reward awarder — guarantees duplicate taps/retries never double-award XP
-     * and integrates cleanly with Undo by reversing both the reward event and its XP ledger entry.
-     */
-    suspend fun awardIdempotentRpgReward(
-        sourceType: String,
-        sourceRefId: String,
-        xpAwarded: Int,
-        cosmeticAwardedId: String? = null,
-        reactionClip: String = "",
-        description: String = "",
-        localDate: String = DateUtils.todayIso()
-    ): Boolean = runInTransaction {
-        val eventId = com.example.core.AscensionRpgEngine.buildIdempotentRewardEventId(sourceType, sourceRefId)
-        val existing = dao.getRpgRewardEventById(eventId)
-        if (existing != null && !existing.undone) {
-            return@runInTransaction false
-        }
-        val inserted = dao.insertRpgRewardEvent(
-            RpgRewardEventEntity(
-                eventId = eventId,
-                sourceType = sourceType,
-                sourceRefId = sourceRefId,
-                xpAwarded = xpAwarded.coerceAtLeast(0),
-                cosmeticAwardedId = cosmeticAwardedId,
-                reactionClip = reactionClip,
-                createdAt = System.currentTimeMillis(),
-                undone = false
-            )
-        )
-        if (inserted == -1L) return@runInTransaction false
-
-        if (xpAwarded > 0) {
-            awardXpOnce(
-                eventKey = eventId,
-                localDate = localDate,
-                category = "Ascension RPG",
-                xpAmount = xpAwarded,
-                description = description.ifBlank { "$sourceType reward ($sourceRefId)" }
-            )
-        }
-        if (!cosmeticAwardedId.isNullOrBlank()) {
-            val spec = com.example.core.AscensionRpgEngine.COSMETIC_CATALOG
-                .firstOrNull { it.cosmeticId == cosmeticAwardedId }
-            if (spec != null) {
-                dao.insertUnlockedCosmetic(
-                    UnlockedCosmeticEntity(
-                        cosmeticId = spec.cosmeticId,
-                        slotType = spec.slot.key,
-                        displayName = spec.displayName,
-                        unlockSource = description.ifBlank { sourceType }
-                    )
-                )
-            }
-        }
-        true
-    }
-
-    suspend fun undoRpgRewardEvent(eventId: String) = runInTransaction {
-        dao.markRpgRewardEventUndone(eventId)
-        dao.deleteXpByEventKey(eventId)
-    }
-
-    suspend fun completeRpgQuest(questId: String, todayIso: String = DateUtils.todayIso()): RpgQuestEntity? = runInTransaction {
-        val quest = dao.getRpgQuestsOnce().firstOrNull { it.questId == questId } ?: return@runInTransaction null
-        if (quest.status == "COMPLETED") return@runInTransaction quest
-        val updated = quest.copy(
-            currentProgress = quest.targetCount,
-            status = "COMPLETED",
-            completedAt = System.currentTimeMillis()
-        )
-        dao.upsertRpgQuest(updated)
-        awardIdempotentRpgReward(
-            sourceType = "QUEST",
-            sourceRefId = quest.questId,
-            xpAwarded = quest.rewardXp,
-            cosmeticAwardedId = quest.rewardCosmeticId,
-            reactionClip = "victory_celebration",
-            description = "Quest completed: ${quest.title}",
-            localDate = todayIso
-        )
-        updated
-    }
-
-    suspend fun replaceRpgQuest(questId: String, todayIso: String = DateUtils.todayIso()): RpgQuestEntity? = runInTransaction {
-        val existing = dao.getRpgQuestsOnce().firstOrNull { it.questId == questId } ?: return@runInTransaction null
-        dao.upsertRpgQuest(existing.copy(status = "REPLACED"))
-        val replacementId = "daily_alt_${todayIso}_${System.currentTimeMillis() % 10000}"
-        val replacement = RpgQuestEntity(
-            questId = replacementId,
-            cadence = existing.cadence,
-            category = "RECOVERY",
-            title = "Mindful Mobility & Hydration Swap",
-            description = "Replacement quest (zero penalty): log 1 recovery/mobility check-in or 1,000 ml hydration today.",
-            targetCount = 1,
-            currentProgress = 0,
-            rewardXp = 45,
-            status = "ACTIVE",
-            createdDateIso = todayIso,
-            expiresDateIso = todayIso
-        )
-        dao.upsertRpgQuest(replacement)
-        replacement
-    }
-
-    suspend fun toggleCampaignActiveOrPaused(
-        campaignId: String,
-        pause: Boolean? = null,
-        todayIso: String = DateUtils.todayIso()
-    ): RpgCampaignEntity? = runInTransaction {
-        val campaign = dao.getRpgCampaignsOnce().firstOrNull { it.campaignId == campaignId } ?: return@runInTransaction null
-        val updated = when {
-            pause != null -> campaign.copy(isPaused = pause)
-            campaign.status == "NOT_STARTED" -> campaign.copy(status = "ACTIVE", isPaused = false, startedDateIso = todayIso)
-            campaign.status == "ACTIVE" -> campaign.copy(isPaused = !campaign.isPaused)
-            else -> campaign
-        }
-        dao.upsertRpgCampaign(updated)
-        updated
-    }
-
-    suspend fun advanceCampaignMilestone(campaignId: String, todayIso: String = DateUtils.todayIso()): RpgCampaignEntity? = runInTransaction {
-        val campaign = dao.getRpgCampaignsOnce().firstOrNull { it.campaignId == campaignId } ?: return@runInTransaction null
-        if (campaign.isPaused || campaign.status == "COMPLETED") return@runInTransaction campaign
-        val nextCompleted = (campaign.completedMilestones + 1).coerceAtMost(campaign.totalMilestones)
-        val finished = nextCompleted >= campaign.totalMilestones
-        val updated = campaign.copy(
-            status = if (finished) "COMPLETED" else "ACTIVE",
-            completedMilestones = nextCompleted,
-            startedDateIso = campaign.startedDateIso.ifBlank { todayIso },
-            completedAt = if (finished) System.currentTimeMillis() else null
-        )
-        dao.upsertRpgCampaign(updated)
-        if (finished) {
-            awardIdempotentRpgReward(
-                sourceType = "CAMPAIGN",
-                sourceRefId = campaign.campaignId,
-                xpAwarded = 250,
-                cosmeticAwardedId = when (campaign.campaignId) {
-                    "camp_strength" -> "armor_obsidian_gold"
-                    "camp_discipline" -> "crown_spartan_laurel"
-                    "camp_consistency" -> "aura_solar_gold"
-                    else -> "cape_emerald_vanguard"
-                },
-                reactionClip = "rank_evolution",
-                description = "Boss Campaign Cleared: ${campaign.title} (${campaign.bossTitle})",
-                localDate = todayIso
-            )
-        }
-        updated
-    }
-
-    /**
-     * Synchronizes Skill Tree node unlocks against verified local Room data without ever locking
-     * essential workouts, nutrition, or safety features.
-     */
-    suspend fun syncSkillTreeProgress(todayIso: String = DateUtils.todayIso()): Int = runInTransaction {
-        ensurePhase7RpgSeeded(todayIso)
-        val nodes = dao.getSkillTreeNodesOnce()
-        val totalXp = dao.getXpTransactionsOnce().sumOf { it.xpAmount }
-        val completedQuests = dao.getRpgQuestsOnce().count { it.status == "COMPLETED" }
-        val goals = dao.getGoalsOnce() ?: FitnessGoalsEntity()
-        val eligible = com.example.core.AscensionRpgEngine.evaluateEligibleSkillNodeIds(
-            totalXp = totalXp,
-            sessions = dao.getSessionsOnce(),
-            prs = dao.getPersonalRecordsOnce(),
-            cardioSessions = dao.getCardioSessionsOnce(),
-            stepLogs = dao.getStepLogsOnce(),
-            foodLogs = dao.getFoodLogsOnce(),
-            waterLogs = dao.getWaterLogsOnce(),
-            sleepLogs = dao.getSleepLogsOnce(),
-            recoveryLogs = dao.getRecoveryLogsOnce(),
-            habitLogs = dao.getHabitLogsOnce(),
-            lifecycleLogs = dao.getWorkoutLifecycleLogsOnce(),
-            completedQuestsCount = completedQuests,
-            waterTargetMl = goals.waterTargetMl
-        )
-        var newlyUnlocked = 0
-        nodes.forEach { node ->
-            if (!node.unlocked && node.nodeId in eligible) {
-                dao.upsertSkillTreeNode(node.copy(unlocked = true, unlockedAt = System.currentTimeMillis()))
-                newlyUnlocked++
-            }
-        }
-        newlyUnlocked
-    }
 }
-

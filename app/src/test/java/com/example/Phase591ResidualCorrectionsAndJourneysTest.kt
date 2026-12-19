@@ -678,8 +678,6 @@ class Phase591ResidualCorrectionsAndJourneysTest {
                 InBodyScreen(state = state, viewModel = vm, onBack = {})
             }
         }
-        composeRule.onNodeWithTag("inbody_observatory_list")
-            .performScrollToNode(hasTestTag("whr_unspecified_neutral_note"))
         composeRule.onNodeWithTag("whr_unspecified_neutral_note").assertIsDisplayed()
         assertTrue(
             composeRule.onAllNodesWithText("Preventive note: discuss routine metabolic screening with a doctor")
@@ -745,7 +743,7 @@ class Phase591ResidualCorrectionsAndJourneysTest {
         assertEquals(1.0f, AnatomicalFrameTransformMath.column0Length(parentMat), 1e-5f)
         assertEquals(1.0f, AnatomicalFrameTransformMath.row0Length(childMat), 1e-5f)
 
-        assertEquals(96, Exercise3DAssetManifest.COMPLETED_ANIMATED_COUNT)
+        assertEquals(50, Exercise3DAssetManifest.COMPLETED_ANIMATED_COUNT)
     }
 
     // =========================================================================

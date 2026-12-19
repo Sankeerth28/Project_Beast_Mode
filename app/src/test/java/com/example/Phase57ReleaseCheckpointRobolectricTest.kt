@@ -39,8 +39,8 @@ class Phase57ReleaseCheckpointRobolectricTest {
     @Test
     fun `release build metadata preserves applicationId and increments versionCode for in-place upgrade`() {
         assertEquals("com.aistudio.beastmode.gkpxqv", BuildConfig.APPLICATION_ID)
-        assertTrue("versionCode must exceed prior Phase 5.8G versionCode 15", BuildConfig.VERSION_CODE >= 16)
-        assertTrue("versionName must be 2.3.2-beta or newer", BuildConfig.VERSION_NAME.startsWith("2.3.2") || BuildConfig.VERSION_NAME.startsWith("2.4."))
+        assertTrue("versionCode must exceed prior Phase 5.9 versionCode 8", BuildConfig.VERSION_CODE >= 9)
+        assertEquals("2.1.6-beta", BuildConfig.VERSION_NAME)
     }
 
     @Test
@@ -107,13 +107,13 @@ class Phase57ReleaseCheckpointRobolectricTest {
             "android.permission.READ_MEDIA_IMAGES",
             "android.permission.READ_MEDIA_VIDEO",
             "android.permission.ACCESS_BACKGROUND_LOCATION",
+            Manifest.permission.CAMERA,
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.READ_CONTACTS
         )
         prohibitedPermissions.forEach { perm ->
             assertFalse("Unnecessary/prohibited permission must not be declared: $perm", perm in requested)
         }
-        assertTrue("Phase 6.2 live CameraX Fuel Scanner requires CAMERA permission", Manifest.permission.CAMERA in requested)
     }
 
     @Test

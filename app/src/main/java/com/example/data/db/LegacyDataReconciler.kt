@@ -1,6 +1,5 @@
 package com.example.data.db
 
-import com.example.core.ExerciseTrackingTypes
 import com.example.core.PersonalizationEngine
 import com.example.core.PersonalizedNutritionEngine
 
@@ -20,11 +19,10 @@ object LegacyDataReconciler {
         val mealTemplatesUpdated: Int = 0,
         val supplementsUpdated: Int = 0,
         val appliancesUpdated: Int = 0,
-        val achievementsUpdated: Int = 0,
-        val exercisesUpdated: Int = 0
+        val achievementsUpdated: Int = 0
     ) {
         val totalUpdated: Int
-            get() = habitsUpdated + mealTemplatesUpdated + supplementsUpdated + appliancesUpdated + achievementsUpdated + exercisesUpdated
+            get() = habitsUpdated + mealTemplatesUpdated + supplementsUpdated + appliancesUpdated + achievementsUpdated
     }
 
     data class HistoricalReviewAudit(
@@ -152,32 +150,12 @@ object LegacyDataReconciler {
             }
         }
 
-        // 6. Exercise Library (populate trackingType, defaultDurationSec, isUnilateral cleanly if unset)
-        var exercisesUpdated = 0
-        val exercises = dao.getExercisesOnce()
-        for (ex in exercises) {
-            if (ex.trackingType.isBlank()) {
-                val resolvedType = ExerciseTrackingTypes.resolveForExercise(ex)
-                val defaultDur = ex.defaultDurationSec ?: ExerciseTrackingTypes.defaultDurationFor(ex.id, resolvedType)
-                val unilateral = ex.isUnilateral || ExerciseTrackingTypes.defaultUnilateralFor(ex.id, resolvedType)
-                dao.upsertExercise(
-                    ex.copy(
-                        trackingType = resolvedType.key,
-                        defaultDurationSec = defaultDur,
-                        isUnilateral = unilateral
-                    )
-                )
-                exercisesUpdated++
-            }
-        }
-
         return ReconciliationReport(
             habitsUpdated = habitsUpdated,
             mealTemplatesUpdated = mealTemplatesUpdated,
             supplementsUpdated = supplementsUpdated,
             appliancesUpdated = appliancesUpdated,
-            achievementsUpdated = achievementsUpdated,
-            exercisesUpdated = exercisesUpdated
+            achievementsUpdated = achievementsUpdated
         )
     }
 

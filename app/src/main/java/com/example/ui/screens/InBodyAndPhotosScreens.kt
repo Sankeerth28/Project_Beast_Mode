@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -19,34 +17,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.core.BeastCalculations
 import com.example.core.DateUtils
-import com.example.core.InBodyScannerEngine
 import com.example.data.db.InBodyReportEntity
 import com.example.ui.BeastAppState
 import com.example.ui.BeastViewModel
 import com.example.ui.components.BeastBadge
 import com.example.ui.components.BeastCard
 import com.example.ui.components.BeastEmptyState
-import com.example.ui.components.BeastLineChart
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalBeastColors
 import java.io.File
-import kotlin.math.abs
 
 // =============================================================================
-// 1. EVOLUTION OBSERVATORY & INBODY SCANNER (Phase 6.3)
+// 1. INBODY REPORT HISTORY & SEGMENTAL BREAKDOWN (Section 4)
 // =============================================================================
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,118 +47,34 @@ fun InBodyScreen(
 ) {
     BackHandler { onBack() }
     val beast = LocalBeastColors.current
-    val undoAvailable by viewModel.quickLogUndoAvailable.collectAsStateWithLifecycle()
-    var statusBanner by remember { mutableStateOf<String?>(null) }
-
-    val workflow = rememberInBodyScannerWorkflow(
-        existingReports = state.inBodyReports,
-        defaultHeightCm = state.profile.heightCm,
-        onSaveScanAtomic = { report, attachBitmap, syncToMeasurements, replaceExistingId, onDone ->
-            viewModel.saveInBodyScanAtomic(
-                report = report,
-                attachBitmap = attachBitmap,
-                syncToMeasurements = syncToMeasurements,
-                replaceExistingId = replaceExistingId
-            ) { res ->
-                statusBanner = res.message
-                onDone(res.success, res.message)
-            }
-        },
-        onStatusMessage = { msg ->
-            statusBanner = msg
-            viewModel.notify(msg)
-        }
-    )
-
-    // Selected Scan-to-Scan Comparison State (A = baseline older, B = target newer)
-    val sortedReports = remember(state.inBodyReports) {
-        state.inBodyReports.sortedWith(compareByDescending<InBodyReportEntity> { it.testDate }.thenByDescending { it.id })
-    }
-    var compareAId by remember(sortedReports) {
-        mutableStateOf(sortedReports.getOrNull(1)?.id ?: sortedReports.firstOrNull()?.id ?: 0L)
-    }
-    var compareBId by remember(sortedReports) {
-        mutableStateOf(sortedReports.firstOrNull()?.id ?: 0L)
-    }
-    var silhouetteReportId by remember(sortedReports) {
-        mutableStateOf(sortedReports.firstOrNull()?.id ?: 0L)
-    }
-    var expandedHistoryReportId by remember { mutableStateOf<Long?>(null) }
-
-    val compareA = remember(sortedReports, compareAId) {
-        sortedReports.firstOrNull { it.id == compareAId } ?: sortedReports.getOrNull(1)
-    }
-    val compareB = remember(sortedReports, compareBId) {
-        sortedReports.firstOrNull { it.id == compareBId } ?: sortedReports.firstOrNull()
-    }
-    val silhouetteReport = remember(sortedReports, silhouetteReportId) {
-        sortedReports.firstOrNull { it.id == silhouetteReportId } ?: sortedReports.firstOrNull()
-    }
+    var showReportDialog by remember { mutableStateOf(false) }
+    var editingReport by remember { mutableStateOf<InBodyReportEntity?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Evolution Observatory • InBody") },
+                title = { Text("InBody & Body Composition") },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("inbody_back_btn")) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    TextButton(
-                        onClick = { workflow.openCameraScan() },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_topbar_scan_btn")
-                    ) {
-                        Text("+ Scan", color = beast.lime, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = {
+                        editingReport = null
+                        showReportDialog = true
+                    }) {
+                        Text("+ Add Scan", color = beast.lime, fontWeight = FontWeight.Bold)
                     }
                 }
             )
         }
     ) { pad ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(pad).testTag("inbody_observatory_list"),
+            modifier = Modifier.fillMaxSize().padding(pad),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. 5-Path Acquisition Strip
-            item {
-                BeastCard(accentBorder = beast.lime.copy(alpha = 0.55f)) {
-                    InBodyAcquisitionRow(controller = workflow)
-                    if (statusBanner != null || undoAvailable) {
-                        Spacer(Modifier.height(10.dp))
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = beast.cardElevated,
-                            border = BorderStroke(1.dp, beast.gold.copy(alpha = 0.5f))
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    statusBanner ?: "Scan saved",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (undoAvailable) {
-                                    TextButton(
-                                        onClick = {
-                                            viewModel.undoLatestQuickLog()
-                                            statusBanner = "Undid latest InBody save."
-                                        },
-                                        modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_undo_btn")
-                                    ) {
-                                        Text("UNDO", color = beast.gold, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 2. BIA Accuracy & Hydration Disclaimer (Always Visible)
             item {
                 BeastCard(accentBorder = beast.recovery.copy(alpha = 0.45f)) {
                     Text("BIA ACCURACY & INTERPRETATION NOTE", style = MaterialTheme.typography.labelSmall, color = beast.recovery)
@@ -182,193 +87,61 @@ fun InBodyScreen(
                 }
             }
 
-            // 3. Scan-to-Scan Comparison Picker (Elapsed Days + Deltas)
-            if (sortedReports.size >= 2 && compareA != null && compareB != null) {
+            if (state.inBodyReports.size >= 2) {
+                val newest = state.inBodyReports[0]
+                val older = state.inBodyReports[1]
                 item {
-                    val elapsedDays = abs(DateUtils.daysBetweenIso(compareA.testDate, compareB.testDate))
-                    BeastCard(accentBorder = beast.gold.copy(alpha = 0.55f), modifier = Modifier.testTag("inbody_comparison_card")) {
-                        Text("SCAN-TO-SCAN COMPARISON", style = MaterialTheme.typography.labelSmall, color = beast.gold, fontWeight = FontWeight.Bold)
+                    BeastCard(accentBorder = beast.lime.copy(alpha = 0.5f)) {
+                        Text("COMPARISON: ${older.testDate} → ${newest.testDate}", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                         Spacer(Modifier.height(6.dp))
-                        Text("Baseline (Scan A)", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(sortedReports, key = { "a_${it.id}" }) { rep ->
-                                FilterChip(
-                                    selected = rep.id == compareA.id,
-                                    onClick = { compareAId = rep.id },
-                                    label = { Text("${rep.testDate} (${rep.weightKg}kg)") },
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_compare_a_${rep.id}")
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text("Target (Scan B)", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(sortedReports, key = { "b_${it.id}" }) { rep ->
-                                FilterChip(
-                                    selected = rep.id == compareB.id,
-                                    onClick = { compareBId = rep.id },
-                                    label = { Text("${rep.testDate} (${rep.weightKg}kg)") },
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("inbody_compare_b_${rep.id}")
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
+                        val wDelta = BeastCalculations.round1(newest.weightKg - older.weightKg)
+                        val bfDelta = if (newest.bodyFatPct != null && older.bodyFatPct != null) BeastCalculations.round1(newest.bodyFatPct - older.bodyFatPct) else null
+                        val smmDelta = if (newest.skeletalMuscleKg != null && older.skeletalMuscleKg != null) BeastCalculations.round1(newest.skeletalMuscleKg - older.skeletalMuscleKg) else null
                         Text(
-                            "${compareA.testDate} → ${compareB.testDate} ($elapsedDays day(s) elapsed)",
+                            "Weight: ${if (wDelta > 0) "+$wDelta" else "$wDelta"} kg" +
+                                (bfDelta?.let { " • Body Fat: ${if (it > 0) "+$it" else "$it"}%" } ?: "") +
+                                (smmDelta?.let { " • Muscle: ${if (it > 0) "+$it" else "$it"} kg" } ?: ""),
+                            fontFamily = JetBrainsMonoFontFamily,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = beast.lime
+                            fontWeight = FontWeight.Bold
                         )
-                        Spacer(Modifier.height(6.dp))
-                        val wDelta = BeastCalculations.round1(compareB.weightKg - compareA.weightKg)
-                        val smmDelta = if (compareB.skeletalMuscleKg != null && compareA.skeletalMuscleKg != null) BeastCalculations.round1(compareB.skeletalMuscleKg - compareA.skeletalMuscleKg) else null
-                        val bfDelta = if (compareB.bodyFatPct != null && compareA.bodyFatPct != null) BeastCalculations.round1(compareB.bodyFatPct - compareA.bodyFatPct) else null
-                        val fmDelta = if (compareB.fatMassKg != null && compareA.fatMassKg != null) BeastCalculations.round1(compareB.fatMassKg - compareA.fatMassKg) else null
-                        val visDelta = if (compareB.visceralFatLevel != null && compareA.visceralFatLevel != null) compareB.visceralFatLevel - compareA.visceralFatLevel else null
-                        val ecwDelta = if (compareB.ecwTbwRatio != null && compareA.ecwTbwRatio != null) ((compareB.ecwTbwRatio - compareA.ecwTbwRatio) * 1000).toInt() / 1000.0 else null
-                        val bmrDelta = if (compareB.bmrKcal != null && compareA.bmrKcal != null) compareB.bmrKcal - compareA.bmrKcal else null
-                        val scoreDelta = if (compareB.inBodyScore != null && compareA.inBodyScore != null) compareB.inBodyScore - compareA.inBodyScore else null
-                        val phaseDelta = if (compareB.wholeBodyPhaseAngleDeg != null && compareA.wholeBodyPhaseAngleDeg != null) BeastCalculations.round1(compareB.wholeBodyPhaseAngleDeg - compareA.wholeBodyPhaseAngleDeg) else null
-
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            DeltaTile("Weight Δ", formatSigned(wDelta, " kg"))
-                            DeltaTile("SMM Δ", smmDelta?.let { formatSigned(it, " kg") } ?: "—")
-                            DeltaTile("Body Fat Δ", bfDelta?.let { formatSigned(it, "%") } ?: "—")
-                            DeltaTile("Fat Mass Δ", fmDelta?.let { formatSigned(it, " kg") } ?: "—")
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            DeltaTile("Visceral Δ", visDelta?.let { if (it > 0) "+$it" else "$it" } ?: "—")
-                            DeltaTile("ECW/TBW Δ", ecwDelta?.let { if (it > 0) "+$it" else "$it" } ?: "—")
-                            DeltaTile("BMR Δ", bmrDelta?.let { if (it > 0) "+$it" else "$it" } ?: "—")
-                            DeltaTile("Score / PA Δ", "${scoreDelta?.let { if (it > 0) "+$it" else "$it" } ?: "—"} / ${phaseDelta?.let { formatSigned(it, "°") } ?: "—"}")
-                        }
-
-                        // Segmental lean deltas
-                        val lArmD = segDelta(compareB.segLeanLeftArm, compareA.segLeanLeftArm)
-                        val rArmD = segDelta(compareB.segLeanRightArm, compareA.segLeanRightArm)
-                        val trkD = segDelta(compareB.segLeanTrunk, compareA.segLeanTrunk)
-                        val lLegD = segDelta(compareB.segLeanLeftLeg, compareA.segLeanLeftLeg)
-                        val rLegD = segDelta(compareB.segLeanRightLeg, compareA.segLeanRightLeg)
-                        if (listOf(lArmD, rArmD, trkD, lLegD, rLegD).any { it != null }) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                "Segmental Lean Δ — L Arm: ${lArmD ?: "—"} • R Arm: ${rArmD ?: "—"} • Trunk: ${trkD ?: "—"} • L Leg: ${lLegD ?: "—"} • R Leg: ${rLegD ?: "—"}",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = beast.textMuted
-                            )
-                        }
                     }
                 }
             }
 
-            // 4. Segmental Body Silhouette Map (Custom Compose Canvas)
-            if (silhouetteReport != null && (
-                silhouetteReport.segLeanTrunk != null ||
-                    silhouetteReport.segLeanLeftArm != null ||
-                    silhouetteReport.segFatTrunk != null
-                )
-            ) {
-                item {
-                    SegmentalSilhouetteCard(
-                        report = silhouetteReport,
-                        allReports = sortedReports,
-                        onSelectReport = { silhouetteReportId = it.id }
-                    )
-                }
-            }
-
-            // 5. Multi-Metric InBody Trend Charts
-            if (sortedReports.size >= 2) {
-                item {
-                    val chronological = sortedReports.sortedBy { it.testDate }
-                    val wtPts = chronological.map { DateUtils.shortDate(it.testDate) to it.weightKg }
-                    val smmPts = chronological.mapNotNull { r -> r.skeletalMuscleKg?.let { DateUtils.shortDate(r.testDate) to it } }
-                    val bfPts = chronological.mapNotNull { r -> r.bodyFatPct?.let { DateUtils.shortDate(r.testDate) to it } }
-
-                    BeastCard(modifier = Modifier.testTag("inbody_trends_card")) {
-                        Text("INBODY MULTI-METRIC TRENDS", style = MaterialTheme.typography.labelSmall, color = beast.lime, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Weight (kg)", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                        BeastLineChart(points = wtPts, lineColor = beast.lime, unitLabel = "kg", emptyMessage = "Add 2+ scans to plot weight trend.")
-                        if (smmPts.size >= 2) {
-                            Spacer(Modifier.height(10.dp))
-                            Text("Skeletal Muscle Mass (kg)", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                            BeastLineChart(points = smmPts, lineColor = beast.gold, unitLabel = "kg", emptyMessage = "")
-                        }
-                        if (bfPts.size >= 2) {
-                            Spacer(Modifier.height(10.dp))
-                            Text("Body Fat (%)", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                            BeastLineChart(points = bfPts, lineColor = beast.recovery, unitLabel = "%", emptyMessage = "")
-                        }
-                    }
-                }
-            }
-
-            // 6. Scan History Cards (or Empty State)
-            if (sortedReports.isEmpty()) {
+            if (state.inBodyReports.isEmpty()) {
                 item {
                     BeastEmptyState(
                         icon = Icons.Default.Biotech,
                         title = "No Confirmed InBody Scans Yet",
-                        description = "Scan an InBody 260/270/570/770/970 printout via Camera, Photo, Screenshot, PDF, or enter manually. Personal health values are never pre-populated without your confirmation.",
-                        actionLabel = "Scan or Add InBody Report",
-                        onAction = { workflow.openManualEntry(null) }
+                        description = "Add your verified InBody report printout manually. Personal health values are never pre-populated without your confirmation.",
+                        actionLabel = "Add Confirmed InBody Scan",
+                        onAction = {
+                            editingReport = null
+                            showReportDialog = true
+                        }
                     )
                 }
             } else {
-                items(sortedReports, key = { it.id }) { r ->
-                    val historyPts = remember(r.historicalSeriesJson) {
-                        InBodyScannerEngine.parseHistoricalSeriesJson(r.historicalSeriesJson)
-                    }
-                    val dataSourceLabel = remember(r.dataSource) {
-                        InBodyScannerEngine.DataSource.fromKey(r.dataSource).label
-                    }
-                    val isHistoryExpanded = expandedHistoryReportId == r.id
-
-                    BeastCard(modifier = Modifier.testTag("inbody_report_card_${r.id}")) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                items(state.inBodyReports, key = { it.id }) { r ->
+                    BeastCard {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "${r.deviceName} • ${r.testDate}" + if (r.testTime.isNotBlank()) " ${r.testTime}" else "",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        if (r.isConfirmed) "Confirmed • $dataSourceLabel" else "Pending confirmation",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = beast.lime
-                                    )
-                                    if (r.originalUnits == "IMPERIAL") {
-                                        BeastBadge("Normalized lb/in→kg/cm", beast.gold)
-                                    }
-                                    if (r.aiAssistedFieldsCsv.isNotBlank()) {
-                                        BeastBadge("AI Assisted", beast.hydration)
-                                    }
-                                }
+                                Text("${r.deviceName} • ${r.testDate}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(if (r.isConfirmed) "Confirmed by user" else "Pending confirmation", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                             }
                             Row {
-                                IconButton(
-                                    onClick = { workflow.openManualEntry(r) },
-                                    modifier = Modifier.testTag("inbody_edit_btn_${r.id}")
-                                ) {
+                                IconButton(onClick = {
+                                    editingReport = r
+                                    showReportDialog = true
+                                }) {
                                     Icon(Icons.Default.Edit, contentDescription = "Edit Scan", tint = beast.gold)
                                 }
-                                IconButton(
-                                    onClick = { viewModel.deleteInBodyReport(r) },
-                                    modifier = Modifier.testTag("inbody_delete_btn_${r.id}")
-                                ) {
+                                IconButton(onClick = { viewModel.deleteInBodyReport(r) }) {
                                     Icon(Icons.Default.DeleteOutline, contentDescription = "Delete Scan", tint = beast.textMuted)
                                 }
                             }
                         }
-
                         if (!r.photoPath.isNullOrBlank()) {
                             Spacer(Modifier.height(8.dp))
                             AsyncImage(
@@ -378,7 +151,6 @@ fun InBodyScreen(
                                 modifier = Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(10.dp))
                             )
                         }
-
                         Spacer(Modifier.height(8.dp))
                         Text(
                             "Weight: ${r.weightKg} kg • BF: ${r.bodyFatPct ?: "—"}% • SMM: ${r.skeletalMuscleKg ?: "—"} kg • FFM: ${r.fatFreeMassKg ?: "—"} kg",
@@ -391,19 +163,6 @@ fun InBodyScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = beast.textMuted
                         )
-
-                        // Research & Cellular Hydration BIA Line
-                        val hasResearchBia = listOf(r.totalBodyWaterL, r.icwL, r.ecwL, r.ecwTbwRatio, r.wholeBodyPhaseAngleDeg, r.smi, r.ffmi, r.bodyCellMassKg).any { it != null }
-                        if (hasResearchBia) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "BIA — TBW: ${r.totalBodyWaterL ?: "—"} L • ICW: ${r.icwL ?: "—"} L • ECW: ${r.ecwL ?: "—"} L • ECW/TBW: ${r.ecwTbwRatio ?: "—"} • Phase: ${r.wholeBodyPhaseAngleDeg ?: "—"}° • SMI: ${r.smi ?: "—"} • FFMI: ${r.ffmi ?: "—"}",
-                                fontFamily = JetBrainsMonoFontFamily,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = beast.hydration
-                            )
-                        }
-
                         if (r.segLeanTrunk != null || r.segLeanLeftArm != null) {
                             Spacer(Modifier.height(8.dp))
                             HorizontalDivider(color = beast.border)
@@ -419,35 +178,6 @@ fun InBodyScreen(
                                 color = beast.textMuted
                             )
                         }
-
-                        if (historyPts.isNotEmpty()) {
-                            Spacer(Modifier.height(6.dp))
-                            TextButton(
-                                onClick = { expandedHistoryReportId = if (isHistoryExpanded) null else r.id },
-                                modifier = Modifier.heightIn(min = 48.dp)
-                            ) {
-                                Icon(
-                                    if (isHistoryExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text("Printed History Table (${historyPts.size} columns)", style = MaterialTheme.typography.labelSmall)
-                            }
-                            if (isHistoryExpanded) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    historyPts.forEach { pt ->
-                                        Text(
-                                            "${pt.dateLabel}: Wt ${pt.weightKg ?: "—"} kg | SMM ${pt.skeletalMuscleKg ?: "—"} kg | BF ${pt.bodyFatPct ?: "—"}% | ECW/TBW ${pt.ecwTbwRatio ?: "—"}",
-                                            fontFamily = JetBrainsMonoFontFamily,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = beast.textMuted
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
                         val whrThreshold: Double? = when (state.personalizationProfile?.physiologicalSexForEquations) {
                             com.example.core.PersonalizationEngine.SEX_EQ_FEMALE -> 0.85
                             com.example.core.PersonalizationEngine.SEX_EQ_MALE -> 0.90
@@ -471,203 +201,152 @@ fun InBodyScreen(
             }
         }
     }
-}
 
-@Composable
-private fun SegmentalSilhouetteCard(
-    report: InBodyReportEntity,
-    allReports: List<InBodyReportEntity>,
-    onSelectReport: (InBodyReportEntity) -> Unit
-) {
-    val beast = LocalBeastColors.current
-    val surfaceObsidian = beast.cardElevated
-    val goldAccent = beast.gold
-    val limeAccent = beast.lime
-    val borderColor = beast.border
+    if (showReportDialog) {
+        val initial = editingReport
+        var date by remember(initial) { mutableStateOf(initial?.testDate ?: DateUtils.todayIso()) }
+        var device by remember(initial) { mutableStateOf(initial?.deviceName ?: "InBody 260") }
+        var weight by remember(initial) { mutableStateOf(initial?.weightKg?.toString() ?: "") }
+        var bf by remember(initial) { mutableStateOf(initial?.bodyFatPct?.toString() ?: "") }
+        var smm by remember(initial) { mutableStateOf(initial?.skeletalMuscleKg?.toString() ?: "") }
+        var fatMass by remember(initial) { mutableStateOf(initial?.fatMassKg?.toString() ?: "") }
+        var ffm by remember(initial) { mutableStateOf(initial?.fatFreeMassKg?.toString() ?: "") }
+        var bmr by remember(initial) { mutableStateOf(initial?.bmrKcal?.toString() ?: "") }
+        var visceral by remember(initial) { mutableStateOf(initial?.visceralFatLevel?.toString() ?: "") }
+        var whr by remember(initial) { mutableStateOf(initial?.waistHipRatio?.toString() ?: "") }
+        var score by remember(initial) { mutableStateOf(initial?.inBodyScore?.toString() ?: "") }
+        var lArmL by remember(initial) { mutableStateOf(initial?.segLeanLeftArm?.toString() ?: "") }
+        var rArmL by remember(initial) { mutableStateOf(initial?.segLeanRightArm?.toString() ?: "") }
+        var trunkL by remember(initial) { mutableStateOf(initial?.segLeanTrunk?.toString() ?: "") }
+        var lLegL by remember(initial) { mutableStateOf(initial?.segLeanLeftLeg?.toString() ?: "") }
+        var rLegL by remember(initial) { mutableStateOf(initial?.segLeanRightLeg?.toString() ?: "") }
+        var photoPath by remember(initial) { mutableStateOf(initial?.photoPath) }
+        var confirmed by remember(initial) { mutableStateOf(initial?.isConfirmed ?: true) }
 
-    BeastCard(
-        accentBorder = goldAccent.copy(alpha = 0.55f),
-        modifier = Modifier.testTag("inbody_segmental_silhouette_card")
-    ) {
-        Text("SEGMENTAL BODY SILHOUETTE MAP", style = MaterialTheme.typography.labelSmall, color = goldAccent, fontWeight = FontWeight.Bold)
-        if (allReports.size > 1) {
-            Spacer(Modifier.height(4.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(allReports, key = { "sil_${it.id}" }) { r ->
-                    FilterChip(
-                        selected = r.id == report.id,
-                        onClick = { onSelectReport(r) },
-                        label = { Text(r.testDate) },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    )
+        val scanPhotoPicker = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.PickVisualMedia()
+        ) { uri ->
+            if (uri != null) {
+                viewModel.attachInBodyPhoto(uri) { savedPath ->
+                    photoPath = savedPath
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Custom Obsidian / Gold / Electric Lime Canvas Silhouette
-            Canvas(
-                modifier = Modifier
-                    .size(width = 128.dp, height = 180.dp)
-                    .testTag("inbody_segmental_canvas")
-            ) {
-                val w = size.width
-                val h = size.height
-                val cx = w / 2f
 
-                fun segColor(kg: Double?): Color =
-                    if (kg != null && kg > 0.0) limeAccent.copy(alpha = 0.28f) else surfaceObsidian
-
-                // Head outline
-                drawCircle(
-                    color = surfaceObsidian,
-                    radius = w * 0.11f,
-                    center = Offset(cx, h * 0.10f)
-                )
-                drawCircle(
-                    color = goldAccent.copy(alpha = 0.7f),
-                    radius = w * 0.11f,
-                    center = Offset(cx, h * 0.10f),
-                    style = Stroke(width = 2.5f)
-                )
-
-                // Trunk
-                val trunkTop = h * 0.20f
-                val trunkH = h * 0.34f
-                val trunkW = w * 0.30f
-                drawRoundRect(
-                    color = segColor(report.segLeanTrunk),
-                    topLeft = Offset(cx - trunkW / 2f, trunkTop),
-                    size = Size(trunkW, trunkH),
-                    cornerRadius = CornerRadius(12f, 12f)
-                )
-                drawRoundRect(
-                    color = goldAccent,
-                    topLeft = Offset(cx - trunkW / 2f, trunkTop),
-                    size = Size(trunkW, trunkH),
-                    cornerRadius = CornerRadius(12f, 12f),
-                    style = Stroke(width = 3f)
-                )
-
-                // Right Arm (Viewer's Left on standard anatomical front view)
-                val armW = w * 0.13f
-                val armH = h * 0.30f
-                val rArmLeft = cx - trunkW / 2f - armW - w * 0.05f
-                drawRoundRect(
-                    color = segColor(report.segLeanRightArm),
-                    topLeft = Offset(rArmLeft, trunkTop + h * 0.02f),
-                    size = Size(armW, armH),
-                    cornerRadius = CornerRadius(10f, 10f)
-                )
-                drawRoundRect(
-                    color = if (report.segLeanRightArm != null) limeAccent else borderColor,
-                    topLeft = Offset(rArmLeft, trunkTop + h * 0.02f),
-                    size = Size(armW, armH),
-                    cornerRadius = CornerRadius(10f, 10f),
-                    style = Stroke(width = 2.5f)
-                )
-
-                // Left Arm (Viewer's Right)
-                val lArmLeft = cx + trunkW / 2f + w * 0.05f
-                drawRoundRect(
-                    color = segColor(report.segLeanLeftArm),
-                    topLeft = Offset(lArmLeft, trunkTop + h * 0.02f),
-                    size = Size(armW, armH),
-                    cornerRadius = CornerRadius(10f, 10f)
-                )
-                drawRoundRect(
-                    color = if (report.segLeanLeftArm != null) limeAccent else borderColor,
-                    topLeft = Offset(lArmLeft, trunkTop + h * 0.02f),
-                    size = Size(armW, armH),
-                    cornerRadius = CornerRadius(10f, 10f),
-                    style = Stroke(width = 2.5f)
-                )
-
-                // Right Leg (Viewer's Left)
-                val legW = w * 0.13f
-                val legH = h * 0.38f
-                val legTop = trunkTop + trunkH + h * 0.03f
-                val rLegLeft = cx - legW - w * 0.03f
-                drawRoundRect(
-                    color = segColor(report.segLeanRightLeg),
-                    topLeft = Offset(rLegLeft, legTop),
-                    size = Size(legW, legH),
-                    cornerRadius = CornerRadius(10f, 10f)
-                )
-                drawRoundRect(
-                    color = if (report.segLeanRightLeg != null) limeAccent else borderColor,
-                    topLeft = Offset(rLegLeft, legTop),
-                    size = Size(legW, legH),
-                    cornerRadius = CornerRadius(10f, 10f),
-                    style = Stroke(width = 2.5f)
-                )
-
-                // Left Leg (Viewer's Right)
-                val lLegLeft = cx + w * 0.03f
-                drawRoundRect(
-                    color = segColor(report.segLeanLeftLeg),
-                    topLeft = Offset(lLegLeft, legTop),
-                    size = Size(legW, legH),
-                    cornerRadius = CornerRadius(10f, 10f)
-                )
-                drawRoundRect(
-                    color = if (report.segLeanLeftLeg != null) limeAccent else borderColor,
-                    topLeft = Offset(lLegLeft, legTop),
-                    size = Size(legW, legH),
-                    cornerRadius = CornerRadius(10f, 10f),
-                    style = Stroke(width = 2.5f)
-                )
-            }
-
-            // Segmental Readout Column
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SegmentalMetricRow("Right Arm", report.segLeanRightArm, report.segFatRightArm)
-                SegmentalMetricRow("Left Arm", report.segLeanLeftArm, report.segFatLeftArm)
-                SegmentalMetricRow("Trunk", report.segLeanTrunk, report.segFatTrunk)
-                SegmentalMetricRow("Right Leg", report.segLeanRightLeg, report.segFatRightLeg)
-                SegmentalMetricRow("Left Leg", report.segLeanLeftLeg, report.segFatLeftLeg)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SegmentalMetricRow(label: String, leanKg: Double?, fatKg: Double?) {
-    val beast = LocalBeastColors.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-        Text(
-            "Lean ${leanKg?.let { "${it}kg" } ?: "—"} • Fat ${fatKg?.let { "${it}kg" } ?: "—"}",
-            fontFamily = JetBrainsMonoFontFamily,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = beast.lime
+        AlertDialog(
+            onDismissRequest = { showReportDialog = false },
+            title = { Text(if (initial == null) "Add Confirmed InBody Report" else "Edit InBody Report") },
+            text = {
+                LazyColumn(modifier = Modifier.heightIn(max = 400.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("Test Date (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    }
+                    item {
+                        OutlinedTextField(value = device, onValueChange = { device = it }, label = { Text("Device (e.g. InBody 260)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = weight, onValueChange = { weight = it }, label = { Text("Weight kg*") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = bf, onValueChange = { bf = it }, label = { Text("Body Fat %") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = smm, onValueChange = { smm = it }, label = { Text("Muscle kg") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = fatMass, onValueChange = { fatMass = it }, label = { Text("Fat Mass kg") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = ffm, onValueChange = { ffm = it }, label = { Text("FFM kg") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = bmr, onValueChange = { bmr = it }, label = { Text("BMR kcal") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = visceral, onValueChange = { visceral = it }, label = { Text("Visceral Lvl") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = whr, onValueChange = { whr = it }, label = { Text("WHR") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = score, onValueChange = { score = it }, label = { Text("Score") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        Text("Optional Segmental Lean Mass (kg)", style = MaterialTheme.typography.labelSmall, color = beast.gold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedTextField(value = lArmL, onValueChange = { lArmL = it }, label = { Text("L Arm") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = rArmL, onValueChange = { rArmL = it }, label = { Text("R Arm") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = trunkL, onValueChange = { trunkL = it }, label = { Text("Trunk") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedTextField(value = lLegL, onValueChange = { lLegL = it }, label = { Text("L Leg") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = rLegL, onValueChange = { rLegL = it }, label = { Text("R Leg") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        OutlinedButton(
+                            onClick = {
+                                scanPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.AttachFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (photoPath == null) "Attach Printout Photo (Private)" else "Replace Attached Scan Photo ✓")
+                        }
+                        if (!photoPath.isNullOrBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            AsyncImage(
+                                model = File(photoPath!!),
+                                contentDescription = "Selected InBody printout preview",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(8.dp))
+                            )
+                        }
+                    }
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = confirmed, onCheckedChange = { confirmed = it })
+                            Text("Verified against original InBody printout", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val w = weight.toDoubleOrNull()
+                    if (w != null && w > 0) {
+                        viewModel.saveInBodyReport(
+                            InBodyReportEntity(
+                                id = initial?.id ?: 0,
+                                testDate = date.ifBlank { DateUtils.todayIso() },
+                                deviceName = device.ifBlank { "InBody" },
+                                isConfirmed = confirmed,
+                                weightKg = w,
+                                heightCm = state.profile.heightCm,
+                                bodyFatPct = bf.toDoubleOrNull(),
+                                skeletalMuscleKg = smm.toDoubleOrNull(),
+                                fatMassKg = fatMass.toDoubleOrNull(),
+                                fatFreeMassKg = ffm.toDoubleOrNull(),
+                                bmrKcal = bmr.toIntOrNull(),
+                                visceralFatLevel = visceral.toIntOrNull(),
+                                waistHipRatio = whr.toDoubleOrNull(),
+                                inBodyScore = score.toIntOrNull(),
+                                segLeanLeftArm = lArmL.toDoubleOrNull(),
+                                segLeanRightArm = rArmL.toDoubleOrNull(),
+                                segLeanTrunk = trunkL.toDoubleOrNull(),
+                                segLeanLeftLeg = lLegL.toDoubleOrNull(),
+                                segLeanRightLeg = rLegL.toDoubleOrNull(),
+                                photoPath = photoPath
+                            )
+                        )
+                        showReportDialog = false
+                    }
+                }) { Text(if (initial == null) "Save Confirmed Scan" else "Update Scan") }
+            },
+            dismissButton = { TextButton(onClick = { showReportDialog = false }) { Text("Cancel") } }
         )
     }
 }
-
-@Composable
-private fun DeltaTile(label: String, value: String) {
-    val beast = LocalBeastColors.current
-    Column {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-        Text(value, fontFamily = JetBrainsMonoFontFamily, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-    }
-}
-
-private fun formatSigned(value: Double, suffix: String): String =
-    if (value > 0) "+$value$suffix" else "$value$suffix"
-
-private fun segDelta(b: Double?, a: Double?): String? =
-    if (b != null && a != null) formatSigned(BeastCalculations.round2(b - a), "kg") else null
 
 // =============================================================================
 // 2. PRIVATE PROGRESS PHOTO GALLERY (Section 19 — Zero-Permission Photo Picker)

@@ -69,14 +69,15 @@ class Phase56FriendsBetaUnitTest {
             assertEquals("3D Animated Pilot", UniversalExerciseCatalog.visualizationModeLabel(pilotId))
         }
 
-        val stageDEExamples = listOf("bodyweight_glute_bridge", "machine_hip_abduction", "kettlebell_db_swing", "worlds_greatest_stretch")
-        stageDEExamples.forEach { exId ->
+        val nonPilotExamples = listOf("bodyweight_glute_bridge", "machine_hip_abduction", "kettlebell_db_swing", "worlds_greatest_stretch")
+        nonPilotExamples.forEach { exId ->
             assertTrue("New exercise must exist in catalog: $exId", exId in uniqueIds)
-            assertTrue("Stage D/E exercise now has animated 3D model: $exId", UniversalExerciseCatalog.hasAnimated3DModel(exId))
-            assertEquals("3D Animated Model", UniversalExerciseCatalog.visualizationModeLabel(exId))
+            assertFalse("Pending exercise must not claim 3D model: $exId", UniversalExerciseCatalog.hasAnimated3DModel(exId))
+            assertEquals(
+                "Instructional Guide (No 3D Model Yet)",
+                UniversalExerciseCatalog.visualizationModeLabel(exId)
+            )
         }
-        assertFalse(UniversalExerciseCatalog.hasAnimated3DModel("custom_unmapped_exercise"))
-        assertEquals("Instructional Guide (No 3D Model Yet)", UniversalExerciseCatalog.visualizationModeLabel("custom_unmapped_exercise"))
 
         // Verify broad muscle group and equipment category coverage across all 96 exercises
         val metas = catalog.map { UniversalExerciseCatalog.metadataFor(it) }

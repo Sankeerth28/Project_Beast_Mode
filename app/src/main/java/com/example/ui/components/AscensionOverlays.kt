@@ -163,14 +163,6 @@ object AscensionModuleCatalog {
             ModuleAccentRole.GOLD
         ),
         AscensionModuleEntry(
-            BeastRoute.AUTOMATION_CENTRE,
-            ModuleCategory.HEALTH_RECOVERY,
-            "Automation & Controls",
-            "Morning briefing, smart prep, summaries & motion",
-            Icons.Default.AutoAwesome,
-            ModuleAccentRole.LIME
-        ),
-        AscensionModuleEntry(
             BeastRoute.WOMENS_HEALTH,
             ModuleCategory.HEALTH_RECOVERY,
             "Goddess Health & Performance",
@@ -339,8 +331,7 @@ fun AscensionAllModulesSheet(
         sheetState = sheetState,
         containerColor = colors.background,
         contentColor = colors.textPrimary,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        contentWindowInsets = { WindowInsets(0) }
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
@@ -538,8 +529,7 @@ fun AscensionQuickAddSheet(
         sheetState = sheetState,
         containerColor = colors.cardBg,
         contentColor = colors.textPrimary,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        contentWindowInsets = { WindowInsets(0) }
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
@@ -1004,15 +994,13 @@ fun AscensionDashboardCustomizeSheet(
         sheetState = sheetState,
         containerColor = colors.background,
         contentColor = colors.textPrimary,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        contentWindowInsets = { WindowInsets(0) }
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.85f)
                 .navigationBarsPadding()
-                .imePadding()
                 .padding(horizontal = 16.dp)
                 .testTag("customize_dashboard_sheet")
         ) {

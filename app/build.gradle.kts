@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.beastmode.gkpxqv"
     minSdk = 24
     targetSdk = 36
-    versionCode = 21
-    versionName = "2.4.4-beta"
+    versionCode = 9
+    versionName = "2.1.6-beta"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -97,11 +97,10 @@ dependencies {
   implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
-  implementation(libs.androidx.camera.camera2)
-  implementation(libs.androidx.camera.core)
-  implementation(libs.androidx.camera.lifecycle)
-  implementation(libs.androidx.camera.view)
-  implementation(libs.androidx.exifinterface)
+  // implementation(libs.androidx.camera.camera2)
+  // implementation(libs.androidx.camera.core)
+  // implementation(libs.androidx.camera.lifecycle)
+  // implementation(libs.androidx.camera.view)
   implementation(libs.androidx.compose.material.icons.core)
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
@@ -121,7 +120,6 @@ dependencies {
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.mlkit.text.recognition)
-  implementation(libs.mlkit.barcode.scanning)
   implementation(libs.coil.compose)
   implementation(libs.filament.android)
   implementation(libs.filament.gltfio)

@@ -32,7 +32,7 @@ class AscensionPhase5StageCUnitTest {
     @Test
     fun allThirtyThreeSeededAchievements_arePreservedWithValidCategoriesAndRarities() {
         val achievements = BeastSeedData.defaultAchievements()
-        assertEquals("All 38 seeded achievements (33 prior + 5 Phase 5.8F) must be preserved", 38, achievements.size)
+        assertEquals("Exactly 33 seeded achievements must be preserved", 33, achievements.size)
 
         val validRarities = setOf("Common", "Uncommon", "Rare", "Epic", "Legendary")
         val categoriesInSeed = achievements.map { it.category }.toSet()
@@ -119,7 +119,7 @@ class AscensionPhase5StageCUnitTest {
             prs = prs
         )
 
-        assertEquals(38, hallItems.size)
+        assertEquals(33, hallItems.size)
         val gym10 = hallItems.first { it.progress.entity.key == "ach_gym_10" }
         assertTrue(gym10.progress.meetsUnlockCriteria)
         assertEquals("12 / 10 gym visits", gym10.progress.progressLabel)

@@ -42,11 +42,10 @@ object BeastSeedData {
         if (dao.countGymBagItems() == 0) {
             dao.insertGymBagItemsIgnore(defaultGymBagItems())
         }
-        dao.insertPackagedFoodBarcodesIgnore(defaultPackagedBarcodes())
         LegacyDataReconciler.reconcileLegacyDefaultsIfNeeded(dao)
     }
 
-    fun exercises(): List<ExerciseEntity> = (listOf(
+    fun exercises(): List<ExerciseEntity> = listOf(
         // PUSH / CHEST / SHOULDERS / TRICEPS
         ExerciseEntity(
             id = "incline_db_press",
@@ -428,15 +427,7 @@ object BeastSeedData {
             safetyNotes = "Keep lower back pressed down on descent.",
             alternatives = "Hanging Knee Raise, Captain's Chair Leg Raise"
         )
-    ) + UniversalExerciseCatalog.additional69Exercises()).map { ex ->
-        val m = com.example.core.ExerciseTrackingTypes.manifestById[ex.id]
-        val resolvedType = m?.trackingType ?: com.example.core.ExerciseTrackingTypes.resolveForExercise(ex)
-        ex.copy(
-            trackingType = resolvedType.key,
-            defaultDurationSec = m?.defaultDurationSec ?: com.example.core.ExerciseTrackingTypes.defaultDurationFor(ex.id, resolvedType),
-            isUnilateral = m?.isUnilateral ?: com.example.core.ExerciseTrackingTypes.defaultUnilateralFor(ex.id, resolvedType)
-        )
-    }
+    ) + UniversalExerciseCatalog.additional69Exercises()
 
     fun programs(): List<WorkoutProgramEntity> = listOf(
         WorkoutProgramEntity(
@@ -1017,13 +1008,7 @@ object BeastSeedData {
         AchievementEntity("ach_six_month_commitment", "Six-Month Commitment", "Record consistent gym attendance across 6 distinct calendar months.", 900, rarity = "Epic", category = "Gym"),
         AchievementEntity("ach_one_year_commitment", "One-Year Commitment", "Record consistent gym attendance across 12 distinct calendar months.", 1800, rarity = "Legendary", category = "Gym"),
         AchievementEntity("ach_equipment_mastery", "Equipment Mastery", "Configure a Cult gym equipment profile and log workouts using 8+ distinct exercises.", 150, rarity = "Uncommon", category = "Gym"),
-        AchievementEntity("ach_strength_progression", "Strength Progression", "Achieve 5+ verified Personal Records across your gym sessions.", 300, rarity = "Rare", category = "Gym"),
-        // Phase 5.8F — Prime, Train, Recover & Beast Guardian Achievements (zero pain-override rewards)
-        AchievementEntity("ach_preparation_protocol", "Preparation Protocol", "Complete a structured PRIME warm-up before training.", 50, rarity = "Common", category = "Training"),
-        AchievementEntity("ach_mobility_master", "Mobility Master", "Complete 3+ mobility or active recovery sessions across distinct days.", 150, rarity = "Uncommon", category = "Recovery"),
-        AchievementEntity("ach_recovery_discipline", "Recovery Discipline", "Complete 3+ RESET cooldowns or safety-protected rest days across distinct days.", 150, rarity = "Uncommon", category = "Recovery"),
-        AchievementEntity("ach_smart_training", "Smart Training", "Follow a Beast Guardian conservative modification or safety stop without pushing through pain.", 100, rarity = "Rare", category = "Recovery"),
-        AchievementEntity("ach_consistent_preparation", "Consistent Preparation", "Complete the PRIME preparation protocol across 5 distinct training days.", 250, rarity = "Rare", category = "Consistency")
+        AchievementEntity("ach_strength_progression", "Strength Progression", "Achieve 5+ verified Personal Records across your gym sessions.", 300, rarity = "Rare", category = "Gym")
     )
 
     fun defaultGymBagItems(): List<GymBagItemEntity> = listOf(
@@ -1268,86 +1253,4 @@ object BeastSeedData {
             enabled = false
         )
     )
-
-    fun defaultPackagedBarcodes(): List<PackagedFoodBarcodeEntity> = listOf(
-        PackagedFoodBarcodeEntity(
-            barcode = "8901262010023",
-            productName = "Amul Taaza Toned Milk",
-            brand = "Amul",
-            servingSizeG = 250.0,
-            kcalPer100g = 58.0,
-            proteinPer100g = 3.0,
-            carbsPer100g = 4.7,
-            fatPer100g = 3.0,
-            fibrePer100g = 0.0,
-            ingredientsText = "Toned milk (contains milk/dairy)",
-            sourceLabel = "Indian Pack Ref (Editable)"
-        ),
-        PackagedFoodBarcodeEntity(
-            barcode = "8901262150101",
-            productName = "Amul Masti Dahi (Curd)",
-            brand = "Amul",
-            servingSizeG = 200.0,
-            kcalPer100g = 62.0,
-            proteinPer100g = 3.5,
-            carbsPer100g = 4.6,
-            fatPer100g = 3.2,
-            fibrePer100g = 0.0,
-            ingredientsText = "Pasteurized toned milk, active culture (contains dairy)",
-            sourceLabel = "Indian Pack Ref (Editable)"
-        ),
-        PackagedFoodBarcodeEntity(
-            barcode = "8901491101837",
-            productName = "Quaker Rolled Oats",
-            brand = "Quaker",
-            servingSizeG = 40.0,
-            kcalPer100g = 407.0,
-            proteinPer100g = 11.8,
-            carbsPer100g = 68.5,
-            fatPer100g = 9.5,
-            fibrePer100g = 10.0,
-            ingredientsText = "100% wholegrain oats",
-            sourceLabel = "Indian Pack Ref (Editable)"
-        ),
-        PackagedFoodBarcodeEntity(
-            barcode = "8901725111113",
-            productName = "Nutrela Soya Chunks",
-            brand = "Nutrela",
-            servingSizeG = 50.0,
-            kcalPer100g = 345.0,
-            proteinPer100g = 52.0,
-            carbsPer100g = 33.0,
-            fatPer100g = 0.5,
-            fibrePer100g = 13.0,
-            ingredientsText = "Defatted soya flour (contains soy)",
-            sourceLabel = "Indian Pack Ref (Editable)"
-        ),
-        PackagedFoodBarcodeEntity(
-            barcode = "8906067020015",
-            productName = "Unsweetened Natural Peanut Butter",
-            brand = "Pintola / Reference",
-            servingSizeG = 32.0,
-            kcalPer100g = 625.0,
-            proteinPer100g = 30.0,
-            carbsPer100g = 19.0,
-            fatPer100g = 49.0,
-            fibrePer100g = 9.0,
-            ingredientsText = "100% roasted peanuts (contains peanuts)",
-            sourceLabel = "Indian Pack Ref (Editable)"
-        ),
-        PackagedFoodBarcodeEntity(
-            barcode = "8904256021234",
-            productName = "Whey Protein Concentrate (Unflavoured Ref)",
-            brand = "Reference Pack",
-            servingSizeG = 33.0,
-            kcalPer100g = 390.0,
-            proteinPer100g = 75.0,
-            carbsPer100g = 8.0,
-            fatPer100g = 6.0,
-            fibrePer100g = 0.0,
-            ingredientsText = "Whey protein concentrate, sunflower lecithin (contains milk/dairy)",
-            sourceLabel = "Label Ref (Verify Pack)"
-        )
-    )
 }
-

@@ -472,18 +472,8 @@ def draw_text(canvas: bytearray, cw: int, ch: int, x: int, y: int, text: str, co
 
 
 def main() -> int:
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Off-Device 3D Anatomical Frame Verification")
-    parser.add_argument("--expected-count", type=int, default=0, help="Expected GLB count (0 = verify all present)")
-    parser.add_argument("--out-png", type=str, default=str(ROOT / "docs/previews/complete_96_three_frame_verification.png"))
-    parser.add_argument("--out-json", type=str, default=str(SCRIPT_DIR / "complete_96_three_frame_report.json"))
-    parser.add_argument("--title", type=str, default="PHASE 5.8 COMPLETE 96/96 OFF-DEVICE 3D ANATOMICAL FRAME VERIFICATION")
-    args = parser.parse_args()
-
     glb_files = sorted(MODELS_DIR.glob("*.glb"))
-    if args.expected_count > 0:
-        assert len(glb_files) == args.expected_count, f"Expected {args.expected_count} GLBs, found {len(glb_files)}"
+    assert len(glb_files) == 50, f"Expected 50 GLBs, found {len(glb_files)}"
 
     report = {
         "total_glbs_verified": len(glb_files),
@@ -574,18 +564,15 @@ def main() -> int:
             }
         )
 
-    out_json = Path(args.out_json)
-    out_png = Path(args.out_png)
-    out_json.write_text(json.dumps(report, indent=2))
+    OUT_JSON.write_text(json.dumps(report, indent=2))
 
-    # Render side-by-side 3-frame off-device verification contact sheet for 6 representative exercises
+    # Render side-by-side 3-frame off-device verification contact sheet for 5 representative exercises
     showcase = [
-        ("barbell_back_squat.glb", "BARBELL BACK SQUAT - STAGE D POWER RACK", 24.0, 14.0),
-        ("db_hip_thrust.glb", "DUMBBELL HIP THRUST - STAGE D GLUTES", 32.0, 14.0),
-        ("conventional_deadlift.glb", "CONVENTIONAL DEADLIFT - STAGE E BARBELL", 24.0, 14.0),
-        ("forearm_plank.glb", "FOREARM PLANK - STAGE E ISOMETRIC HOLD", 28.0, 16.0),
-        ("rowing_ergometer_intervals.glb", "ROWING ERGOMETER - STAGE E CONDITIONING", 34.0, 15.0),
-        ("barbell_bench_press.glb", "BARBELL BENCH PRESS - STAGE B PRESERVED", 20.0, 18.0),
+        ("barbell_bench_press.glb", "BARBELL BENCH PRESS - SUPINE BARBELL", 20.0, 18.0),
+        ("lat_pulldown.glb", "LAT PULLDOWN - SEATED CABLE BAR", 145.0, 14.0),
+        ("hip_thrust.glb", "BARBELL HIP THRUST - BENCH AND BARBELL", 30.0, 14.0),
+        ("incline_dumbbell_press.glb", "INCLINE DB PRESS - DUAL FREE WEIGHTS", 22.0, 16.0),
+        ("cable_face_pull.glb", "CABLE FACE PULL - STANDING CABLE ROPE", 142.0, 12.0),
     ]
     cell_w, cell_h = 300, 210
     header_h = 74
@@ -599,16 +586,16 @@ def main() -> int:
 
     draw_text(
         canvas, sheet_w, sheet_h, pad, 14,
-        args.title,
-        (212, 255, 42), scale=1,
+        "PHASE 5.9.1 OFF-DEVICE 3D ANATOMICAL FRAME VERIFICATION",
+        (212, 255, 42), scale=2,
     )
     draw_text(
-        canvas, sheet_w, sheet_h, pad, 34,
-        f"{len(glb_files)}/{len(glb_files)} GLBS VERIFIED | CHILD LIMB WORLD-X ERR {report['max_child_limb_world_scale_x_error']:.6f} | FOOT DELTA {report['max_foot_ground_y_delta_m']:.5f}M",
+        canvas, sheet_w, sheet_h, pad, 42,
+        f"50/50 GLBS VERIFIED | CHILD LIMB WORLD-X ERR {report['max_child_limb_world_scale_x_error']:.6f} | FOOT DELTA {report['max_foot_ground_y_delta_m']:.5f}M",
         (215, 184, 105), scale=1,
     )
     draw_text(
-        canvas, sheet_w, sheet_h, pad, 52,
+        canvas, sheet_w, sheet_h, pad, 56,
         f"100-FRAME COMPOUND ERR {report['max_100_frame_compounding_error']:.6f} | NEUTRAL RESET ERR {report['max_neutral_reset_error']:.6f} | MAX HAND SHIFT {report['max_hand_lateral_shift_cm']:.2f}CM",
         (165, 175, 190), scale=1,
     )
@@ -616,8 +603,6 @@ def main() -> int:
     y_cur = header_h
     for fname, label, yaw, pitch in showcase:
         glb_path = MODELS_DIR / fname
-        if not glb_path.exists():
-            continue
         gltf, bin_data = load_glb(glb_path)
         base_locals, name_to_idx = sample_pose_local_mats(gltf, bin_data, norm_t=0.45)
         ex_rec = next(e for e in report["exercises"] if e["file"] == fname)
@@ -646,10 +631,10 @@ def main() -> int:
 
         y_cur += cell_h + pad
 
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    nbytes = write_png_rgb_file(str(out_png), sheet_w, sheet_h, canvas)
+    OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
+    nbytes = write_png_rgb_file(str(OUT_PNG), sheet_w, sheet_h, canvas)
     print(json.dumps({k: v for k, v in report.items() if k != "exercises"}, indent=2))
-    print(f"Saved visual proof sheet: {out_png} ({nbytes} bytes, {sheet_w}x{sheet_h})")
+    print(f"Saved visual proof sheet: {OUT_PNG} ({nbytes} bytes, {sheet_w}x{sheet_h})")
     return 0
 
 

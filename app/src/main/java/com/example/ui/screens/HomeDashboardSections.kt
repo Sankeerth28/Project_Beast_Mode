@@ -1056,8 +1056,7 @@ fun WeightBodyCompSection(
     latestBf: Double?,
     targetWeightKg: Double,
     privacyHideWeight: Boolean,
-    onOpenProgress: () -> Unit,
-    onScanInBody: (() -> Unit)? = null
+    onOpenProgress: () -> Unit
 ) {
     val colors = AscensionTheme.colors
     AscensionSurfaceCard(
@@ -1070,21 +1069,11 @@ fun WeightBodyCompSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("WEIGHT & BODY COMP", style = AscensionTextStyles.sectionKicker, color = colors.lime)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "Goal $targetWeightKg kg",
-                    style = AscensionTextStyles.monoTag,
-                    color = colors.champagneGold
-                )
-                if (onScanInBody != null) {
-                    TextButton(
-                        onClick = onScanInBody,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("home_weight_scan_inbody_btn")
-                    ) {
-                        Text("Scan InBody", style = MaterialTheme.typography.labelSmall, color = colors.lime)
-                    }
-                }
-            }
+            Text(
+                text = "Goal $targetWeightKg kg",
+                style = AscensionTextStyles.monoTag,
+                color = colors.champagneGold
+            )
         }
         Spacer(Modifier.height(10.dp))
         if (privacyHideWeight) {

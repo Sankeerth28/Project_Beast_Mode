@@ -60,7 +60,6 @@ def validate_glb_asset(
     expected_secondary_mats: List[str],
     thumbnail_path: str,
     expected_joint_count: int = 21,
-    motion_type: str = "REPETITION",
 ) -> Dict[str, Any]:
     errors: List[str] = []
     if not os.path.isfile(glb_path):
@@ -155,13 +154,12 @@ def validate_glb_asset(
         if sm not in used_mat_names:
             errors.append(f"Missing or unreferenced secondary muscle material: {sm}")
 
-    # 4. Animations: timestamps, finite unit quaternions, loop continuity, motion excursion
+    # 4. Animations: timestamps, finite unit quaternions, loop continuity
     animations = doc.get("animations", [])
     channel_count = 0
     duration_sec = 0.0
     max_loop_pos_delta = 0.0
     max_loop_quat_delta = 0.0
-    max_joint_excursion_deg = 0.0
     if len(animations) < 1:
         errors.append("GLB has zero animations")
     else:
@@ -198,11 +196,6 @@ def validate_glb_asset(
                 max_loop_quat_delta = max(max_loop_quat_delta, delta)
                 if delta > 0.015:
                     errors.append(f"Loop rotation discontinuity ({delta:.4f}) in channel {ch_i}")
-                for qv in vals[1:]:
-                    d0 = min(1.0, abs(sum(a * b for a, b in zip(q0, qv))))
-                    ang_deg = math.degrees(2.0 * math.acos(d0))
-                    if ang_deg > max_joint_excursion_deg:
-                        max_joint_excursion_deg = ang_deg
             elif path == "translation":
                 for v in vals:
                     if not all(math.isfinite(c) for c in v):
@@ -222,16 +215,6 @@ def validate_glb_asset(
                 dist = math.sqrt(sum((a - b) ** 2 for a, b in zip(v0, v1)))
                 if dist > 0.015:
                     errors.append(f"Loop scale discontinuity ({dist:.4f}) in channel {ch_i}")
-
-        # Isometric & static stretch hold check: genuine static holds must NOT exhibit large artificial rep swings
-        if motion_type == "ISOMETRIC_STATIC_HOLD" and max_joint_excursion_deg > 12.0:
-            errors.append(
-                f"Isometric static hold exceeded stability envelope ({max_joint_excursion_deg:.2f} deg > 12.0 deg)"
-            )
-        if motion_type == "STATIC_STRETCH_HOLD" and max_joint_excursion_deg > 16.0:
-            errors.append(
-                f"Static stretch hold exceeded calm breathing envelope ({max_joint_excursion_deg:.2f} deg > 16.0 deg)"
-            )
 
     # 5. Thumbnail integrity (240x150 PNG)
     thumb_bytes = 0
@@ -260,60 +243,4 @@ def validate_glb_asset(
         "durationSec": round(duration_sec, 3),
         "maxLoopPositionDeltaM": round(max_loop_pos_delta, 6),
         "maxLoopQuatDelta": round(max_loop_quat_delta, 6),
-        "maxJointExcursionDeg": round(max_joint_excursion_deg, 2),
-        "motionType": motion_type,
     }
-
-
-def compute_animation_signature(glb_path: str) -> str:
-    """
-    Computes a deterministic motion-trajectory fingerprint across all animated joint/node tracks
-    at 5 normalized phase samples (`0%, 25%, 50%, 75%, 100%`) so duplicate or cosmetically renamed
-    animations are detected reliably across the entire 96-exercise library.
-    """
-    import hashlib
-
-    with open(glb_path, "rb") as f:
-        raw = f.read()
-    _, _, _, json_len, _ = struct.unpack_from("<IIIII", raw, 0)
-    doc = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
-    bin_len, _ = struct.unpack_from("<II", raw, 20 + json_len)
-    bin_data = raw[28 + json_len : 28 + json_len + bin_len]
-
-    nodes = doc.get("nodes", [])
-    anim = doc["animations"][0]
-    samplers = anim["samplers"]
-    entries: List[str] = []
-    for ch in anim["channels"]:
-        node_idx = ch["target"]["node"]
-        node_name = nodes[node_idx].get("name", f"node_{node_idx}")
-        path = ch["target"]["path"]
-        vals = _read_accessor(doc, bin_data, samplers[ch["sampler"]]["output"])
-        n = len(vals)
-        sample_indices = [0, n // 4, n // 2, (3 * n) // 4, n - 1]
-        sampled = []
-        for idx in sample_indices:
-            v = vals[min(max(idx, 0), n - 1)]
-            if path == "rotation" and v[3] < 0.0:
-                v = tuple(-c for c in v)
-            sampled.append(",".join(f"{c:.3f}" for c in v))
-        entries.append(f"{node_name}:{path}=" + "|".join(sampled))
-    entries.sort()
-    payload = "\n".join(entries).encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()
-
-
-def detect_duplicate_animations(glb_paths_by_id: Dict[str, str]) -> Tuple[Dict[str, str], List[Tuple[str, str]]]:
-    """Returns `(signatures_by_id, duplicate_pairs)` across a dictionary of exercise GLB paths."""
-    sigs: Dict[str, str] = {}
-    seen: Dict[str, str] = {}
-    duplicates: List[Tuple[str, str]] = []
-    for ex_id, path in sorted(glb_paths_by_id.items()):
-        sig = compute_animation_signature(path)
-        sigs[ex_id] = sig
-        if sig in seen:
-            duplicates.append((seen[sig], ex_id))
-        else:
-            seen[sig] = ex_id
-    return sigs, duplicates
-

@@ -1,24 +1,45 @@
 # BACKLOG & ROADMAP — PROJECT BEAST MODE
 
-## 1. Immediate Blocking Gates (Before Public Beta / Play Distribution or Beast Squad)
-- **Gate A — Physical-Device Field Test (`docs/PHYSICAL_DEVICE_TEST_CHECKLIST_ASCENSION4.md` & `docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md`)**:
-  - Execute in-place upgrade over `v2.3.x` to `v2.4.0-beta` (`17`) on physical Android devices (identical debug signing certificate SHA-256 verified).
-  - Verify CameraX 1.5.0 live barcode scanning, torch/tap-to-focus, FSSAI label OCR, Capture Review, and EXIF-safe meal photo capture on physical camera hardware.
-  - Verify Filament 1.56.0 GPU rendering, touch orbit, live cosmetic tinting, single-owner lifecycle resume, and frame stability across the **3 rigged 3D characters** and **123 animated 3D exercises**.
-  - Verify all **15 native widgets**, Read-Only Mode, Biometric App-Lock, Beast Guardian Safe Stop, OEM WorkManager/Doze behavior, and corrupted backup rollback on real Android launchers.
-- **Gate B — Qualified Clinical & Strength-Coach Review (`docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md`)**:
-  - Independent professional review of 3D movement technique (`techniqueValidated = 0/123`) and Beast Guardian's 10 red flags, 15 body-region load mappings, and non-medical safety copy.
-- **Gate C — Safe Local GitHub Sync**:
-  - Verify `exports/Project_Beast_Mode_v2.4.0-beta_Ascension4_source.zip` (zero secrets/keystores/APKs) and push cleanly via branch/PR to `https://github.com/Sankeerth28/Project_Beast_Mode`.
+## 1. Immediate Blocking Gates (Before Starting Stage D, Distributing Friends Beta APK, or Starting Phase 6)
+- **Gate A — Manual Physical-Device GPU & Acceptance Testing (`docs/3D_DEVICE_TEST_CHECKLIST.md`, `docs/FRIENDS_BETA_DEVICE_CHECKLIST.md` & `docs/PHYSICAL_DEVICE_TEST_REPORT.md`)**:
+  - Owner in-place upgrade over existing install (`v2.1.6-beta`, `versionCode = 9`) after taking an offline backup.
+  - Visual & stability spot check of all **50 animated 3D exercises** (`6` preserved pilots + `21` Stage B + `23` Stage C), Neutral/Masculine/Feminine anatomical model frame switching (now using Phase 5.9.1 zero-compounding / pre-multiplied inverse row-0 math), lazy `8 MiB` LRU eviction, background/rotation handling, and Performance static fallback (`docs/3D_DEVICE_TEST_CHECKLIST.md`).
+  - Visual review of all **30 character evolution artworks** (10 God + 10 Goddess + 10 Neutral) across Home Hero, Command Centre, Rank-Up Ceremony, and Widgets.
+  - Clean-install walkthrough confirming Phase 5.7.1 heading visibility fix, zero owner defaults, 96 exercises, synthetic male/female/unspecified personalization, Recipes/Groceries/Supplements diet & allergy personalization, opt-in Women's Health privacy, and AES-256-GCM encrypted backup round-trip.
+- **Gate B — Safe Local GitHub Sync (`docs/SOURCE_RECOVERY_GUIDE.md`)**:
+  - Download `exports/Project_Beast_Mode_v2.1.6-beta_Phase591_source.zip`, verify zero secrets, and sync Phase 5D–5.9.1 onto `https://github.com/Sankeerth28/Project_Beast_Mode` via a clean branch/PR without overwriting history.
 
-## 2. Completed Phases (Preserved & Verified Through `v2.4.0-beta`)
-- **Phases 1–5.9.1, 6 & 6.1**: Core Fitness OS, Filament 1.56.0 3D engine, 30 unique character evolution artworks, Universal Personalization, Opt-In Goddess Health, AES-256-GCM backups, authoritative XP progression (`0..100,000`), offline EN/HI/TE AI Nutrition NLP, 15 interactive widgets, and Universal Quick Log + Undo.
-- **Phase 5.8D/E, 5.8F & 5.8G (`v2.3.1-beta`)**: Complete **123 / 123** animated 3D exercise library, unified `READINESS -> PRIME -> RAMP-UP -> TRAIN -> RESET -> RECOVER` lifecycle, offline **Beast Guardian** safety system, zero-bypass widget/app-lock hardening, and 7-day field test guide.
-- **Phase 6.2 (`v2.3.2-beta` -> `v2.4.0-beta`)**: Reliable GS1 barcode validation & lookup, real fullscreen CameraX 1.5.0 + ML Kit live Fuel Scanner (barcode + FSSAI OCR + Capture Review + EXIF-safe meal photos), and exact `activeDate` logging propagation.
-- **Phase 7 — Ascension 4.0 (`v2.4.0-beta`, `versionCode = 17`)**: 3 rigged & animated 3D character GLBs + interactive 3D Ascension Chamber & Fullscreen Studio, Room/Backup **v8** (`66` tables, `MIGRATION_7_8`), 7 rest-protected Virtual RPG Attributes, 6-branch / 18-node cosmetic-only Skill Tree, 24 progression-earned cosmetics, swappable Quests, 6 pausable Boss Campaigns, idempotent Reward Coordinator + Undo, `BeastAutomationEngine` + `AutomationControlCentreScreen` (32nd route), Beast Guardian non-override Coach grounding, and read-only RPG Quest widget summary (**292 / 292** passing tests across **47** suites, **0** lint errors).
+## 2. Planned Progressive Work (Strictly Not Started Yet)
 
-## 3. Planned Future Work (Strictly Deferred Until Gates A & B Pass)
-- **Release AAB + R8 Hardening**: Validate Play App Bundle per-ABI native `.so` splitting and R8 minification keep rules on physical hardware to cut user download size from `140.67 MiB` debug APK to `~45–55 MiB` AAB delivery.
-- **Stage F5 Optional 3D Polish**: Address `warmup_leg_swings_lat` `8.76°` loop-wrap seam and any coach-flagged FK grip/posture adjustments from Gate B.
-- **Beast Squad (Separate Future Social Phase)**: Strictly opt-in social accountability with zero-trust Firestore rules, Google Sign-In via Jetpack Credential Manager, and hard architectural exclusion of Women's Health & private Beast Guardian discomfort tables.
-- **Technical Hygiene**: Migrate remaining `101` static XML widget preview placeholders to `@string/` resources; expand regional Indian/global food packs; optionally evaluate SQLCipher at-rest DB encryption.
+### A. Phase 5.8 Stages D & E — Remaining 46 Universal 3D Exercise Models
+- **Status**: Explicitly tracked in `app/src/main/assets/models/exercise_3d_manifest.json` (`50 / 96` complete; `46 / 96` pending).
+- **Completed**:
+  - Stage A (reusable 21-joint procedural pipeline + 96-exercise manifest)
+  - Stage B (all 21 remaining original library exercises — **27/27 original exercises animated**)
+  - Stage C (all 23 upper-body bodyweight, free-weight, cable, and elastic resistance-band additions — **50/96 total animated**)
+- **Pending Stages**:
+  - **Stage D (`PENDING_STAGE_D` — 25 exercises)**: Triceps bodyweight/band (`4`) & lower-body glute (`8`), quad (`8`), and hamstring (`5`) movements. See Stage D Implementation Readiness Report in `docs/PHASE_5_8_3D_EXPANSION.md`.
+  - **Stage E (`PENDING_STAGE_E` — 21 exercises)**: Calves (`2`), core stabilization (`6`), full-body barbell/KB (`5`), mobility (`4`), and conditioning (`4`) movements.
+- **Prerequisite to Resume**: Complete physical-device review of `v2.1.6-beta` (`docs/3D_DEVICE_TEST_CHECKLIST.md`) and explicitly authorize Stage D.
+
+### B. Full 10-Stage Goddess & Neutral Evolution Art Packs — COMPLETED IN PHASE 5.9
+- **Status**: **Completed (`v2.1.5-beta`, verified intact in `v2.1.6-beta`)** — all 10 Goddess Ascension and 10 unisex Neutral Warrior rank artworks (`896×1200` progressive JPEGs) generated, visually reviewed via contact sheets (`docs/phase59_*_contact_sheet.jpg`), and wired across every character surface alongside the 10 preserved God Ascension artworks.
+
+### C. Phase 6 — Nutrition, Progress, and Beast Coach Redesign
+- **Status**: **Not Started** (explicitly excluded from Phase 5.9.1).
+- **Planned Scope When Authorized**:
+  - Elevated Nutrition Command Centre UX (streamlined food logging, ingredient-level custom recipes, smart meal prep & budget planner, transparent hydration/macro telemetry).
+  - Progress & Transformation Analytics redesign (honest rolling weight/measurement trend charts, body-composition & strength progression storytelling, unified weekly review experience).
+  - Beast Coach redesign (context-aware offline & optional opt-in Gemini coaching cards with strict clinical safety and Women's Health privacy gates preserved).
+
+### D. Beast Squad — Separate Future Social Development Phase (Post-Phase 6)
+- **Status**: **Not Started — Separate Future Social Phase** (distinct from Phase 6; explicitly out of scope for Phase 5.9.1 and Phase 6).
+- **Planned Guardrails When Started**:
+  - Strictly opt-in; offline-first personal mode must remain 100% functional without an account.
+  - Menstrual/reproductive health tables MUST NEVER sync to shared/social spaces or be visible to squad members.
+  - Zero-trust Firestore security rules + Google Sign-In via Jetpack Credential Manager.
+
+## 3. Technical Hygiene Backlog
+- Optionally evaluate SQLCipher local SQLite encryption (note: portable encrypted backups via AES-256-GCM + PBKDF2-HMAC-SHA256 are already complete in Phase 5.6).
+- Modernize remaining deprecated `Icons.Filled.*` references to `Icons.AutoMirrored.*` and migrate remaining widget preview XML strings to `@string/` resources to further reduce the 153 lint warnings.
+- Expand Food Database regional cuisine packs beyond the current household-first seed set.

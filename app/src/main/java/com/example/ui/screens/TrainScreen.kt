@@ -3,13 +3,9 @@ package com.example.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -21,11 +17,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.core.ExerciseTrackingType
-import com.example.core.ExerciseTrackingTypes
 import com.example.data.db.*
 import com.example.ui.BeastAppState
 import com.example.ui.BeastRoute
@@ -290,54 +283,20 @@ private fun AddCustomExerciseDialog(
     var primary by remember { mutableStateOf("Chest") }
     var secondary by remember { mutableStateOf("") }
     var equipment by remember { mutableStateOf("Dumbbells") }
-    var trackingType by remember { mutableStateOf(ExerciseTrackingType.WEIGHTED_STRENGTH) }
-    var defaultDurText by remember { mutableStateOf("45") }
-    var isUnilateral by remember { mutableStateOf(false) }
     var isCompound by remember { mutableStateOf(true) }
     var cues by remember { mutableStateOf("") }
-    val descriptor = ExerciseTrackingTypes.descriptorFor(trackingType)
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Custom Exercise") },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("Exercise Name") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
-                )
-                Text("Tracking Modality", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ExerciseTrackingType.entries.forEach { t ->
-                        val d = ExerciseTrackingTypes.descriptorFor(t)
-                        FilterChip(
-                            selected = trackingType == t,
-                            onClick = {
-                                trackingType = t
-                                if (t == ExerciseTrackingType.UNILATERAL_REPS || t == ExerciseTrackingType.UNILATERAL_TIMED) {
-                                    isUnilateral = true
-                                }
-                            },
-                            label = { Text(d.shortBadge, style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        )
-                    }
-                }
-                Text(
-                    text = "${descriptor.displayName} · ${descriptor.progressionRuleLabel}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
                     value = primary,
@@ -360,30 +319,12 @@ private fun AddCustomExerciseDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (descriptor.supportsTimer) {
-                    OutlinedTextField(
-                        value = defaultDurText,
-                        onValueChange = { raw -> defaultDurText = raw.filter { it.isDigit() } },
-                        label = { Text("Default Target Duration (sec)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Unilateral (Left / Right)", style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = isUnilateral, onCheckedChange = { isUnilateral = it })
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Compound Movement", style = MaterialTheme.typography.bodyMedium)
+                    Text("Compound Lift", style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = isCompound, onCheckedChange = { isCompound = it })
                 }
                 OutlinedTextField(
@@ -400,14 +341,6 @@ private fun AddCustomExerciseDialog(
                 enabled = name.isNotBlank() && primary.isNotBlank(),
                 onClick = {
                     val slug = "custom_" + name.trim().lowercase().replace(Regex("[^a-z0-9]+"), "_") + "_" + (System.currentTimeMillis() % 10000)
-                    val resolvedLoadType = when (trackingType) {
-                        ExerciseTrackingType.INDEPENDENT_WEIGHTS, ExerciseTrackingType.LOADED_CARRY -> "DUMBBELL_PER_HAND"
-                        ExerciseTrackingType.BODYWEIGHT_REPS, ExerciseTrackingType.STATIC_STRETCH,
-                        ExerciseTrackingType.DYNAMIC_MOBILITY, ExerciseTrackingType.BREATHING_RECOVERY -> "BODYWEIGHT"
-                        ExerciseTrackingType.ISOMETRIC_HOLD, ExerciseTrackingType.UNILATERAL_TIMED -> "ISOMETRIC"
-                        ExerciseTrackingType.CARDIO_DURATION_DISTANCE -> "DISTANCE"
-                        else -> if (equipment.contains("dumbbell", ignoreCase = true)) "DUMBBELL_PER_HAND" else "MACHINE"
-                    }
                     onSave(
                         ExerciseEntity(
                             id = slug,
@@ -415,17 +348,14 @@ private fun AddCustomExerciseDialog(
                             primaryMuscle = primary.trim(),
                             secondaryMuscles = secondary.trim(),
                             equipment = equipment.trim().ifBlank { "Gym Equipment" },
-                            loadType = resolvedLoadType,
+                            loadType = if (equipment.contains("dumbbell", ignoreCase = true)) "DUMBBELL_PER_HAND" else "MACHINE",
                             isCompound = isCompound,
-                            defaultRestSec = if (descriptor.supportsTonnage && isCompound) 120 else 60,
-                            techniqueCues = cues.trim().ifBlank { "Control tempo and maintain steady breathing." },
+                            defaultRestSec = if (isCompound) 120 else 75,
+                            techniqueCues = cues.trim().ifBlank { "Control eccentric, full comfortable range of motion." },
                             commonMistakes = "",
                             safetyNotes = "",
                             alternatives = "",
-                            isCustom = true,
-                            trackingType = trackingType.key,
-                            defaultDurationSec = if (descriptor.supportsTimer) defaultDurText.toIntOrNull()?.coerceIn(5, 3600) ?: 45 else null,
-                            isUnilateral = isUnilateral
+                            isCustom = true
                         )
                     )
                 }
@@ -454,13 +384,8 @@ private fun EditCompletedSessionDialog(
         title = { Text("${session.templateTitle} (${session.localDate})") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                val statsParts = buildList {
-                    add("${session.totalWorkingSets} sets")
-                    if (session.totalReps > 0) add("${session.totalReps} reps")
-                    if (session.totalVolumeKg > 0.0) add("${session.totalVolumeKg.toInt()} kg tonnage")
-                }.joinToString(" • ")
                 Text(
-                    text = statsParts,
+                    text = "${session.totalWorkingSets} sets • ${session.totalReps} reps • ${session.totalVolumeKg.toInt()} kg tonnage",
                     style = MaterialTheme.typography.bodySmall
                 )
                 OutlinedTextField(

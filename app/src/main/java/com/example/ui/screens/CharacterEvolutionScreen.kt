@@ -35,25 +35,14 @@ import com.example.core.DateUtils
 import com.example.ui.BeastAppState
 import com.example.ui.BeastRoute
 import com.example.ui.BeastViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.core.AscensionRpgEngine
-import com.example.ui.character.AscensionCharacterChamberStage
 import com.example.ui.character.AscensionRankUpCeremony
-import com.example.ui.character.AscensionSkillTreeSection
-import com.example.ui.character.Character3DAnimationClip
 import com.example.ui.character.CharacterAttributeRadarCanvas
-import com.example.ui.character.CharacterChamberRenderMode
-import com.example.ui.character.CharacterCosmeticLoadout
 import com.example.ui.character.CharacterEvolutionAssetManifest
 import com.example.ui.character.CharacterHeroStage
 import com.example.ui.character.CharacterInspectionDialog
 import com.example.ui.character.CharacterStageRenderPlan
-import com.example.ui.character.FullscreenCharacter3DChamberDialog
-import com.example.ui.character.Live3DCosmeticWardrobeSection
 import com.example.ui.character.RankUpEventCoordinator
 import com.example.ui.character.RankUpTransitionEvent
-import com.example.ui.character.RpgQuestsAndCampaignsSection
-import com.example.ui.character.VirtualRpgAttributesCard
 import com.example.ui.components.AscensionPrimaryButton
 import com.example.ui.components.AscensionSecondaryButton
 import com.example.ui.components.AscensionSurfaceCard
@@ -122,55 +111,7 @@ fun CharacterEvolutionScreen(
         )
     }
 
-    val activeReactionClip by viewModel.activeCharacterReactionClip.collectAsStateWithLifecycle()
-    val cosmeticLoadout = remember(state.characterLoadout, state.warriorHelmetEnabled) {
-        CharacterCosmeticLoadout(
-            armorFinishId = state.characterLoadout.armorFinishId,
-            crownStyleId = state.characterLoadout.crownStyleId,
-            capeStyleId = state.characterLoadout.capeStyleId,
-            auraColorId = state.characterLoadout.auraColorId,
-            pedestalStyleId = state.characterLoadout.pedestalStyleId,
-            idleClipName = state.characterLoadout.idlePoseId,
-            renderModeKey = state.characterLoadout.renderModePreference,
-            helmetEnabled = state.warriorHelmetEnabled
-        )
-    }
-    val unlockedSkillNodeIds = remember(state.skillTreeNodes) {
-        state.skillTreeNodes.filter { it.unlocked }.map { it.nodeId }.toSet()
-    }
-    val unlockedCosmeticIds = remember(rankState.currentRank.index, state.unlockedCosmetics, unlockedSkillNodeIds) {
-        AscensionRpgEngine.resolveUnlockedCosmeticIds(
-            currentRankIndex = rankState.currentRank.index,
-            persistedUnlocked = state.unlockedCosmetics,
-            unlockedSkillNodeIds = unlockedSkillNodeIds
-        )
-    }
-    val (virtualAttributes, restProtectionReason) = remember(
-        state.sessions, state.personalRecords, state.foodLogs, state.waterLogs,
-        state.sleepLogs, state.stepLogs, state.cardioSessions, state.recoveryLogs,
-        state.habitLogs, state.workoutLifecycleLogs, state.bodyDiscomfortReports,
-        state.womensWellnessPreferences, state.personalizationProfile, state.goals, today
-    ) {
-        AscensionRpgEngine.computeVirtualAttributes(
-            sessions = state.sessions,
-            prs = state.personalRecords,
-            foodLogs = state.foodLogs,
-            waterLogs = state.waterLogs,
-            sleepLogs = state.sleepLogs,
-            stepLogs = state.stepLogs,
-            cardioSessions = state.cardioSessions,
-            recoveryLogs = state.recoveryLogs,
-            habitLogs = state.habitLogs,
-            lifecycleLogs = state.workoutLifecycleLogs,
-            activeDiscomfortReports = state.bodyDiscomfortReports.filter { it.isActive },
-            womensPrefs = state.womensWellnessPreferences,
-            personalization = state.personalizationProfile,
-            goals = state.goals,
-            todayIso = today
-        )
-    }
-
-    var selectedTab by remember { mutableIntStateOf(0) } // 0=Status, 1=Loadout, 2=Ranks, 3=RPG
+    var selectedTab by remember { mutableIntStateOf(0) } // 0=Status, 1=Loadout, 2=Ranks
     var previewRankIndex by remember { mutableStateOf<Int?>(null) }
     var showInspectDialog by remember { mutableStateOf(false) }
     var showThresholdEditor by remember { mutableStateOf(false) }
@@ -196,20 +137,20 @@ fun CharacterEvolutionScreen(
         val isExpandedWidth = maxWidth >= 740.dp
         val expandedStageHeight = (maxHeight - 24.dp).coerceIn(420.dp, 680.dp)
         val adaptiveStageHeight = when {
-            maxWidth < 360.dp -> 420.dp
-            maxWidth < 420.dp -> 456.dp
-            else -> 482.dp
+            maxWidth < 360.dp -> 404.dp
+            maxWidth < 420.dp -> 444.dp
+            else -> 468.dp
         }
 
         if (isExpandedWidth) {
-            // Canonical Two-Pane Expanded Layout (Tablets / Foldables): Living 3D Chamber Left | Command Right
+            // Canonical Two-Pane Expanded Layout (Tablets / Foldables): Hero Left | Command Right
             Row(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                AscensionCharacterChamberStage(
+                CharacterHeroStage(
                     playerName = state.profile.name,
                     transformationDay = transformationDay,
                     phaseLabel = phaseLabel,
@@ -217,11 +158,6 @@ fun CharacterEvolutionScreen(
                     previewRankIndex = previewRankIndex,
                     equippedTitle = equippedTitle,
                     renderPlan = renderPlan,
-                    cosmeticLoadout = cosmeticLoadout,
-                    activeReactionClip = activeReactionClip,
-                    onClearReactionClip = { viewModel.clearCharacterReaction() },
-                    onRenderModeChange = { viewModel.setCharacterChamberRenderMode(it) },
-                    onToggleHelmet = { viewModel.setWarriorHelmetEnabled(it) },
                     onInspectCharacter = { showInspectDialog = true },
                     onEditThresholds = { showThresholdEditor = true },
                     onClearPreview = { previewRankIndex = null },
@@ -235,14 +171,8 @@ fun CharacterEvolutionScreen(
                     CharacterCommandContentColumn(
                         includeHeroHeader = false,
                         state = state,
-                        viewModel = viewModel,
                         rankState = rankState,
                         attributes = attributes,
-                        virtualAttributes = virtualAttributes,
-                        restProtectionReason = restProtectionReason,
-                        cosmeticLoadout = cosmeticLoadout,
-                        unlockedCosmeticIds = unlockedCosmeticIds,
-                        activeReactionClip = activeReactionClip,
                         equippedTitle = equippedTitle,
                         transformationDay = transformationDay,
                         phaseLabel = phaseLabel,
@@ -283,18 +213,12 @@ fun CharacterEvolutionScreen(
                 }
             }
         } else {
-            // Mobile-First Vertical Command Centre with full-bleed Living 3D Chamber Stage
+            // Mobile-First Vertical Command Centre with full-bleed Hero Stage
             CharacterCommandContentColumn(
                 includeHeroHeader = true,
                 state = state,
-                viewModel = viewModel,
                 rankState = rankState,
                 attributes = attributes,
-                virtualAttributes = virtualAttributes,
-                restProtectionReason = restProtectionReason,
-                cosmeticLoadout = cosmeticLoadout,
-                unlockedCosmeticIds = unlockedCosmeticIds,
-                activeReactionClip = activeReactionClip,
                 equippedTitle = equippedTitle,
                 transformationDay = transformationDay,
                 phaseLabel = phaseLabel,
@@ -336,13 +260,11 @@ fun CharacterEvolutionScreen(
     }
 
     if (showInspectDialog) {
-        FullscreenCharacter3DChamberDialog(
+        CharacterInspectionDialog(
             rankSpec = displayedRankSpec,
             renderPlan = renderPlan,
-            cosmeticLoadout = cosmeticLoadout,
-            appearanceStyle = appearanceStyle,
-            onToggleHelmet = { viewModel.setWarriorHelmetEnabled(it) },
-            onDismiss = { showInspectDialog = false }
+            onDismiss = { showInspectDialog = false },
+            appearanceStyle = appearanceStyle
         )
     }
 
@@ -371,14 +293,8 @@ fun CharacterEvolutionScreen(
 private fun CharacterCommandContentColumn(
     includeHeroHeader: Boolean,
     state: BeastAppState,
-    viewModel: BeastViewModel,
     rankState: AscensionEngine.CharacterRankState,
     attributes: List<AscensionEngine.CharacterAttribute>,
-    virtualAttributes: List<AscensionRpgEngine.VirtualRpgAttribute>,
-    restProtectionReason: String?,
-    cosmeticLoadout: CharacterCosmeticLoadout,
-    unlockedCosmeticIds: Set<String>,
-    activeReactionClip: Character3DAnimationClip?,
     equippedTitle: String,
     transformationDay: Int?,
     phaseLabel: String,
@@ -402,7 +318,7 @@ private fun CharacterCommandContentColumn(
     val motion = AscensionTheme.motion
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val tabLabels = listOf("Status", "Loadout", "Ranks", "RPG")
+    val tabLabels = listOf("Status", "Loadout", "Ranks")
 
     val previewAndFocus: (Int) -> Unit = { idx ->
         onPreviewRank(idx)
@@ -427,7 +343,7 @@ private fun CharacterCommandContentColumn(
     ) {
         if (includeHeroHeader) {
             item(key = "hero_stage") {
-                AscensionCharacterChamberStage(
+                CharacterHeroStage(
                     playerName = state.profile.name,
                     transformationDay = transformationDay,
                     phaseLabel = phaseLabel,
@@ -435,11 +351,6 @@ private fun CharacterCommandContentColumn(
                     previewRankIndex = previewRankIndex,
                     equippedTitle = equippedTitle,
                     renderPlan = renderPlan,
-                    cosmeticLoadout = cosmeticLoadout,
-                    activeReactionClip = activeReactionClip,
-                    onClearReactionClip = { viewModel.clearCharacterReaction() },
-                    onRenderModeChange = { viewModel.setCharacterChamberRenderMode(it) },
-                    onToggleHelmet = { viewModel.setWarriorHelmetEnabled(it) },
                     onInspectCharacter = onInspectCharacter,
                     onEditThresholds = onEditThresholds,
                     onClearPreview = onClearPreview,
@@ -545,30 +456,9 @@ private fun CharacterCommandContentColumn(
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
-
-                // Phase 7B — 7 Rest-Protected Virtual RPG Attributes (hideable, non-clinical)
-                item(key = "virtual_rpg_attributes_panel") {
-                    VirtualRpgAttributesCard(
-                        attributes = virtualAttributes,
-                        restProtectionReason = restProtectionReason,
-                        hidden = state.characterLoadout.hideVirtualAttributes,
-                        onToggleHidden = { viewModel.setHideVirtualAttributes(it) },
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
             }
 
             1 -> {
-                // Phase 7A/7B — Live 3D Cosmetic Wardrobe (equips immediately onto 3D Character)
-                item(key = "live_3d_cosmetic_wardrobe") {
-                    Live3DCosmeticWardrobeSection(
-                        loadout = state.characterLoadout,
-                        unlockedCosmeticIds = unlockedCosmeticIds,
-                        onEquipCosmetic = { slot, id, name -> viewModel.equipCosmetic(slot, id, name) },
-                        onLockedTap = onLockedNotice,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
                 // Inclusive Character Evolution Style Selector (independent of gender identity)
                 item(key = "character_appearance_style_card") {
                     val activeStyle = AscensionEngine.resolveAppearanceStyle(state.personalizationProfile)
@@ -737,28 +627,6 @@ private fun CharacterCommandContentColumn(
                         isPreviewed = isPreviewed,
                         isLast = idx == AscensionEngine.defaultRankSpecs.lastIndex,
                         onPreview = { previewAndFocus(idx) },
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-            }
-
-            3 -> {
-                // Phase 7B — 6-Branch Skill Tree, Dynamic Quests & Optional Pausable Boss Campaigns
-                item(key = "rpg_skill_tree") {
-                    AscensionSkillTreeSection(
-                        nodes = state.skillTreeNodes,
-                        onSyncSkills = { viewModel.refreshSkillTreeUnlocks() },
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-                item(key = "rpg_quests_and_campaigns") {
-                    RpgQuestsAndCampaignsSection(
-                        quests = state.rpgQuests,
-                        campaigns = state.rpgCampaigns,
-                        onCompleteQuest = { viewModel.completeRpgQuest(it) },
-                        onReplaceQuest = { viewModel.replaceRpgQuest(it) },
-                        onToggleCampaign = { viewModel.toggleBossCampaign(it) },
-                        onAdvanceCampaign = { viewModel.advanceBossCampaignMilestone(it) },
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }

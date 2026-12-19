@@ -10,14 +10,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import com.example.QuickLogActivity
 import com.example.core.BeastCalculations
 import com.example.core.DateUtils
 import com.example.data.db.BodyMeasurementEntity
@@ -40,7 +37,6 @@ fun ProgressScreen(
     onNavigate: (BeastRoute) -> Unit
 ) {
     val beast = LocalBeastColors.current
-    val context = LocalContext.current
     var rangeDays by remember { mutableIntStateOf(30) } // 7, 30, 90, 180, 365, 9999
     var showLogMeasurementDialog by remember { mutableStateOf(false) }
 
@@ -114,23 +110,8 @@ fun ProgressScreen(
                 Triple("Weekly / Monthly", Icons.Default.Assessment, BeastRoute.REPORTS)
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    Button(
-                        onClick = {
-                            context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_INBODY))
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("progress_scan_inbody_btn")
-                    ) {
-                        Icon(Icons.Default.Biotech, contentDescription = "Scan InBody", modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Scan InBody")
-                    }
-                }
                 items(links) { (label, icon, route) ->
-                    FilledTonalButton(
-                        onClick = { onNavigate(route) },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
+                    FilledTonalButton(onClick = { onNavigate(route) }) {
                         Icon(icon, contentDescription = label, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(label)

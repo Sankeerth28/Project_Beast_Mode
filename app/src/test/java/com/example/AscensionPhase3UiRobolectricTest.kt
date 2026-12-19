@@ -48,12 +48,12 @@ class AscensionPhase3UiRobolectricTest {
                         techniqueCues = "Set bench 25-30 deg."
                     )
                     AscensionExercise3DCard(
-                        exerciseId = "custom_unmapped_demo",
-                        exerciseName = "Custom Unmapped Exercise",
+                        exerciseId = "machine_hip_abduction",
+                        exerciseName = "Machine Hip Abduction",
                         primaryMuscle = "Glutes",
                         secondaryMuscles = "Hip Abductors",
-                        equipment = "Custom",
-                        techniqueCues = "Move smoothly through controlled range."
+                        equipment = "Hip Abduction Machine",
+                        techniqueCues = "Press knees outward smoothly against pads."
                     )
                 }
             }
@@ -67,7 +67,7 @@ class AscensionPhase3UiRobolectricTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        composeRule.onNodeWithTag("exercise_3d_status_custom_unmapped_demo")
+        composeRule.onNodeWithTag("exercise_3d_status_machine_hip_abduction")
             .performScrollTo()
             .assertTextContains("NO 3D MODEL", substring = true)
     }
@@ -90,15 +90,15 @@ class AscensionPhase3UiRobolectricTest {
                 alternatives = ""
             ),
             ExerciseEntity(
-                id = "custom_unmapped_isolation",
-                name = "Custom Unmapped Isolation",
+                id = "machine_hip_abduction",
+                name = "Machine Hip Abduction",
                 primaryMuscle = "Glutes",
                 secondaryMuscles = "Hip Abductors",
-                equipment = "Custom",
+                equipment = "Hip Abduction Machine",
                 loadType = "MACHINE_STACK",
                 isCompound = false,
                 defaultRestSec = 60,
-                techniqueCues = "Move smoothly.",
+                techniqueCues = "Press knees outward smoothly.",
                 commonMistakes = "",
                 safetyNotes = "",
                 alternatives = ""
@@ -125,14 +125,14 @@ class AscensionPhase3UiRobolectricTest {
             .assertIsDisplayed()
         composeRule.onNodeWithTag("lib_3d_badge_incline_db_press", useUnmergedTree = true)
             .assertExists()
-        composeRule.onNodeWithTag("lib_3d_badge_custom_unmapped_isolation", useUnmergedTree = true)
+        composeRule.onNodeWithTag("lib_3d_badge_machine_hip_abduction", useUnmergedTree = true)
             .assertDoesNotExist()
 
         composeRule.onNodeWithTag("lib_cat_isolation")
             .performScrollTo()
             .performClick()
 
-        composeRule.onNodeWithTag("lib_exercise_custom_unmapped_isolation")
+        composeRule.onNodeWithTag("lib_exercise_machine_hip_abduction")
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithTag("lib_exercise_incline_db_press")
@@ -226,7 +226,6 @@ class AscensionPhase3UiRobolectricTest {
             totalReps = 114,
             totalVolumeKg = 4250.0,
             elapsedSec = 2820L,
-            totalTimedSec = 0,
             estimatedNewPrCount = 1,
             newPrExerciseNames = listOf("Incline Dumbbell Press"),
             expectedBaseXp = 50,

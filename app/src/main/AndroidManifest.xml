@@ -5,13 +5,9 @@
     <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.VIBRATE" />
-
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <!-- Optional Health Connect read-only permissions (user-opt-in only; manual entry always works) -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -56,26 +52,6 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
-        </activity>
-
-        <!-- Phase 6C Universal Quick Log Activity (Widgets, Shortcuts, Share Sheet & Notifications) -->
-        <activity
-            android:name=".QuickLogActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.MyApplication"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
-            </intent-filter>
         </activity>
 
         <!-- Health Connect permissions rationale (Android 14+) -->
@@ -250,42 +226,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_cult_value_info" />
         </receiver>
-
-        <!-- Phase 6B Interactive Widget System 2.0 New Widgets -->
-        <receiver
-            android:name=".widgets.SupplementsWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_supplements_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_supplements_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widgets.RecoverySleepWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_recovery_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_recovery_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widgets.BeastCommandCentreWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_command_centre_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_command_centre_info" />
-        </receiver>
     </application>
+
 </manifest>

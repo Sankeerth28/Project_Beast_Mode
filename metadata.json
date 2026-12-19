@@ -1,6 +1,6 @@
 {
   "name": "Beast Mode",
-  "description": "Project Beast Mode — The Greek God Project. Private offline-first Android fitness operating system for training, Indian household nutrition, body composition, habits, finance, recovery, and optional Gemini AI coaching.",
+  "description": "Project Beast Mode — Ascension 3.0. Private offline-first fitness operating system for strength training with interactive 3D exercise demos, Indian household nutrition, body composition, habits, finance, recovery, and coaching.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -111,8 +111,6 @@ data class AppSettingsEntity(
     val cultLocationRadiusMeters: Int = 250,
     val widgetPrivacyHideCultValue: Boolean = false,
     val lastHealthConnectOriginsCsv: String = "",
-    val aiInBodyEnabled: Boolean = false,
-    val aiInBodyConsent: Boolean = false,
     val updatedAt: Long = System.currentTimeMillis()
 )
 
@@ -180,28 +178,6 @@ data class InBodyReportEntity(
     val segFatRightLeg: Double? = null,
     val photoPath: String? = null,
     val notes: String = "",
-    val dataSource: String = "MANUAL",
-    val reportType: String = "STANDARD",
-    val originalUnits: String = "METRIC",
-    val normalizedUnits: String = "METRIC",
-    val fingerprintHash: String = "",
-    val reportedAge: Int? = null,
-    val icwL: Double? = null,
-    val ecwL: Double? = null,
-    val ecwTbwRatio: Double? = null,
-    val dryLeanMassKg: Double? = null,
-    val softLeanMassKg: Double? = null,
-    val bodyCellMassKg: Double? = null,
-    val boneMineralContentKg: Double? = null,
-    val wholeBodyPhaseAngleDeg: Double? = null,
-    val fmi: Double? = null,
-    val ffmi: Double? = null,
-    val visceralFatAreaCm2: Double? = null,
-    val waistCircumferenceCm: Double? = null,
-    val segmentalDetailsJson: String = "{}",
-    val historicalSeriesJson: String = "[]",
-    val provenanceJson: String = "{}",
-    val aiAssistedFieldsCsv: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
 
@@ -231,11 +207,7 @@ data class ExerciseEntity(
     val commonMistakes: String,
     val safetyNotes: String,
     val alternatives: String,
-    val isCustom: Boolean = false,
-    val trackingType: String = "",
-    val defaultDurationSec: Int? = null,
-    val isUnilateral: Boolean = false,
-    val defaultUnitPreference: String = ""
+    val isCustom: Boolean = false
 )
 
 @Entity(tableName = "workout_programs")
@@ -299,51 +271,7 @@ data class WorkoutSetEntity(
     val isCompleted: Boolean = false,
     val isPr: Boolean = false,
     val notes: String = "",
-    val timestamp: Long = System.currentTimeMillis(),
-    val trackingType: String = "",
-    val durationSec: Int? = null,
-    val targetDurationSec: Int? = null,
-    val targetDistanceMeters: Double? = null,
-    val side: String = "NONE",
-    val leftReps: Int? = null,
-    val rightReps: Int? = null,
-    val leftDurationSec: Int? = null,
-    val rightDurationSec: Int? = null,
-    val distanceMeters: Double? = null,
-    val speedKmh: Double? = null,
-    val inclinePct: Double? = null,
-    val paceSecPerKm: Int? = null,
-    val resistanceLevel: String? = null,
-    val bandColorOrTension: String? = null,
-    val assistanceKg: Double? = null,
-    val rounds: Int? = null,
-    val workSec: Int? = null,
-    val restSecInterval: Int? = null,
-    val breathingCycles: Int? = null,
-    val metricsJson: String = ""
-)
-
-@Entity(
-    tableName = "exercise_timer_states",
-    indices = [Index("sessionId"), Index("setId")]
-)
-data class ExerciseTimerStateEntity(
-    @PrimaryKey val timerKey: String,
-    val sessionId: Long = 0L,
-    val setId: Long = 0L,
-    val exerciseId: String = "",
-    val mode: String = "COUNTDOWN", // COUNTDOWN, COUNTUP
-    val targetSec: Int = 45,
-    val elapsedBeforePauseMs: Long = 0L,
-    val startedAtMs: Long? = null,
-    val isRunning: Boolean = false,
-    val currentSide: String = "NONE", // NONE, LEFT, RIGHT
-    val leftElapsedSec: Int = 0,
-    val rightElapsedSec: Int = 0,
-    val autoSwitchSide: Boolean = false,
-    val soundEnabled: Boolean = false,
-    val hapticEnabled: Boolean = true,
-    val updatedAt: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis()
 )
 
 @Entity(tableName = "personal_records", indices = [Index("exerciseId")])
@@ -352,15 +280,12 @@ data class PersonalRecordEntity(
     val exerciseId: String,
     val exerciseName: String,
     val loadType: String,
-    val recordType: String, // WEIGHT, ESTIMATED_1RM, VOLUME, MAX_HOLD_SEC, MAX_REPS, BEST_DISTANCE_M, BEST_CARRY_SCORE
+    val recordType: String, // WEIGHT, ESTIMATED_1RM, VOLUME
     val value: Double,
     val weightKg: Double,
     val reps: Int,
     val localDate: String,
-    val sessionId: Long,
-    val unit: String = "kg",
-    val secondaryValue: Double? = null,
-    val summaryLabel: String = ""
+    val sessionId: Long
 )
 
 @Entity(tableName = "cardio_sessions", indices = [Index("localDate")])
@@ -980,228 +905,5 @@ data class WomensWellnessPreferencesEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-// =============================================================================
-// PHASE 6 — AI NUTRITION, SAVED MEAL COMBOS, BARCODES & UNIVERSAL QUICK LOG
-// =============================================================================
 
-@Entity(
-    tableName = "saved_meal_combos",
-    indices = [Index("mealCategory"), Index("lastUsedAt")]
-)
-data class SavedMealComboEntity(
-    @PrimaryKey val id: String,
-    val name: String,
-    val mealCategory: String = "Lunch",
-    val itemsJson: String, // JSON array of {foodId, foodName, qty, unit, grams, kcal, protein, carbs, fat, fibre, source}
-    val totalKcal: Double = 0.0,
-    val totalProteinG: Double = 0.0,
-    val totalCarbsG: Double = 0.0,
-    val totalFatG: Double = 0.0,
-    val totalFibreG: Double = 0.0,
-    val useCount: Int = 1,
-    val isFavourite: Boolean = false,
-    val lastUsedAt: Long = System.currentTimeMillis(),
-    val createdAt: Long = System.currentTimeMillis()
-)
 
-@Entity(tableName = "packaged_food_barcodes")
-data class PackagedFoodBarcodeEntity(
-    @PrimaryKey val barcode: String,
-    val productName: String,
-    val brand: String = "",
-    val servingSizeG: Double = 100.0,
-    val kcalPer100g: Double = 0.0,
-    val proteinPer100g: Double = 0.0,
-    val carbsPer100g: Double = 0.0,
-    val fatPer100g: Double = 0.0,
-    val fibrePer100g: Double = 0.0,
-    val ingredientsText: String = "",
-    val sourceLabel: String = "Label OCR / Local",
-    val updatedAt: Long = System.currentTimeMillis()
-)
-
-@Entity(
-    tableName = "quick_log_events",
-    indices = [
-        Index(value = ["clientActionId"], unique = true),
-        Index("actionType"),
-        Index("createdAt")
-    ]
-)
-data class QuickLogEventEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val clientActionId: String,
-    val actionType: String, // FOOD, HYDRATION, WORKOUT_SET, SUPPLEMENT, HABIT, RECOVERY, SLEEP, BODY, EXPENSE, CARDIO, JOURNAL
-    val targetIdsCsv: String = "",
-    val summary: String = "",
-    val isUndone: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
-)
-
-// =============================================================================
-// PHASE 5.8F — PRIME, TRAIN, RECOVER & BEAST GUARDIAN SAFETY (ROOM SCHEMA v7)
-// =============================================================================
-
-@Entity(
-    tableName = "body_discomfort_reports",
-    indices = [Index("localDate"), Index("bodyRegion"), Index("isActive")]
-)
-data class BodyDiscomfortReportEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val localDate: String,
-    val bodyRegion: String, // NECK, SHOULDERS, CHEST, UPPER_BACK, LOWER_BACK, ELBOWS, WRISTS, HIPS, GLUTES, QUADS, HAMSTRINGS, KNEES, CALVES, ANKLES, FEET
-    val side: String = "BILATERAL", // LEFT, RIGHT, BILATERAL, CENTRAL
-    val reportKind: String = "SORENESS", // SORENESS, PAIN, CLINICIAN_RESTRICTION
-    val severity: Int = 2, // 1..5
-    val onset: String = "GRADUAL", // SUDDEN, GRADUAL, POST_WORKOUT, UNKNOWN
-    val durationLabel: String = "",
-    val triggeringMovement: String = "",
-    val hasSwelling: Boolean = false,
-    val notes: String = "",
-    val isClinicianRestriction: Boolean = false,
-    val isActive: Boolean = true,
-    val timestamp: Long = System.currentTimeMillis()
-)
-
-@Entity(
-    tableName = "workout_readiness_checkins",
-    indices = [Index("localDate"), Index("sessionId")]
-)
-data class WorkoutReadinessCheckinEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val sessionId: Long? = null,
-    val localDate: String,
-    val sleepHours: Double? = null,
-    val sleepDataSource: String = "MISSING", // IMPORTED, SELF_REPORTED, MISSING
-    val energyRating: Int = 3, // 1..5
-    val sorenessRating: Int = 2, // 1..5 (5 = very sore)
-    val fatigueRating: Int = 2, // 1..5 (5 = very fatigued)
-    val jointDiscomfortPresent: Boolean = false,
-    val availableMinutes: Int = 45,
-    val redFlagsCsv: String = "",
-    val affectedRegionsCsv: String = "",
-    val guardianDecisionState: String = "NO_REPORTED_CONCERN",
-    val notes: String = "",
-    val timestamp: Long = System.currentTimeMillis()
-)
-
-@Entity(
-    tableName = "workout_lifecycle_logs",
-    indices = [Index("localDate"), Index("sessionId"), Index("phase")]
-)
-data class WorkoutLifecycleLogEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val sessionId: Long? = null,
-    val localDate: String,
-    val phase: String, // READINESS, PRIME, RAMP_UP, TRAIN, RESET, RECOVER
-    val status: String, // COMPLETED, SKIPPED, STOPPED_SAFETY
-    val durationSec: Int = 0,
-    val completedItemsCsv: String = "",
-    val stopReason: String = "",
-    val xpAwarded: Int = 0,
-    val timestamp: Long = System.currentTimeMillis()
-)
-
-// =============================================================================
-// PHASE 7 — ASCENSION 4.0 LIVING 3D CHARACTERS, RPG ENGINE & AUTOMATION (ROOM v8)
-// =============================================================================
-
-@Entity(tableName = "character_equipment_loadout")
-data class CharacterEquipmentLoadoutEntity(
-    @PrimaryKey val id: Int = 1,
-    val armorFinishId: String = "default_rank",
-    val crownStyleId: String = "default_rank",
-    val capeStyleId: String = "default_rank",
-    val auraColorId: String = "default_rank",
-    val pedestalStyleId: String = "default_rank",
-    val idlePoseId: String = "idle_breathing",
-    val renderModePreference: String = "live_3d",
-    val hideVirtualAttributes: Boolean = false,
-    val compactDashboardMode: Boolean = false,
-    val updatedAt: Long = System.currentTimeMillis()
-)
-
-@Entity(tableName = "unlocked_cosmetics")
-data class UnlockedCosmeticEntity(
-    @PrimaryKey val cosmeticId: String,
-    val slotType: String, // ARMOR_FINISH, CROWN, CAPE, AURA, PEDESTAL, POSE
-    val displayName: String,
-    val unlockSource: String,
-    val unlockedAt: Long = System.currentTimeMillis()
-)
-
-@Entity(tableName = "skill_tree_nodes")
-data class SkillTreeNodeEntity(
-    @PrimaryKey val nodeId: String,
-    val branch: String, // STRENGTH, ENDURANCE, FUEL, MOBILITY, RECOVERY, CONSISTENCY
-    val title: String,
-    val description: String,
-    val unlocked: Boolean = false,
-    val unlockedAt: Long? = null,
-    val requiredXp: Int = 0,
-    val requiredCondition: String = ""
-)
-
-@Entity(
-    tableName = "rpg_quests",
-    indices = [Index("status"), Index("cadence")]
-)
-data class RpgQuestEntity(
-    @PrimaryKey val questId: String,
-    val cadence: String, // DAILY, WEEKLY, LONG_TERM, RECOVERY, COMEBACK
-    val category: String,
-    val title: String,
-    val description: String,
-    val targetCount: Int = 1,
-    val currentProgress: Int = 0,
-    val rewardXp: Int = 50,
-    val rewardCosmeticId: String? = null,
-    val status: String = "ACTIVE", // ACTIVE, COMPLETED, REPLACED, EXPIRED
-    val createdDateIso: String = "",
-    val expiresDateIso: String = "",
-    val completedAt: Long? = null
-)
-
-@Entity(tableName = "rpg_campaigns")
-data class RpgCampaignEntity(
-    @PrimaryKey val campaignId: String,
-    val title: String,
-    val bossTitle: String,
-    val themeBranch: String,
-    val totalMilestones: Int = 5,
-    val completedMilestones: Int = 0,
-    val status: String = "NOT_STARTED", // NOT_STARTED, ACTIVE, COMPLETED
-    val isPaused: Boolean = false,
-    val startedDateIso: String = "",
-    val completedAt: Long? = null
-)
-
-@Entity(
-    tableName = "rpg_reward_events",
-    indices = [Index("createdAt")]
-)
-data class RpgRewardEventEntity(
-    @PrimaryKey val eventId: String,
-    val sourceType: String, // WORKOUT, PR, QUEST, CAMPAIGN, SKILL_NODE, HABIT, NUTRITION, RECOVERY
-    val sourceRefId: String,
-    val xpAwarded: Int = 0,
-    val cosmeticAwardedId: String? = null,
-    val reactionClip: String = "",
-    val createdAt: Long = System.currentTimeMillis(),
-    val undone: Boolean = false
-)
-
-@Entity(tableName = "automation_preferences")
-data class AutomationPreferencesEntity(
-    @PrimaryKey val id: Int = 1,
-    val morningBriefingEnabled: Boolean = true,
-    val smartTrainingPrepEnabled: Boolean = true,
-    val smartNutritionPrepEnabled: Boolean = true,
-    val autoSummariesEnabled: Boolean = true,
-    val coachContextEnabled: Boolean = true,
-    val rpgMicroMotionEnabled: Boolean = true,
-    val hapticsEnabled: Boolean = false,
-    val soundFxEnabled: Boolean = false,
-    val morningBriefingHour: Int = 7,
-    val updatedAt: Long = System.currentTimeMillis()
-)

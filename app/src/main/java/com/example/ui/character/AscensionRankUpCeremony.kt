@@ -55,7 +55,6 @@ import com.example.ui.components.AscensionPrimaryButton
 import com.example.ui.components.AscensionSecondaryButton
 import com.example.ui.components.BeastBadge
 import com.example.ui.components.CharacterRankEmblem
-import com.example.ui.components.EdgeToEdgeFullscreenDialog
 import com.example.ui.theme.AscensionGraphicsQuality
 import com.example.ui.theme.AscensionTextStyles
 import com.example.ui.theme.AscensionTheme
@@ -215,10 +214,13 @@ fun AscensionRankUpCeremony(
         BeastThemeCatalog.filter { it.id in event.newlyUnlockedThemeIds }
     }
 
-    EdgeToEdgeFullscreenDialog(
+    Dialog(
         onDismissRequest = onContinue,
-        dismissOnBackPress = true,
-        dismissOnClickOutside = false
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
     ) {
         Box(
             modifier = Modifier
@@ -261,7 +263,7 @@ fun AscensionRankUpCeremony(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .systemBarsPadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

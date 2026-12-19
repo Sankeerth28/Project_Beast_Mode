@@ -2,28 +2,14 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Biotech
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.QuickLogActivity
 import com.example.core.AscensionEngine
 import com.example.core.BeastCalculations
-import com.example.core.BeastSmartSuggestionsEngine
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
 import com.example.core.FitnessCalculators
@@ -32,9 +18,7 @@ import com.example.ui.BeastAppState
 import com.example.ui.BeastRoute
 import com.example.ui.BeastViewModel
 import com.example.ui.components.AscensionDashboardCustomizeSheet
-import com.example.ui.components.BeastCard
 import com.example.ui.theme.AscensionTheme
-import com.example.ui.theme.LocalBeastColors
 
 // =============================================================================
 // ASCENSION 3.0 — CINEMATIC HOME DASHBOARD
@@ -273,278 +257,22 @@ fun HomeDashboardScreen(
                 }
             }
 
-            // B. CINEMATIC CHARACTER HERO (Visual Centerpiece — collapsible via Compact Mode)
-            if (!state.characterLoadout.compactDashboardMode) {
-                item(key = "character_hero") {
-                    val heroStyle = remember(state.personalizationProfile?.characterAppearanceStyle) {
-                        AscensionEngine.CharacterAppearanceStyle.fromKey(state.personalizationProfile?.characterAppearanceStyle)
-                    }
-                    AscensionStaggeredReveal(index = 0, shouldAnimateEntrance = shouldAnimateEntrance) {
-                        CinematicCharacterHero(
-                            rankState = rankState,
-                            equippedTitle = equippedTitle,
-                            phaseLabel = phaseLabel,
-                            transformationDay = transformationDay,
-                            motivationLine = if (state.settings.motivationStyle != "Disabled") motivation.title else null,
-                            gamificationEnabled = state.settings.gamificationEnabled,
-                            onOpenEvolution = { onNavigate(BeastRoute.CHARACTER) },
-                            appearanceStyle = heroStyle
-                        )
-                    }
+            // B. CINEMATIC CHARACTER HERO (Visual Centerpiece)
+            item(key = "character_hero") {
+                val heroStyle = remember(state.personalizationProfile?.characterAppearanceStyle) {
+                    AscensionEngine.CharacterAppearanceStyle.fromKey(state.personalizationProfile?.characterAppearanceStyle)
                 }
-            }
-
-            // PHASE 7C & 7D: ASCENSION COMMAND CENTRE STRIP (Morning Briefing + RPG Quests + Compact Mode + Automation)
-            item(key = "ascension4_command_strip") {
-                val beast = LocalBeastColors.current
-                val briefing = remember(
-                    state.profile, state.goals, state.personalizationProfile, state.womensWellnessPreferences,
-                    state.sessions, state.foodLogs, state.waterLogs, state.sleepLogs,
-                    state.bodyDiscomfortReports, state.rpgQuests, today
-                ) {
-                    com.example.core.BeastAutomationEngine.buildMorningBriefing(
-                        profile = state.profile,
-                        goals = state.goals,
-                        personalization = state.personalizationProfile,
-                        womensPrefs = state.womensWellnessPreferences,
-                        sessions = state.sessions,
-                        foodLogs = state.foodLogs,
-                        waterLogs = state.waterLogs,
-                        sleepLogs = state.sleepLogs,
-                        activeDiscomfortReports = state.bodyDiscomfortReports.filter { it.isActive },
-                        activeQuests = state.rpgQuests,
-                        todayIso = today
+                AscensionStaggeredReveal(index = 0, shouldAnimateEntrance = shouldAnimateEntrance) {
+                    CinematicCharacterHero(
+                        rankState = rankState,
+                        equippedTitle = equippedTitle,
+                        phaseLabel = phaseLabel,
+                        transformationDay = transformationDay,
+                        motivationLine = if (state.settings.motivationStyle != "Disabled") motivation.title else null,
+                        gamificationEnabled = state.settings.gamificationEnabled,
+                        onOpenEvolution = { onNavigate(BeastRoute.CHARACTER) },
+                        appearanceStyle = heroStyle
                     )
-                }
-                val activeQuestCount = remember(state.rpgQuests) { state.rpgQuests.count { it.status == "ACTIVE" } }
-                val activeCampaign = remember(state.rpgCampaigns) {
-                    state.rpgCampaigns.firstOrNull { it.status == "ACTIVE" && !it.isPaused }
-                }
-
-                BeastCard(
-                    accentBorder = beast.gold.copy(alpha = 0.45f),
-                    modifier = Modifier.testTag("ascension4_command_centre_card")
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = if (state.characterLoadout.compactDashboardMode) {
-                                "ASCENSION COMMAND • LVL ${rankState.currentRank.level}"
-                            } else {
-                                "MORNING BRIEFING & RPG COMMAND"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = beast.gold
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(
-                                onClick = { viewModel.setCompactDashboardMode(!state.characterLoadout.compactDashboardMode) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                modifier = Modifier.testTag("toggle_compact_dashboard_btn")
-                            ) {
-                                Text(
-                                    text = if (state.characterLoadout.compactDashboardMode) "Expand Hero" else "Compact",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = beast.systemBlue
-                                )
-                            }
-                            TextButton(
-                                onClick = { onNavigate(BeastRoute.AUTOMATION_CENTRE) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                modifier = Modifier.testTag("open_automation_centre_btn")
-                            ) {
-                                Text(
-                                    text = "Automation",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = beast.lime
-                                )
-                            }
-                        }
-                    }
-
-                    if (state.automationPreferences.morningBriefingEnabled) {
-                        Text(
-                            text = briefing.readinessHeadline,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = beast.textPrimary
-                        )
-                        Text(
-                            text = "${briefing.trainingDirective} · ${briefing.fuelDirective}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = beast.textMuted,
-                            maxLines = 2
-                        )
-                        briefing.guardianSafetyNote?.let { note ->
-                            Text(
-                                text = note,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = beast.systemBlue,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 2
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { onNavigate(BeastRoute.CHARACTER) },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .defaultMinSize(minHeight = 40.dp)
-                                .testTag("open_3d_chamber_from_home_btn")
-                        ) {
-                            Text(
-                                text = "3D Chamber ($activeQuestCount Quests)",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1
-                            )
-                        }
-                        if (activeCampaign != null) {
-                            OutlinedButton(
-                                onClick = { onNavigate(BeastRoute.CHARACTER) },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = 40.dp)
-                                    .testTag("open_active_campaign_from_home_btn")
-                            ) {
-                                Text(
-                                    text = "${activeCampaign.title} (${activeCampaign.completedMilestones}/${activeCampaign.totalMilestones})",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // PHASE 6C & 6D: INSTANT COMMAND BAR & LOCAL SMART SUGGESTIONS
-            item(key = "phase6_instant_command_strip") {
-                val beast = LocalBeastColors.current
-                val smartSuggestions = remember(
-                    state.foodLogs, state.savedMealCombos, state.foods, state.waterLogs,
-                    state.allSets, state.expenses, state.recoveryLogs, state.goals,
-                    state.profile, state.personalizationProfile, state.settings.privacyHideNutrition,
-                    todayProtein, todayWater, today
-                ) {
-                    BeastSmartSuggestionsEngine.buildSuggestions(
-                        foodLogs = state.foodLogs,
-                        savedCombos = state.savedMealCombos,
-                        foods = state.foods,
-                        waterLogs = state.waterLogs,
-                        workoutSets = state.allSets,
-                        expenses = state.expenses,
-                        recoveryLogs = state.recoveryLogs,
-                        todayIso = today,
-                        dietaryPreference = state.profile.dietaryPreference,
-                        allergiesCsv = state.personalizationProfile?.allergiesCsv?.ifBlank { state.profile.allergies }
-                            ?: state.profile.allergies,
-                        safetyFlagsCsv = state.personalizationProfile?.safetyFlagsCsv.orEmpty(),
-                        remainingProteinG = (state.goals.proteinTargetG - todayProtein).coerceAtLeast(0.0),
-                        remainingWaterMl = (state.goals.waterTargetMl - todayWater).coerceAtLeast(0),
-                        hideSensitiveNutrition = state.settings.privacyHideNutrition
-                    ).take(2)
-                }
-                BeastCard(accentBorder = beast.lime.copy(alpha = 0.35f)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("INSTANT COMMAND • LESS LOGGING", style = MaterialTheme.typography.labelSmall, color = beast.lime)
-                        TextButton(
-                            onClick = {
-                                context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_COMMAND))
-                            },
-                            modifier = Modifier.testTag("home_quick_command_btn")
-                        ) {
-                            Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Command")
-                        }
-                    }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item {
-                            AssistChip(
-                                onClick = { context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_AI_MEAL)) },
-                                label = { Text("AI Meal") },
-                                leadingIcon = { Icon(Icons.Default.Restaurant, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                modifier = Modifier.testTag("home_quick_ai_meal_chip")
-                            )
-                        }
-                        item {
-                            AssistChip(
-                                onClick = { context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_VOICE_MEAL)) },
-                                label = { Text("Voice") },
-                                leadingIcon = { Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                modifier = Modifier.testTag("home_quick_voice_chip")
-                            )
-                        }
-                        item {
-                            AssistChip(
-                                onClick = { context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_HYDRATION)) },
-                                label = { Text("+Water") },
-                                leadingIcon = { Icon(Icons.Default.WaterDrop, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                modifier = Modifier.testTag("home_quick_water_chip")
-                            )
-                        }
-                        item {
-                            AssistChip(
-                                onClick = { context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_WORKOUT_SET)) },
-                                label = { Text("Quick Set") },
-                                leadingIcon = { Icon(Icons.Default.FitnessCenter, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                modifier = Modifier.testTag("home_quick_set_chip")
-                            )
-                        }
-                        item {
-                            AssistChip(
-                                onClick = { context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_INBODY)) },
-                                label = { Text("Scan InBody") },
-                                leadingIcon = { Icon(Icons.Default.Biotech, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                modifier = Modifier.testTag("home_quick_inbody_chip")
-                            )
-                        }
-                    }
-                    if (smartSuggestions.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        smartSuggestions.forEach { sug ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(sug.title, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                                    Text(sug.subtitle, style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                                }
-                                TextButton(
-                                    onClick = {
-                                        context.startActivity(
-                                            QuickLogActivity.createIntent(context, sug.quickLogMode, sug.commandPayload)
-                                        )
-                                    },
-                                    modifier = Modifier.testTag("home_suggestion_${sug.id}")
-                                ) {
-                                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(sug.actionLabel)
-                                }
-                            }
-                        }
-                    }
                 }
             }
 
@@ -682,10 +410,7 @@ fun HomeDashboardScreen(
                             latestBf = latestBf,
                             targetWeightKg = state.goals.targetWeightKg,
                             privacyHideWeight = state.settings.privacyHideWeight,
-                            onOpenProgress = { onNavigate(BeastRoute.PROGRESS) },
-                            onScanInBody = {
-                                context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_INBODY))
-                            }
+                            onOpenProgress = { onNavigate(BeastRoute.PROGRESS) }
                         )
                     }
 

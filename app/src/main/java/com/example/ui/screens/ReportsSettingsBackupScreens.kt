@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import android.content.Intent
 import com.example.BuildConfig
-import com.example.QuickLogActivity
 import com.example.core.AscensionEngine
 import com.example.core.BetaFeedbackBuilder
 import com.example.core.CultCommandEngine
@@ -33,7 +32,6 @@ import com.example.data.backup.EncryptedBackupCrypto
 import com.example.data.db.LegacyDataReconciler
 import com.example.data.db.ReminderConfigEntity
 import com.example.data.health.BeastHealthConnectManager
-import com.example.data.logging.WidgetPreferencesStore
 import com.example.notifications.BeastNotificationHelper
 import com.example.ui.BeastAppState
 import com.example.ui.BeastViewModel
@@ -355,151 +353,16 @@ fun SettingsScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Optional AI Meal Photo Analysis", style = MaterialTheme.typography.bodyMedium)
-                            Text("OFF by default. Separate opt-in consent. Meal photos are resized in memory (not saved locally unless requested); private progress photos are never uploaded.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            Text("OFF by default. Sends selected meal photo to Gemini for editable macro range estimate.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
                         }
                         Switch(
-                            checked = state.settings.aiMealPhotoEnabled && state.settings.aiMealPhotoConsent,
+                            checked = state.settings.aiMealPhotoEnabled,
                             onCheckedChange = {
                                 viewModel.saveSettings(
                                     state.settings.copy(aiMealPhotoEnabled = it, aiMealPhotoConsent = it)
                                 )
-                            },
-                            modifier = Modifier.testTag("settings_ai_meal_photo_switch")
-                        )
-                    }
-                    Text("InBody scanning and review run on this device. Cloud extraction is unavailable.", style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Cloud AI Privacy Disclosure: When optional Gemini AI, or Meal Photo Analysis is enabled, only your meal text/resized meal photo, dietary/allergy restrictions are transmitted to Google Firebase AI Logic / Gemini under Google's service terms. Women's Health, private journal, finance, raw PDFs, and progress photos are never sent.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = beast.textMuted
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    val todayKey = remember { DateUtils.todayIso() }
-                    val usedToday = if (state.settings.aiDailyRequestDate == todayKey) state.settings.aiDailyRequestCount else 0
-                    Text(
-                        "AI Daily Quota: $usedToday / ${state.settings.aiDailyCap} used today • Offline NLP & on-device ML Kit InBody OCR always work with zero network calls.",
-                        fontFamily = JetBrainsMonoFontFamily,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = beast.gold
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { viewModel.clearInBodyTempCache() },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("settings_clear_inbody_cache_btn")
-                    ) {
-                        Text("Clear InBody Scan Temp Cache")
-                    }
-                }
-            }
-
-            // PHASE 6: INTERACTIVE WIDGET SYSTEM 2.0 & INSTANT LOGGING SETTINGS
-            item {
-                var widgetConfig by remember { mutableStateOf(WidgetPreferencesStore.loadConfig(context)) }
-                val womensHealthEnabled = state.womensWellnessPreferences?.moduleEnabled == true
-                BeastCard(accentBorder = beast.lime.copy(alpha = 0.45f)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("WIDGET SYSTEM 2.0 & QUICK LOG", style = MaterialTheme.typography.labelSmall, color = beast.lime)
-                        TextButton(
-                            onClick = {
-                                context.startActivity(QuickLogActivity.createIntent(context, QuickLogActivity.MODE_COMMAND))
-                            },
-                            modifier = Modifier.testTag("settings_open_quick_log_btn")
-                        ) {
-                            Text("Open Quick Log")
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text("Live Workout Widget Weight Increment", style = MaterialTheme.typography.labelMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(listOf(1.25, 2.5, 5.0)) { inc ->
-                            FilterChip(
-                                selected = kotlin.math.abs(widgetConfig.weightIncrementKg - inc) < 0.01,
-                                onClick = {
-                                    WidgetPreferencesStore.setWeightIncrementKg(context, inc)
-                                    widgetConfig = WidgetPreferencesStore.loadConfig(context)
-                                    viewModel.refreshWidgetsNow()
-                                },
-                                label = { Text("${inc} kg") }
-                            )
-                        }
-                        items(listOf("KG", "LB")) { unit ->
-                            FilterChip(
-                                selected = widgetConfig.weightUnit == unit,
-                                onClick = {
-                                    WidgetPreferencesStore.setWeightUnit(context, unit)
-                                    widgetConfig = WidgetPreferencesStore.loadConfig(context)
-                                    viewModel.refreshWidgetsNow()
-                                },
-                                label = { Text("Unit: $unit") }
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text("Hydration Widget Bottle Button Size", style = MaterialTheme.typography.labelMedium)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(listOf(500, 750, 1000)) { bottleMl ->
-                            FilterChip(
-                                selected = widgetConfig.bottleSizeMl == bottleMl,
-                                onClick = {
-                                    WidgetPreferencesStore.setBottleSizeMl(context, bottleMl)
-                                    widgetConfig = WidgetPreferencesStore.loadConfig(context)
-                                    viewModel.refreshWidgetsNow()
-                                },
-                                label = { Text("${bottleMl} ml") }
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Enable Direct Home-Screen Widget Actions", style = MaterialTheme.typography.bodySmall)
-                            Text("Turn off to make widgets read-only display surfaces.", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                        }
-                        Switch(
-                            checked = widgetConfig.widgetQuickActionsEnabled,
-                            onCheckedChange = { enabled ->
-                                WidgetPreferencesStore.setWidgetQuickActionsEnabled(context, enabled)
-                                widgetConfig = WidgetPreferencesStore.loadConfig(context)
-                                viewModel.refreshWidgetsNow()
-                            },
-                            modifier = Modifier.testTag("settings_widget_quick_actions_switch")
-                        )
-                    }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Require Device Unlock for Sensitive Quick Logs", style = MaterialTheme.typography.bodySmall)
-                            Text("Protects body weight, journal, expenses, and wellness shortcuts when Biometric Lock is active.", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
-                        }
-                        Switch(
-                            checked = widgetConfig.requireUnlockForSensitive,
-                            onCheckedChange = { req ->
-                                WidgetPreferencesStore.setRequireUnlockForSensitive(context, req)
-                                widgetConfig = WidgetPreferencesStore.loadConfig(context)
-                            },
-                            modifier = Modifier.testTag("settings_widget_unlock_sensitive_switch")
-                        )
-                    }
-                    if (womensHealthEnabled) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Discreet Wellness Shortcut on Command Centre", style = MaterialTheme.typography.bodySmall)
-                                Text("Opens private in-app check-in only. Zero menstrual/cycle data is ever displayed on any widget.", style = MaterialTheme.typography.labelSmall, color = beast.textMuted)
                             }
-                            Switch(
-                                checked = widgetConfig.showDiscreetWellnessShortcut,
-                                onCheckedChange = { enabled ->
-                                    WidgetPreferencesStore.setDiscreetWellnessShortcut(context, enabled)
-                                    widgetConfig = WidgetPreferencesStore.loadConfig(context)
-                                    viewModel.refreshWidgetsNow()
-                                },
-                                modifier = Modifier.testTag("settings_discreet_wellness_shortcut_switch")
-                            )
-                        }
+                        )
                     }
                 }
             }
@@ -652,7 +515,7 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Home-Screen Widgets (15 Available): Long-press your Android home screen → Widgets → Project Beast Mode to add Transformation, Live Interactive Workout, Fuel Command Nutrition, Discipline, Body Progress, Rank & XP, Hydration (+100/+250/+500/Bottle/Undo), Daily Motivation, Supplements Quick Log, Sleep & Recovery, Beast Command Centre, Cult Attendance, Cult Membership, Gym Mission & Cult, or Cult Value.",
+                        "Home-Screen Widgets (12 Available): Long-press your Android home screen → Widgets → Project Beast Mode to add Transformation, Today's Workout, Nutrition, Discipline, Body Progress, Rank & XP, Hydration (+250/+500/Undo), Daily Motivation, Cult Attendance, Cult Membership, Gym Mission & Cult, or Cult Value.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.lime
                     )
@@ -1142,7 +1005,7 @@ fun BackupScreen(
     ) { uri ->
         if (uri != null) {
             viewModel.writeBackupJsonToUri(uri, includeSensitiveWomensHealth)
-            lastStatus = "Saving full JSON backup (v9) to your selected folder..."
+            lastStatus = "Saving full JSON backup (v5) to your selected folder..."
         }
     }
 
@@ -1151,7 +1014,7 @@ fun BackupScreen(
     ) { uri ->
         if (uri != null) {
             viewModel.writeCompleteZipToUri(uri, includeSensitiveWomensHealth)
-            lastStatus = "Exporting complete ZIP archive (JSON v9 + CSVs + ICS + private photos)..."
+            lastStatus = "Exporting complete ZIP archive (JSON v5 + CSVs + ICS + private photos)..."
         }
     }
 
@@ -1161,7 +1024,7 @@ fun BackupScreen(
             "SAF_ZIP" -> saveZipSafLauncher.launch("beast_mode_complete_archive_${DateUtils.todayIso()}.zip")
             "SHARE_JSON" -> viewModel.exportJsonBackup(includeSensitiveWomensHealth) { json ->
                 onShareExportFile("beast_mode_backup_${DateUtils.todayIso()}.json", json)
-                lastStatus = "Full JSON backup (v9) ready to share (${json.length} bytes)."
+                lastStatus = "Full JSON backup (v5) ready to share (${json.length} bytes)."
             }
         }
     }
@@ -1239,10 +1102,10 @@ fun BackupScreen(
 
             item {
                 BeastCard(accentBorder = beast.lime.copy(alpha = 0.5f)) {
-                    Text("STANDARD JSON BACKUP (SCHEMA V9) & ZIP ARCHIVE", style = MaterialTheme.typography.labelSmall, color = beast.lime)
+                    Text("STANDARD JSON BACKUP (SCHEMA V5) & ZIP ARCHIVE", style = MaterialTheme.typography.labelSmall, color = beast.lime)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Local DB holds ${state.sessions.size} workouts (${state.allSets.size} sets, ${state.personalRecords.size} PRs), ${state.foodLogs.size} food logs, ${state.recipes.size} recipes, ${state.measurements.size} measurements, ${state.inBodyReports.size} InBody scans, ${state.progressPhotos.size} private photos, ${state.nutritionTargetHistory.size} target-history records, and ${state.expenses.size} expenses. Backward-compatible with v1–v9 backups. Ordinary JSON/ZIP exports EXCLUDE sensitive menstrual & wellness records by default.",
+                        "Local DB holds ${state.sessions.size} workouts (${state.allSets.size} sets, ${state.personalRecords.size} PRs), ${state.foodLogs.size} food logs, ${state.recipes.size} recipes, ${state.measurements.size} measurements, ${state.inBodyReports.size} InBody scans, ${state.progressPhotos.size} private photos, ${state.nutritionTargetHistory.size} target-history records, and ${state.expenses.size} expenses. Backward-compatible with v1–v5 backups. Ordinary JSON/ZIP exports EXCLUDE sensitive menstrual & wellness records by default.",
                         style = MaterialTheme.typography.bodySmall,
                         color = beast.textMuted
                     )

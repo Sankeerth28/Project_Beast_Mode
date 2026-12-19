@@ -144,8 +144,7 @@ object BeastNotificationHelper {
     fun postOngoingWorkoutNotification(
         context: Context,
         workoutTitle: String,
-        statusLine: String,
-        isPaused: Boolean = false
+        statusLine: String
     ): Boolean {
         ensureChannels(context)
         if (!hasNotificationPermission(context)) return false
@@ -161,18 +160,6 @@ object BeastNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        fun actionPendingIntent(action: String, code: Int): PendingIntent {
-            val actIntent = Intent(context, com.example.widgets.BeastWidgetActionReceiver::class.java).apply {
-                this.action = action
-            }
-            return PendingIntent.getBroadcast(
-                context,
-                code,
-                actIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        }
-
         val notification = NotificationCompat.Builder(context, CHANNEL_WORKOUT_ONGOING)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Active Workout · $workoutTitle")
@@ -181,21 +168,6 @@ object BeastNotificationHelper {
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pendingIntent)
-            .addAction(
-                0,
-                "Log Set",
-                actionPendingIntent(com.example.widgets.BeastWidgetUpdater.ACTION_WORKOUT_LOG_SET, 4101)
-            )
-            .addAction(
-                0,
-                if (isPaused) "Resume" else "Pause",
-                actionPendingIntent(com.example.widgets.BeastWidgetUpdater.ACTION_WORKOUT_TOGGLE_PAUSE, 4102)
-            )
-            .addAction(
-                0,
-                "Next Exercise",
-                actionPendingIntent(com.example.widgets.BeastWidgetUpdater.ACTION_WORKOUT_NEXT_EXERCISE, 4103)
-            )
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

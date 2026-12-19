@@ -103,9 +103,6 @@ object DateUtils {
         return kotlin.math.round((end.time - start.time) / (1000.0 * 60.0 * 60.0 * 24.0)).toInt()
     }
 
-    fun daysBetweenIso(startIso: String, endIso: String, tzId: String = DEFAULT_TZ): Int =
-        signedDaysBetween(startIso, endIso, tzId) ?: 0
-
     fun greetingForHour(nowMs: Long = System.currentTimeMillis(), tzId: String = DEFAULT_TZ): String {
         val cal = Calendar.getInstance(timeZone(tzId)).apply { timeInMillis = nowMs }
         return when (cal.get(Calendar.HOUR_OF_DAY)) {

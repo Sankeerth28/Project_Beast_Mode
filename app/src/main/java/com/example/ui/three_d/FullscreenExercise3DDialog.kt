@@ -112,8 +112,12 @@ fun FullscreenExercise3DDialog(
         onDismiss()
     }
 
-    com.example.ui.components.EdgeToEdgeFullscreenDialog(
-        onDismissRequest = { safeDismiss() }
+    Dialog(
+        onDismissRequest = { safeDismiss() },
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = true
+        )
     ) {
         Surface(
             color = cs.background,
@@ -124,7 +128,6 @@ fun FullscreenExercise3DDialog(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -489,8 +489,6 @@ fun RecoveryScreen(
         val last7 = state.sleepLogs.take(7)
         if (last7.isEmpty()) null else BeastCalculations.round1(last7.map { it.durationHours }.average())
     }
-    var showGuardianDialog by remember { mutableStateOf(false) }
-    var previewRecoveryMovement by remember { mutableStateOf<com.example.core.PrepRecoveryCatalog.PrepRecoveryMovement?>(null) }
 
     Scaffold(
         topBar = {
@@ -673,46 +671,7 @@ fun RecoveryScreen(
                     }
                 }
             }
-
-            // Phase 5.8F — Active Recovery, Complete Rest Day & Heuristic Muscle Recovery
-            item {
-                ActiveRecoveryAndMuscleHeuristicSection(
-                    state = state,
-                    onPreview3D = { mov -> previewRecoveryMovement = mov },
-                    onLogRecovery = { isRest, durSec, summary, movIds ->
-                        viewModel.logActiveRecoveryOrRestDay(isRest, durSec, summary, movIds)
-                    },
-                    onOpenGuardian = { showGuardianDialog = true }
-                )
-            }
         }
-    }
-
-    if (showGuardianDialog) {
-        GuardianSafetyCentreDialog(
-            state = state,
-            sessionId = state.activeDraftSession?.id,
-            onSaveDiscomfort = { regionKey, side, kind, sev, onset, swelling, clinician, notes ->
-                viewModel.saveBodyDiscomfortReport(regionKey, side, kind, sev, onset, swelling, clinician, notes)
-            },
-            onResolveDiscomfort = { id -> viewModel.resolveBodyDiscomfortReport(id) },
-            onTriggerSafetyStop = { reason -> viewModel.triggerGuardianSafetyStop(state.activeDraftSession?.id, reason) },
-            onDismiss = { showGuardianDialog = false }
-        )
-    }
-
-    previewRecoveryMovement?.let { mov ->
-        com.example.ui.three_d.FullscreenExercise3DDialog(
-            exerciseId = mov.id,
-            exerciseName = mov.displayName,
-            primaryMuscle = mov.targetMuscles.firstOrNull() ?: "Mobility",
-            secondaryMuscles = mov.targetMuscles.drop(1).joinToString(", "),
-            equipment = mov.requiredEquipment,
-            techniqueCues = mov.coachingCue,
-            safetyNotes = mov.safetyPrecaution,
-            onGraphicsQualityChange = { tier -> com.example.ui.three_d.AscensionGraphicsPreferences.setQuality(context, tier) },
-            onDismiss = { previewRecoveryMovement = null }
-        )
     }
 }
 

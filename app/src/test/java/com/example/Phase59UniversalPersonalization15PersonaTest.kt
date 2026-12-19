@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.AscensionEngine
@@ -646,10 +645,10 @@ class Phase59UniversalPersonalization15PersonaTest {
         )
         assertEquals(6, p15Plan.templates.count { !it.isRestDay })
 
-        // Verify all 96 original animated 3D models are registered & distinct (plus 27 Stage F4 = 123 expanded)
-        assertEquals(96, Exercise3DAssetManifest.COMPLETED_ANIMATED_COUNT)
-        assertEquals(0, Exercise3DAssetManifest.PENDING_EXERCISES_COUNT)
-        assertEquals(96, Exercise3DAssetManifest.allAssets().size)
+        // Verify all 50 animated 3D models are registered & distinct
+        assertEquals(50, Exercise3DAssetManifest.COMPLETED_ANIMATED_COUNT)
+        assertEquals(46, Exercise3DAssetManifest.PENDING_EXERCISES_COUNT)
+        assertEquals(50, Exercise3DAssetManifest.allAssets().size)
 
         // Verify Neutral / Masculine / Feminine anatomical frame presets & persistence
         assertEquals(3, AnatomicalModelProfile.entries.size)
@@ -846,8 +845,6 @@ class Phase59UniversalPersonalization15PersonaTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("inbody_observatory_list")
-            .performScrollToNode(hasText("Preventive note: discuss routine metabolic screening with a doctor", substring = true))
         composeRule.onNodeWithText("Preventive note: discuss routine metabolic screening with a doctor", substring = true)
             .assertIsDisplayed()
     }

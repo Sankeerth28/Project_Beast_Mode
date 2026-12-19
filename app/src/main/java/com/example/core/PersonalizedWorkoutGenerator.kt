@@ -49,9 +49,7 @@ object PersonalizedWorkoutGenerator {
         val repMin: Int,
         val repMax: Int,
         val restSec: Int,
-        val priority: Int,
-        val trackingType: String = "",
-        val targetDurationSec: Int? = null
+        val priority: Int
     )
 
     private enum class MovementSlot {
@@ -254,30 +252,23 @@ object PersonalizedWorkoutGenerator {
                 val isPriorityLower = isGoddessOrGluteFocus && slot in setOf(MovementSlot.LOWER_GLUTE, MovementSlot.LOWER_HINGE, MovementSlot.LOWER_QUAD)
                 val isPriorityUpper = isUpperFocus && slot in setOf(MovementSlot.UPPER_PUSH, MovementSlot.UPPER_SHOULDER, MovementSlot.UPPER_PULL_VERT)
                 val sets = (baseSets + if (isPriorityLower || isPriorityUpper) 1 else 0).coerceIn(2, 4)
-                val resolvedType = ExerciseTrackingTypes.resolveForExercise(ex)
-                val targetDur = ex.defaultDurationSec ?: ExerciseTrackingTypes.defaultDurationFor(exId, resolvedType)
-                val usesReps = ExerciseTrackingTypes.descriptorFor(resolvedType).usesReps
                 chosen.add(
                     ExerciseSlotSpec(
                         exerciseId = exId,
                         sets = sets,
-                        repMin = if (!usesReps) 0 else if (ex.isCompound) compoundMin else isoMin,
-                        repMax = if (!usesReps) 0 else if (ex.isCompound) compoundMax else isoMax,
+                        repMin = if (ex.isCompound) compoundMin else isoMin,
+                        repMax = if (ex.isCompound) compoundMax else isoMax,
                         restSec = if (ex.isCompound) compoundRest else isoRest,
                         priority = when {
                             idx < 2 -> 1
                             idx < 4 -> 2
                             else -> 3
-                        },
-                        trackingType = resolvedType.key,
-                        targetDurationSec = if (ExerciseTrackingTypes.descriptorFor(resolvedType).usesDuration) targetDur else null
+                        }
                     )
                 )
             }
             return chosen.joinToString(prefix = "[", postfix = "]") { s ->
-                val durPart = s.targetDurationSec?.let { ""","targetDurationSec":$it""" } ?: ""
-                val typePart = if (s.trackingType.isNotBlank()) ""","trackingType":"${s.trackingType}"""" else ""
-                """{"exerciseId":"${s.exerciseId}","sets":${s.sets},"repMin":${s.repMin},"repMax":${s.repMax},"restSec":${s.restSec},"priority":${s.priority}$typePart$durPart}"""
+                """{"exerciseId":"${s.exerciseId}","sets":${s.sets},"repMin":${s.repMin},"repMax":${s.repMax},"restSec":${s.restSec},"priority":${s.priority}}"""
             }
         }
 

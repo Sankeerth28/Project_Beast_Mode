@@ -18,8 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.draw.clip
 import com.example.core.BeastCalculations
-import com.example.core.ExerciseTrackingTypes
-import com.example.core.PrMetricKind
 import com.example.data.db.ExerciseEntity
 import com.example.data.db.TrainerFeedbackEntity
 import com.example.data.db.WorkoutSessionEntity
@@ -53,21 +51,13 @@ fun TrainExerciseDetailSheet(
     val sessionDateMap = remember(completedSessions) {
         completedSessions.associate { it.id to it.localDate }
     }
-    val trackingType = remember(exercise.id, exercise.trackingType) {
-        ExerciseTrackingTypes.resolveForExercise(exercise)
-    }
-    val trackingDesc = remember(trackingType) { ExerciseTrackingTypes.descriptorFor(trackingType) }
     val exerciseHistory = remember(exercise.id, allSets, sessionDateMap) {
         allSets.filter {
-            it.exerciseId == exercise.id && it.isCompleted && !it.isWarmup &&
-                ExerciseTrackingTypes.hasLoggedEffort(it, exercise)
+            it.exerciseId == exercise.id && it.isCompleted && !it.isWarmup && it.reps > 0
         }.sortedByDescending { it.timestamp }
     }
-    val bestMilestone = remember(exerciseHistory, trackingType) {
-        val candidates = exerciseHistory.mapNotNull { set ->
-            ExerciseTrackingTypes.computePrCandidate(set, exercise)
-        }
-        candidates.maxByOrNull { it.second }
+    val bestEst1Rm = remember(exerciseHistory) {
+        exerciseHistory.maxOfOrNull { BeastCalculations.estimated1RmKg(it.weightKg, it.reps) } ?: 0.0
     }
     val latestFeedback = remember(exercise.id, trainerFeedback) {
         trainerFeedback.firstOrNull {
@@ -216,23 +206,14 @@ fun TrainExerciseDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 AscensionStatCard(
-                    label = if (trackingDesc.supportsTimer) "TRACKING MODE" else "REST TARGET",
-                    value = if (trackingDesc.supportsTimer) trackingDesc.shortBadge else "${exercise.defaultRestSec}s",
+                    label = "REST TARGET",
+                    value = "${exercise.defaultRestSec}s",
                     accentColor = cs.tertiary,
                     modifier = Modifier.weight(1f)
                 )
-                val (prLabel, prValue) = when (bestMilestone?.first) {
-                    PrMetricKind.MAX_HOLD_SEC -> "BEST HOLD" to ExerciseTrackingTypes.formatDuration(bestMilestone.second.roundToInt())
-                    PrMetricKind.MAX_REPS -> "MAX REPS" to "${bestMilestone.second.roundToInt()}"
-                    PrMetricKind.BEST_DISTANCE_M -> "BEST DIST" to "${bestMilestone.second.roundToInt()} m"
-                    PrMetricKind.BEST_CARRY_SCORE -> "BEST CARRY" to "${bestMilestone.second.roundToInt()} kg·m"
-                    PrMetricKind.WEIGHT -> "TOP WEIGHT" to "${BeastCalculations.round1(bestMilestone.second)} kg"
-                    PrMetricKind.ESTIMATED_1RM -> "EST. 1RM" to "${bestMilestone.second.roundToInt()} kg"
-                    else -> trackingDesc.primaryPrKind.displayLabel.uppercase() to "—"
-                }
                 AscensionStatCard(
-                    label = prLabel,
-                    value = prValue,
+                    label = "EST. 1RM",
+                    value = if (bestEst1Rm > 0.0) "${bestEst1Rm.roundToInt()} kg" else "—",
                     accentColor = colors.spartanGold,
                     modifier = Modifier.weight(1f)
                 )
@@ -331,15 +312,14 @@ fun TrainExerciseDetailSheet(
                     )
                     if (exerciseHistory.isEmpty()) {
                         Text(
-                            text = "No completed working sets logged for ${exercise.name} yet. Log your first set during a session to unlock ${trackingDesc.progressionRuleLabel.lowercase()} history.",
+                            text = "No completed working sets logged for ${exercise.name} yet. Log your first set during a session to unlock progression history and Est. 1RM tracking.",
                             style = MaterialTheme.typography.bodySmall,
                             color = cs.onSurfaceVariant
                         )
                     } else {
                         exerciseHistory.take(8).forEach { set ->
                             val dateLabel = sessionDateMap[set.sessionId] ?: "Session #${set.sessionId}"
-                            val formattedSummary = ExerciseTrackingTypes.formatLoggedSet(set, "KG", exercise)
-                            val prCandidate = ExerciseTrackingTypes.computePrCandidate(set, exercise)
+                            val est1Rm = BeastCalculations.estimated1RmKg(set.weightKg, set.reps)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -347,9 +327,9 @@ fun TrainExerciseDetailSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column {
                                     Text(
-                                        text = formattedSummary + if (set.rir != null && trackingDesc.usesRir) " • RIR ${set.rir}" else "",
+                                        text = "${set.weightKg} kg × ${set.reps} reps • RIR ${set.rir}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = cs.onSurface
@@ -360,18 +340,11 @@ fun TrainExerciseDetailSheet(
                                         color = if (set.isPr) colors.spartanGold else cs.onSurfaceVariant
                                     )
                                 }
-                                if (prCandidate != null && prCandidate.first == PrMetricKind.ESTIMATED_1RM) {
+                                if (est1Rm > 0.0) {
                                     Text(
-                                        text = "Est. 1RM ${prCandidate.second.roundToInt()} kg",
+                                        text = "Est. 1RM ${est1Rm.roundToInt()} kg",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = cs.primary,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                } else if (set.isPr) {
-                                    Text(
-                                        text = "PR",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = colors.spartanGold,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
