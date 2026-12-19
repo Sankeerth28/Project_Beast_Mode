@@ -1,0 +1,19 @@
+{
+  "exerciseId": "bodyweight_glute_bridge",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/bodyweight_glute_bridge.glb",
+  "thumbnailDrawableName": "thumb_ex_bodyweight_glute_bridge",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

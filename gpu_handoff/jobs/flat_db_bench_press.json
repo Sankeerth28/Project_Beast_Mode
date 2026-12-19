@@ -1,0 +1,19 @@
+{
+  "exerciseId": "flat_db_bench_press",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/flat_db_bench_press.glb",
+  "thumbnailDrawableName": "thumb_ex_flat_db_bench_press",
+  "primaryMuscle": "Chest",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

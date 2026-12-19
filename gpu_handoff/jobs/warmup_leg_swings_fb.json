@@ -1,0 +1,19 @@
+{
+  "exerciseId": "warmup_leg_swings_fb",
+  "equipment": "Bodyweight",
+  "motionType": "DYNAMIC_WARMUP",
+  "durationSec": 2.4,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/warmup_leg_swings_fb.glb",
+  "thumbnailDrawableName": "thumb_ex_warmup_leg_swings_fb",
+  "primaryMuscle": "Hamstrings",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,37 @@
+{
+  "exerciseId": "rowing_ergometer_intervals",
+  "equipment": "Rowing Machine",
+  "motionType": "CONDITIONING",
+  "durationSec": 2.4,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/rowing_ergometer_intervals.glb",
+  "thumbnailDrawableName": "thumb_ex_rowing_ergometer_intervals",
+  "primaryMuscle": "Conditioning",
+  "spec": [
+    "catch, drive, finish, recovery",
+    "feet strapped, hips on seat, hands on handle",
+    "rail slider and handle travel independently",
+    "vastus_medialis latissimus_dorsi"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "rowing_ergometer_intervals",
+  "rig": "Human53",
+  "animation": "actions/rowing_ergometer_intervals.blend",
+  "binding": "actions/rowing_ergometer_intervals.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/rowing_ergometer_intervals.glb",
+  "lod": "lod/rowing_ergometer_intervals.glb",
+  "atlas": false
+}

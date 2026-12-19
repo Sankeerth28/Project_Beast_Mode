@@ -1,0 +1,19 @@
+{
+  "exerciseId": "worlds_greatest_stretch",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "MOBILITY_FLOW",
+  "durationSec": 3.8,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/worlds_greatest_stretch.glb",
+  "thumbnailDrawableName": "thumb_ex_worlds_greatest_stretch",
+  "primaryMuscle": "Mobility",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,19 @@
+{
+  "exerciseId": "db_thruster",
+  "equipment": "Dumbbells",
+  "motionType": "REPETITION",
+  "durationSec": 3.4,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/db_thruster.glb",
+  "thumbnailDrawableName": "thumb_ex_db_thruster",
+  "primaryMuscle": "Full Body",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

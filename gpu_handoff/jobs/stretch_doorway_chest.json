@@ -1,0 +1,19 @@
+{
+  "exerciseId": "stretch_doorway_chest",
+  "equipment": "Bodyweight",
+  "motionType": "STATIC_STRETCH_HOLD",
+  "durationSec": 4.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/stretch_doorway_chest.glb",
+  "thumbnailDrawableName": "thumb_ex_stretch_doorway_chest",
+  "primaryMuscle": "Chest",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,19 @@
+{
+  "exerciseId": "activation_band_ext_rotation",
+  "equipment": "Resistance Band",
+  "motionType": "ACTIVATION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/activation_band_ext_rotation.glb",
+  "thumbnailDrawableName": "thumb_ex_activation_band_ext_rotation",
+  "primaryMuscle": "Shoulders",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

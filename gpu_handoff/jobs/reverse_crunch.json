@@ -1,0 +1,19 @@
+{
+  "exerciseId": "reverse_crunch",
+  "equipment": "Bench / Mat",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/reverse_crunch.glb",
+  "thumbnailDrawableName": "thumb_ex_reverse_crunch",
+  "primaryMuscle": "Abs",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

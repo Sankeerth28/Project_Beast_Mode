@@ -1,0 +1,19 @@
+{
+  "exerciseId": "band_seated_row",
+  "equipment": "Resistance Bands",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/band_seated_row.glb",
+  "thumbnailDrawableName": "thumb_ex_band_seated_row",
+  "primaryMuscle": "Mid Back",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

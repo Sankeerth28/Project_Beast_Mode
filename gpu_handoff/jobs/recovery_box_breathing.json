@@ -1,0 +1,19 @@
+{
+  "exerciseId": "recovery_box_breathing",
+  "equipment": "Bodyweight",
+  "motionType": "ISOMETRIC_STATIC_HOLD",
+  "durationSec": 4.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/recovery_box_breathing.glb",
+  "thumbnailDrawableName": "thumb_ex_recovery_box_breathing",
+  "primaryMuscle": "Core",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,46 @@
+{
+  "barbell_back_squat": {
+    "before": {
+      "root": 182.01647,
+      "pelvis": 61.27446,
+      "hand_l": 13.5005,
+      "hand_r": 13.50069,
+      "foot_l": 30.74744,
+      "foot_r": 30.74744,
+      "thigh_l": 0.00032,
+      "thigh_r": 0.00031
+    },
+    "after": {
+      "root": 0.00029,
+      "pelvis": 3.9961,
+      "hand_l": 13.50062,
+      "hand_r": 13.50079,
+      "foot_l": 30.74764,
+      "foot_r": 30.74765,
+      "thigh_l": 0.00048,
+      "thigh_r": 0.00047
+    }
+  },
+  "forearm_plank": {
+    "before": {
+      "root": 165.9748,
+      "pelvis": 60.20867,
+      "hand_l": 5.99937,
+      "hand_r": 5.99919,
+      "foot_l": 33.99841,
+      "foot_r": 33.99832,
+      "thigh_l": 0.00056,
+      "thigh_r": 0.00051
+    },
+    "after": {
+      "root": 0.00029,
+      "pelvis": 5.00476,
+      "hand_l": 5.99974,
+      "hand_r": 5.99958,
+      "foot_l": 33.99843,
+      "foot_r": 33.9983,
+      "thigh_l": 0.00048,
+      "thigh_r": 0.00037
+    }
+  }
+}

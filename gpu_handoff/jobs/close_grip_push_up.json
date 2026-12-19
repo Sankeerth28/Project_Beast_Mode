@@ -1,0 +1,19 @@
+{
+  "exerciseId": "close_grip_push_up",
+  "equipment": "Bodyweight",
+  "motionType": "REPETITION",
+  "durationSec": 2.6,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/close_grip_push_up.glb",
+  "thumbnailDrawableName": "thumb_ex_close_grip_push_up",
+  "primaryMuscle": "Triceps",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

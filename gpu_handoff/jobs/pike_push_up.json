@@ -1,0 +1,19 @@
+{
+  "exerciseId": "pike_push_up",
+  "equipment": "Bodyweight",
+  "motionType": "REPETITION",
+  "durationSec": 2.7,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/pike_push_up.glb",
+  "thumbnailDrawableName": "thumb_ex_pike_push_up",
+  "primaryMuscle": "Shoulders",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

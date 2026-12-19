@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "url": "https://github.com/robin38n/human-muscle-rig/releases/tag/v1.0.0",
+  "releaseSHA256": "323beb73244630bce297f3b8e423d7b04e3327d9fadb7b5c89b82d7627635161",
+  "attribution": "human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).",
+  "entries": {
+    "bodyparts3d": 240,
+    "generated": 14,
+    "mixed": 2
+  },
+  "sourceCommit": "2e08cbe8013a2019b0bf63bb9b53530b9f21a29b"
+}

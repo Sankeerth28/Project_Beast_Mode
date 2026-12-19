@@ -1,0 +1,37 @@
+{
+  "exerciseId": "forearm_plank",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "ISOMETRIC_STATIC_HOLD",
+  "durationSec": 4.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/forearm_plank.glb",
+  "thumbnailDrawableName": "thumb_ex_forearm_plank",
+  "primaryMuscle": "Core",
+  "spec": [
+    "hold with breath motion",
+    "elbows and toes on mat",
+    "static mat",
+    "anatomical labels in reports"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "forearm_plank",
+  "rig": "Human53",
+  "animation": "actions/forearm_plank.blend",
+  "binding": "actions/forearm_plank.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/forearm_plank.glb",
+  "lod": "lod/forearm_plank.glb",
+  "atlas": true
+}

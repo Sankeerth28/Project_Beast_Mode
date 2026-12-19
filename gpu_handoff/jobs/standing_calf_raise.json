@@ -1,0 +1,19 @@
+{
+  "exerciseId": "standing_calf_raise",
+  "equipment": "Calf Machine / Smith",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/standing_calf_raise.glb",
+  "thumbnailDrawableName": "thumb_ex_standing_calf_raise",
+  "primaryMuscle": "Calves",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

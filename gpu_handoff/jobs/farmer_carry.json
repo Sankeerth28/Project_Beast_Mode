@@ -1,0 +1,19 @@
+{
+  "exerciseId": "farmer_carry",
+  "equipment": "Dumbbells",
+  "motionType": "LOCOMOTION",
+  "durationSec": 2.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/farmer_carry.glb",
+  "thumbnailDrawableName": "thumb_ex_farmer_carry",
+  "primaryMuscle": "Full Body",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

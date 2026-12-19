@@ -1,0 +1,19 @@
+{
+  "exerciseId": "warmup_gentle_march_flow",
+  "equipment": "Bodyweight",
+  "motionType": "DYNAMIC_WARMUP",
+  "durationSec": 2.4,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/warmup_gentle_march_flow.glb",
+  "thumbnailDrawableName": "thumb_ex_warmup_gentle_march_flow",
+  "primaryMuscle": "Full Body",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

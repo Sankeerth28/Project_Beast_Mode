@@ -1,0 +1,19 @@
+{
+  "exerciseId": "single_leg_db_rdl",
+  "equipment": "Dumbbells",
+  "motionType": "REPETITION",
+  "durationSec": 3.2,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/single_leg_db_rdl.glb",
+  "thumbnailDrawableName": "thumb_ex_single_leg_db_rdl",
+  "primaryMuscle": "Hamstrings",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

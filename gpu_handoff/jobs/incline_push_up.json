@@ -1,0 +1,19 @@
+{
+  "exerciseId": "incline_push_up",
+  "equipment": "Bodyweight & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 2.6,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/incline_push_up.glb",
+  "thumbnailDrawableName": "thumb_ex_incline_push_up",
+  "primaryMuscle": "Chest",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

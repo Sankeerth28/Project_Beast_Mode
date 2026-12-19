@@ -1,0 +1,19 @@
+{
+  "exerciseId": "kettlebell_db_swing",
+  "equipment": "Dumbbells / Kettlebell",
+  "motionType": "REPETITION",
+  "durationSec": 2.4,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/kettlebell_db_swing.glb",
+  "thumbnailDrawableName": "thumb_ex_kettlebell_db_swing",
+  "primaryMuscle": "Full Body",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

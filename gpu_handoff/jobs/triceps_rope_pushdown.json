@@ -1,0 +1,19 @@
+{
+  "exerciseId": "triceps_rope_pushdown",
+  "equipment": "Cable Stack",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/triceps_rope_pushdown.glb",
+  "thumbnailDrawableName": "thumb_ex_triceps_rope_pushdown",
+  "primaryMuscle": "Triceps",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

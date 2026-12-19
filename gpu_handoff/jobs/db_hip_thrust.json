@@ -1,0 +1,19 @@
+{
+  "exerciseId": "db_hip_thrust",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/db_hip_thrust.glb",
+  "thumbnailDrawableName": "thumb_ex_db_hip_thrust",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

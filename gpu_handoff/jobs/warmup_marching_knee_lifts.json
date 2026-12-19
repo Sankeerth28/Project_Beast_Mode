@@ -1,0 +1,19 @@
+{
+  "exerciseId": "warmup_marching_knee_lifts",
+  "equipment": "Bodyweight",
+  "motionType": "DYNAMIC_WARMUP",
+  "durationSec": 2.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/warmup_marching_knee_lifts.glb",
+  "thumbnailDrawableName": "thumb_ex_warmup_marching_knee_lifts",
+  "primaryMuscle": "Quads",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -1,0 +1,19 @@
+{
+  "exerciseId": "hip_90_90_switches",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "MOBILITY_FLOW",
+  "durationSec": 3.6,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/hip_90_90_switches.glb",
+  "thumbnailDrawableName": "thumb_ex_hip_90_90_switches",
+  "primaryMuscle": "Mobility",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

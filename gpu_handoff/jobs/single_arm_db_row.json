@@ -1,0 +1,19 @@
+{
+  "exerciseId": "single_arm_db_row",
+  "equipment": "Dumbbells & Bench",
+  "motionType": "REPETITION",
+  "durationSec": 2.9,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/single_arm_db_row.glb",
+  "thumbnailDrawableName": "thumb_ex_single_arm_db_row",
+  "primaryMuscle": "Lats",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

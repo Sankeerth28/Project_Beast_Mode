@@ -1,0 +1,19 @@
+{
+  "exerciseId": "side_plank",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "ISOMETRIC_STATIC_HOLD",
+  "durationSec": 4.0,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/side_plank.glb",
+  "thumbnailDrawableName": "thumb_ex_side_plank",
+  "primaryMuscle": "Core",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

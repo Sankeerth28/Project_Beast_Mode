@@ -1,0 +1,19 @@
+{
+  "exerciseId": "cat_cow_mobility",
+  "equipment": "Bodyweight / Mat",
+  "motionType": "MOBILITY_FLOW",
+  "durationSec": 3.4,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/cat_cow_mobility.glb",
+  "thumbnailDrawableName": "thumb_ex_cat_cow_mobility",
+  "primaryMuscle": "Mobility",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

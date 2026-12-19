@@ -1,0 +1,37 @@
+{
+  "exerciseId": "barbell_back_squat",
+  "equipment": "Barbell & Squat Rack",
+  "motionType": "REPETITION",
+  "durationSec": 3.2,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/barbell_back_squat.glb",
+  "thumbnailDrawableName": "thumb_ex_barbell_back_squat",
+  "primaryMuscle": "Quads",
+  "spec": [
+    "stand, descend, return",
+    "sole and bar contact",
+    "shared shaft",
+    "anatomical labels in reports"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "barbell_back_squat",
+  "rig": "Human53",
+  "animation": "actions/barbell_back_squat.blend",
+  "binding": "actions/barbell_back_squat.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/barbell_back_squat.glb",
+  "lod": "lod/barbell_back_squat.glb",
+  "atlas": true
+}

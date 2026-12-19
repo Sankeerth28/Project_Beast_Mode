@@ -1,0 +1,19 @@
+{
+  "exerciseId": "stretch_figure_four_glute",
+  "equipment": "Bodyweight",
+  "motionType": "STATIC_STRETCH_HOLD",
+  "durationSec": 4.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/stretch_figure_four_glute.glb",
+  "thumbnailDrawableName": "thumb_ex_stretch_figure_four_glute",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

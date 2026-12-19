@@ -1,0 +1,19 @@
+{
+  "exerciseId": "step_up_glute_bias",
+  "equipment": "Dumbbells & Box/Bench",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/step_up_glute_bias.glb",
+  "thumbnailDrawableName": "thumb_ex_step_up_glute_bias",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

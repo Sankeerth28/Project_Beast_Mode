@@ -1,0 +1,19 @@
+{
+  "exerciseId": "standing_barbell_ohp",
+  "equipment": "Barbell",
+  "motionType": "REPETITION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "THREE_QUARTER",
+  "assetPath": "models/standing_barbell_ohp.glb",
+  "thumbnailDrawableName": "thumb_ex_standing_barbell_ohp",
+  "primaryMuscle": "Shoulders",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

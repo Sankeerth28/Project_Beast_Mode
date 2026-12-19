@@ -1,0 +1,19 @@
+{
+  "exerciseId": "cable_face_pull",
+  "equipment": "Cable Rope",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/cable_face_pull.glb",
+  "thumbnailDrawableName": "thumb_ex_cable_face_pull",
+  "primaryMuscle": "Rear Delts",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

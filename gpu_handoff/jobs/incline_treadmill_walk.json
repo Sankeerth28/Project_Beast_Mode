@@ -1,0 +1,19 @@
+{
+  "exerciseId": "incline_treadmill_walk",
+  "equipment": "Treadmill / Outdoor Walk",
+  "motionType": "LOCOMOTION",
+  "durationSec": 1.6,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/incline_treadmill_walk.glb",
+  "thumbnailDrawableName": "thumb_ex_incline_treadmill_walk",
+  "primaryMuscle": "Conditioning",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

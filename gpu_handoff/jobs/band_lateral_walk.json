@@ -1,0 +1,19 @@
+{
+  "exerciseId": "band_lateral_walk",
+  "equipment": "Resistance Bands",
+  "motionType": "LOCOMOTION",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "FRONT",
+  "assetPath": "models/band_lateral_walk.glb",
+  "thumbnailDrawableName": "thumb_ex_band_lateral_walk",
+  "primaryMuscle": "Glutes",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

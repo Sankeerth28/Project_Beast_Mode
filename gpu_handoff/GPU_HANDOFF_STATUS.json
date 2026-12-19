@@ -1,0 +1,56 @@
+{
+  "base": "bf4cfe8c2d0ca0fa0614013a4de5b636c320c7d1",
+  "syncBaseline": "2e08cbe8013a2019b0bf63bb9b53530b9f21a29b",
+  "bundleSync": "0c1bb7d9453fdcdadb2047bdb8e590ac7cf84c0b",
+  "bundleGpu": "ca38a872342a207797d05f2eea5bd4a8be5696c8",
+  "android": {
+    "version": "2.4.4-beta",
+    "versionCode": 21,
+    "room": 9,
+    "modified": false
+  },
+  "jobs": {
+    "candidate": 8,
+    "blocked": 115,
+    "approved": 0
+  },
+  "releaseBlocked": [
+    "InBody privacy",
+    "restored cloud consent",
+    "actual duration integrity"
+  ],
+  "deviceVerified": false,
+  "professionalReview": false,
+  "cloudCopyVerified": false,
+  "originalKitFiles": 39,
+  "originalKitBytes": 2387129210,
+  "restoreOrder": [
+    "BEAST_MODE_3D_MASTER_G4_review02.zip",
+    "BEAST_MODE_3D_MASTER_G4_review03.zip",
+    "BEAST_MODE_3D_MASTER_FINAL_GPU_HANDOFF.zip",
+    "BEAST_MODE_3D_GPU_EXIT_DELTA.zip"
+  ],
+  "tools": {
+    "numpy": "2.3.5",
+    "Pillow": "11.3.0",
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128"
+  },
+  "blender": "4.5.17 LTS",
+  "registration": "control origins only",
+  "categories": {
+    "A": "Android source and configuration",
+    "B": "Existing runtime resources",
+    "C": "Tools, documentation, manifests and records",
+    "D": "Private master recovery kits",
+    "E": "Private historical archives and bundle",
+    "F": "Excluded private or unresolved inputs",
+    "G": "Experimental review only"
+  },
+  "excludedF": [
+    "signing material",
+    "personal data",
+    "unresolved third-party concept assets",
+    "credentials and private configuration"
+  ]
+}

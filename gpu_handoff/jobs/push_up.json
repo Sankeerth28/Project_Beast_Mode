@@ -1,0 +1,37 @@
+{
+  "exerciseId": "push_up",
+  "equipment": "Bodyweight",
+  "motionType": "REPETITION",
+  "durationSec": 2.6,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/push_up.glb",
+  "thumbnailDrawableName": "thumb_ex_push_up",
+  "primaryMuscle": "Chest",
+  "spec": [
+    "high, low, high",
+    "palms and toes fixed, trunk straight",
+    "floor",
+    "pectoralis_major triceps_brachii"
+  ],
+  "status": "candidate",
+  "steps": [],
+  "completed": [
+    "motion",
+    "render",
+    "export",
+    "structural",
+    "sampled playback"
+  ],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "clip": "push_up",
+  "rig": "Human53",
+  "animation": "actions/push_up.blend",
+  "binding": "actions/push_up.json",
+  "diagnostics": "reports/contact.json",
+  "mobile": "exchange/push_up.glb",
+  "lod": "lod/push_up.glb",
+  "atlas": false
+}

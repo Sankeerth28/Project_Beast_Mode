@@ -1,0 +1,19 @@
+{
+  "exerciseId": "leg_extension",
+  "equipment": "Leg Extension Machine",
+  "motionType": "REPETITION",
+  "durationSec": 2.8,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/leg_extension.glb",
+  "thumbnailDrawableName": "thumb_ex_leg_extension",
+  "primaryMuscle": "Quads",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}

@@ -29,6 +29,7 @@
 ---
 
 ## Workstation build · v2.4.4-beta (21)
+> **Review branch only.** See the [GPU handoff](gpu_handoff/README.md) for eight experimental exercise pairs, two registration trials and 123 job records. No Android runtime assets changed. Release remains blocked pending independent verification of InBody privacy, consent restoration and actual workout durations.
 
 [Warrior Mastercraft](docs/STAGE_C4_WARRIOR_MASTERCRAFT_INTEGRATION_REPORT.md) is experimental and limited to the Level 3 Warrior in God Ascension. The other 29 configurations retain their fallback artwork. Physical device approval is pending.
 

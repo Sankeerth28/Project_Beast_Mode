@@ -1,0 +1,19 @@
+{
+  "exerciseId": "warmup_ankle_mobility",
+  "equipment": "Bodyweight",
+  "motionType": "DYNAMIC_WARMUP",
+  "durationSec": 3.0,
+  "defaultCameraPreset": "SIDE",
+  "assetPath": "models/warmup_ankle_mobility.glb",
+  "thumbnailDrawableName": "thumb_ex_warmup_ankle_mobility",
+  "primaryMuscle": "Calves",
+  "spec": null,
+  "status": "blocked",
+  "steps": [],
+  "completed": [],
+  "reference": "No exercise-specific source verified. See science for historical audits.",
+  "deviceVerified": false,
+  "professionalReview": false,
+  "approved": false,
+  "animation": null
+}
