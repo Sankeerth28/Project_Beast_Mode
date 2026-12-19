@@ -151,6 +151,9 @@ enum class StageCoverageStatus(val label: String) {
     COMPLETED_PILOT("3D Animated Pilot"),
     COMPLETED_STAGE_B("3D Animated Model"),
     COMPLETED_STAGE_C("3D Animated Model"),
+    COMPLETED_STAGE_D("3D Animated Model"),
+    COMPLETED_STAGE_E("3D Animated Model"),
+    COMPLETED_STAGE_F_PREP_RECOVERY("3D Prep & Recovery Model"),
     PENDING_STAGE_D("Planned — Stage D"),
     PENDING_STAGE_E("Planned — Stage E")
 }
@@ -203,8 +206,14 @@ object Exercise3DAssetManifest {
     const val PRESERVED_PILOT_COUNT = 6
     const val STAGE_B_ADDED_COUNT = 21
     const val STAGE_C_ADDED_COUNT = 23
-    const val COMPLETED_ANIMATED_COUNT = 50
-    const val PENDING_EXERCISES_COUNT = 46
+    const val STAGE_D_ADDED_COUNT = 25
+    const val STAGE_E_ADDED_COUNT = 21
+    const val ORIGINAL_COMPLETED_ANIMATED_COUNT = 96
+    const val COMPLETED_ANIMATED_COUNT = 96
+    const val PENDING_EXERCISES_COUNT = 0
+    const val STAGE_F_ADDED_COUNT = 27
+    const val REUSED_ORIGINAL_96_COUNT = 12
+    const val EXPANDED_TOTAL_ANIMATED_COUNT = 123
     const val MANIFEST_ASSET_PATH = "models/exercise_3d_manifest.json"
 
     val originalPilotIds: Set<String> = setOf(
@@ -711,7 +720,30 @@ object Exercise3DAssetManifest {
             "thumb_ex_band_bicep_curl", 15777, CameraPreset.THREE_QUARTER, 0.05f,
             StageCoverageStatus.COMPLETED_STAGE_C
         )
-    )
+    ).apply {
+        putAll(
+            Exercise3DStageDEManifestEntries.buildStageDAndESpecs {
+                    id, name, grp, path, size, tris, nodes, clip, ch, dur, prim, sec, thumb, tSize, cam, camY, status ->
+                buildSpec(
+                    id, name, grp, path, size, tris, nodes, clip, ch, dur, prim, sec, thumb, tSize, cam, camY, status
+                )
+            }
+        )
+    }
+
+    private val stageFAssetsByExerciseId: Map<String, Exercise3DAssetSpec> =
+        Exercise3DStageFManifestEntries.buildStageFSpecs {
+                id, name, grp, path, size, tris, nodes, clip, ch, dur, prim, sec, thumb, tSize, cam, camY, status ->
+            buildSpec(
+                id, name, grp, path, size, tris, nodes, clip, ch, dur, prim, sec, thumb, tSize, cam, camY, status
+            )
+        }
+
+    private val expandedAssetsByExerciseId: Map<String, Exercise3DAssetSpec> =
+        LinkedHashMap<String, Exercise3DAssetSpec>(assetsByExerciseId.size + stageFAssetsByExerciseId.size).apply {
+            putAll(assetsByExerciseId)
+            putAll(stageFAssetsByExerciseId)
+        }
 
     val stageBExerciseIds: Set<String> = assetsByExerciseId.values
         .filter { it.stageStatus == StageCoverageStatus.COMPLETED_STAGE_B }
@@ -723,15 +755,38 @@ object Exercise3DAssetManifest {
         .map { it.exerciseId }
         .toSet()
 
-    fun specFor(exerciseId: String): Exercise3DAssetSpec? = assetsByExerciseId[exerciseId]
+    val stageDExerciseIds: Set<String> = assetsByExerciseId.values
+        .filter { it.stageStatus == StageCoverageStatus.COMPLETED_STAGE_D }
+        .map { it.exerciseId }
+        .toSet()
 
-    fun hasAsset(exerciseId: String): Boolean = assetsByExerciseId.containsKey(exerciseId)
+    val stageEExerciseIds: Set<String> = assetsByExerciseId.values
+        .filter { it.stageStatus == StageCoverageStatus.COMPLETED_STAGE_E }
+        .map { it.exerciseId }
+        .toSet()
+
+    val stageFExerciseIds: Set<String> = stageFAssetsByExerciseId.keys
+
+    val originalCatalog96Ids: Set<String> = assetsByExerciseId.keys
+
+    /** Resolves ANY of the 123 unique animated models (96 original catalog + 27 Stage F4 prep/recovery). */
+    fun specFor(exerciseId: String): Exercise3DAssetSpec? = expandedAssetsByExerciseId[exerciseId]
+
+    fun hasAsset(exerciseId: String): Boolean = expandedAssetsByExerciseId.containsKey(exerciseId)
 
     fun isPreservedPilot(exerciseId: String): Boolean = exerciseId in originalPilotIds
 
+    /** Original 96/96 catalog assets (strictly separated from Stage F4 expansion). */
     fun allAssets(): List<Exercise3DAssetSpec> = assetsByExerciseId.values.toList()
 
+    /** Full expanded 123/123 deduplicated animated library (96 original + 27 Stage F4 prep/recovery). */
+    fun allExpandedAssets(): List<Exercise3DAssetSpec> = expandedAssetsByExerciseId.values.toList()
+
+    /** Original 96/96 GLB storage footprint in bytes. */
     fun totalBundledGlbBytes(): Long = assetsByExerciseId.values.sumOf { it.fileSizeBytes.toLong() }
+
+    /** Expanded 123/123 GLB storage footprint in bytes. */
+    fun totalExpandedBundledGlbBytes(): Long = expandedAssetsByExerciseId.values.sumOf { it.fileSizeBytes.toLong() }
 
     /**
      * Maps ONLY exercises with an actual model-derived bundled PNG thumbnail in `res/drawable-nodpi/`
@@ -791,7 +846,8 @@ object Exercise3DAssetManifest {
         "ez_bar_bicep_curl" -> R.drawable.thumb_ex_ez_bar_bicep_curl
         "cable_bicep_curl" -> R.drawable.thumb_ex_cable_bicep_curl
         "band_bicep_curl" -> R.drawable.thumb_ex_band_bicep_curl
-        else -> null
+        else -> Exercise3DStageDEManifestEntries.thumbnailResIdForStageDAndE(exerciseId)
+            ?: Exercise3DStageFManifestEntries.thumbnailResIdForStageF(exerciseId)
     }
 }
 

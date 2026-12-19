@@ -1,26 +1,39 @@
 package com.example.ui
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
-import android.graphics.BitmapFactory
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.core.AiNutritionEngine
 import com.example.core.AscensionEngine
 import com.example.core.BeastCalculations
+import com.example.core.BodySide
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
+import com.example.core.ExerciseTimerEngine
+import com.example.core.ExerciseTimerMode
+import com.example.core.ExerciseTrackingType
+import com.example.core.ExerciseTrackingTypes
+import com.example.core.FuelScannerIntelligence
+import com.example.core.InBodyScannerEngine
 import com.example.core.PersonalizationEngine
 import com.example.core.PersonalizedWorkoutGenerator
 import com.example.core.WomensHealthEngine
 import com.example.data.BeastRepository
+import com.example.data.ai.BeastAiNutritionService
 import com.example.data.ai.BeastCoachEngine
 import com.example.data.ai.CoachContextSnapshot
 import com.example.data.backup.BackupExportManager
 import com.example.data.db.*
 import com.example.data.health.BeastHealthConnectManager
+import com.example.data.logging.BeastCentralLoggingService
+import com.example.data.nutrition.BarcodeProductLookupService
 import com.example.notifications.BeastNotificationHelper
 import com.example.notifications.BeastReminderScheduler
+import com.example.ui.scanner.FuelImagePipeline
+import com.example.ui.scanner.InBodyDocumentPipeline
 import com.example.widgets.BeastWidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +88,9 @@ enum class BeastRoute(val label: String) {
     GYM_PREP("Gym Preparation"),
     // 5.5 Universal Personalization & Opt-In Women's Health
     PERSONALIZATION("Personalization Engine"),
-    WOMENS_HEALTH("Goddess Health & Performance")
+    WOMENS_HEALTH("Goddess Health & Performance"),
+    // 7.0 Ascension 4.0 Automation Control Centre
+    AUTOMATION_CENTRE("Automation & Controls")
 }
 
 data class BeastAppState(
@@ -136,7 +151,27 @@ data class BeastAppState(
     val nutritionTargetHistory: List<NutritionTargetHistoryEntity> = emptyList(),
     val menstrualCycles: List<MenstrualCycleEntity> = emptyList(),
     val wellnessSymptomLogs: List<WellnessSymptomLogEntity> = emptyList(),
-    val womensWellnessPreferences: WomensWellnessPreferencesEntity? = null
+    val womensWellnessPreferences: WomensWellnessPreferencesEntity? = null,
+    // 6.0 Beast Intelligence, AI Nutrition & Instant Logging state
+    val savedMealCombos: List<SavedMealComboEntity> = emptyList(),
+    val packagedFoodBarcodes: List<PackagedFoodBarcodeEntity> = emptyList(),
+    // 5.8F Prime, Train, Recover & Beast Guardian state
+    val bodyDiscomfortReports: List<BodyDiscomfortReportEntity> = emptyList(),
+    val workoutReadinessCheckins: List<WorkoutReadinessCheckinEntity> = emptyList(),
+    val workoutLifecycleLogs: List<WorkoutLifecycleLogEntity> = emptyList(),
+    val activeLifecyclePhase: String = "READINESS",
+    val activeSessionStoppedForSafety: Boolean = false,
+    // 7.0 Ascension 4.0 Living 3D Characters, RPG Progression & Intelligent Automation state
+    val characterLoadout: CharacterEquipmentLoadoutEntity = CharacterEquipmentLoadoutEntity(),
+    val warriorHelmetEnabled: Boolean = true,
+    val unlockedCosmetics: List<UnlockedCosmeticEntity> = emptyList(),
+    val skillTreeNodes: List<SkillTreeNodeEntity> = emptyList(),
+    val rpgQuests: List<RpgQuestEntity> = emptyList(),
+    val rpgCampaigns: List<RpgCampaignEntity> = emptyList(),
+    val rpgRewardEvents: List<RpgRewardEventEntity> = emptyList(),
+    val automationPreferences: AutomationPreferencesEntity = AutomationPreferencesEntity(),
+    // 6.3 Persistent Exercise Timers
+    val exerciseTimerStates: List<ExerciseTimerStateEntity> = emptyList()
 )
 
 class BeastViewModel(application: Application) : AndroidViewModel(application) {
@@ -144,13 +179,40 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     private val database = BeastDatabase.getInstance(application)
     val repository = BeastRepository(database.dao(), database)
     private val coachEngine = BeastCoachEngine()
+    private val aiNutritionService = BeastAiNutritionService()
+    val centralLoggingService = BeastCentralLoggingService(application, repository)
     private var lastAiCallAtMs: Long = 0L
 
-    private val _state = MutableStateFlow(BeastAppState())
+    private val _state = MutableStateFlow(
+        BeastAppState(
+            warriorHelmetEnabled = com.example.data.logging.WidgetPreferencesStore.isWarriorHelmetEnabled(application)
+        )
+    )
     val state: StateFlow<BeastAppState> = _state.asStateFlow()
 
     private val _coachUiState = MutableStateFlow<CoachUiState>(CoachUiState.Idle)
     val coachUiState: StateFlow<CoachUiState> = _coachUiState.asStateFlow()
+
+    // Phase 6 AI Meal Preview & Quick Undo UI state
+    private val _pendingAiMealReview = MutableStateFlow<AiNutritionEngine.ParsedMealReview?>(null)
+    val pendingAiMealReview: StateFlow<AiNutritionEngine.ParsedMealReview?> = _pendingAiMealReview.asStateFlow()
+
+    private val _aiMealStatusMessage = MutableStateFlow("")
+    val aiMealStatusMessage: StateFlow<String> = _aiMealStatusMessage.asStateFlow()
+
+    private val _aiMealLoading = MutableStateFlow(false)
+    val aiMealLoading: StateFlow<Boolean> = _aiMealLoading.asStateFlow()
+    private val _pendingBarcodeLookup = MutableStateFlow<BarcodeProductLookupService.ProductLookupResult?>(null)
+    val pendingBarcodeLookup: StateFlow<BarcodeProductLookupService.ProductLookupResult?> = _pendingBarcodeLookup.asStateFlow()
+    private val _pendingDetailedOcrLabel = MutableStateFlow<FuelScannerIntelligence.DetailedNutritionLabel?>(null)
+    val pendingDetailedOcrLabel: StateFlow<FuelScannerIntelligence.DetailedNutritionLabel?> = _pendingDetailedOcrLabel.asStateFlow()
+
+    // Phase 7A — Confirmed event-driven 3D character animation reaction trigger
+    private val _activeCharacterReactionClip = MutableStateFlow<com.example.ui.character.Character3DAnimationClip?>(null)
+    val activeCharacterReactionClip: StateFlow<com.example.ui.character.Character3DAnimationClip?> = _activeCharacterReactionClip.asStateFlow()
+
+    private val _quickLogUndoAvailable = MutableStateFlow(false)
+    val quickLogUndoAvailable: StateFlow<Boolean> = _quickLogUndoAvailable.asStateFlow()
 
     private val _snackbarMessage = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessage: SharedFlow<String> = _snackbarMessage.asSharedFlow()
@@ -276,6 +338,20 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.menstrualCycles.collect { v -> _state.update { it.copy(menstrualCycles = v) } } }
         viewModelScope.launch { repository.wellnessSymptomLogs.collect { v -> _state.update { it.copy(wellnessSymptomLogs = v) } } }
         viewModelScope.launch { repository.womensWellnessPreferences.collect { v -> _state.update { it.copy(womensWellnessPreferences = v) } } }
+        viewModelScope.launch { repository.savedMealCombos.collect { v -> _state.update { it.copy(savedMealCombos = v) } } }
+        viewModelScope.launch { repository.packagedFoodBarcodes.collect { v -> _state.update { it.copy(packagedFoodBarcodes = v) } } }
+        viewModelScope.launch { repository.bodyDiscomfortReports.collect { v -> _state.update { it.copy(bodyDiscomfortReports = v) } } }
+        viewModelScope.launch { repository.workoutReadinessCheckins.collect { v -> _state.update { it.copy(workoutReadinessCheckins = v) } } }
+        viewModelScope.launch { repository.workoutLifecycleLogs.collect { v -> _state.update { it.copy(workoutLifecycleLogs = v) } } }
+        // Phase 7 Room v8 streams
+        viewModelScope.launch { repository.characterLoadout.collect { v -> if (v != null) _state.update { it.copy(characterLoadout = v) } } }
+        viewModelScope.launch { repository.unlockedCosmetics.collect { v -> _state.update { it.copy(unlockedCosmetics = v) } } }
+        viewModelScope.launch { repository.skillTreeNodes.collect { v -> _state.update { it.copy(skillTreeNodes = v) } } }
+        viewModelScope.launch { repository.rpgQuests.collect { v -> _state.update { it.copy(rpgQuests = v) } } }
+        viewModelScope.launch { repository.rpgCampaigns.collect { v -> _state.update { it.copy(rpgCampaigns = v) } } }
+        viewModelScope.launch { repository.rpgRewardEvents.collect { v -> _state.update { it.copy(rpgRewardEvents = v) } } }
+        viewModelScope.launch { repository.automationPreferences.collect { v -> if (v != null) _state.update { it.copy(automationPreferences = v) } } }
+        viewModelScope.launch { repository.exerciseTimerStates.collect { v -> _state.update { it.copy(exerciseTimerStates = v) } } }
     }
 
     private fun refreshWidgets() {
@@ -793,6 +869,11 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             val newCompleted = !set.isCompleted
+            val exercise = repository.dao.getExercisesOnce().firstOrNull { it.id == set.exerciseId }
+            if (newCompleted && ExerciseTrackingTypes.requiresActualDuration(set, exercise)) {
+                notify("Enter or record the actual exercise duration before completing this set.")
+                return@launch
+            }
             repository.dao.updateSet(set.copy(isCompleted = newCompleted, timestamp = now))
             if (newCompleted) {
                 repository.dao.updateSession(
@@ -839,6 +920,14 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val current = repository.dao.getSetsForSessionOnce(sessionId)
             val nextOrder = (current.maxOfOrNull { it.exerciseOrder } ?: -1) + 1
+            val type = ExerciseTrackingTypes.resolveForExercise(exercise)
+            val desc = ExerciseTrackingTypes.descriptorFor(type)
+            val defaultDur = ExerciseTrackingTypes.defaultDurationFor(exercise, type)
+            val defaultSide = if (ExerciseTrackingTypes.defaultUnilateralFor(exercise, type)) {
+                BodySide.BOTH.key
+            } else {
+                BodySide.NONE.key
+            }
             val sets = (1..2).map { s ->
                 WorkoutSetEntity(
                     sessionId = sessionId,
@@ -848,19 +937,23 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                     loadType = exercise.loadType,
                     exerciseOrder = nextOrder,
                     setNumber = s,
-                    targetRepMin = 8,
-                    targetRepMax = 12,
+                    targetRepMin = if (desc.usesReps) 8 else 0,
+                    targetRepMax = if (desc.usesReps) 12 else 0,
                     weightKg = 0.0,
-                    reps = 10,
-                    rir = 2
+                    reps = if (desc.usesReps && !desc.repsOptional) 10 else 0,
+                    rir = if (desc.usesRir) 2 else null,
+                    trackingType = type.key,
+                    targetDurationSec = defaultDur,
+                    side = defaultSide
                 )
             }
             repository.dao.insertSets(sets)
-            notify("Added ${exercise.name} to workout.")
+            notify("Added ${exercise.name} (${desc.shortBadge}) to workout.")
         }
     }
 
     fun deleteWorkoutSet(set: WorkoutSetEntity) = viewModelScope.launch {
+        repository.dao.deleteExerciseTimerState(ExerciseTimerEngine.createKey(set.sessionId, set.id))
         repository.dao.deleteSet(set)
     }
 
@@ -907,6 +1000,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             val finished = repository.finishWorkoutSession(sessionId, notes)
             BeastNotificationHelper.cancelOngoingWorkoutNotification(getApplication())
             if (finished != null) {
+                repository.dao.clearExerciseTimerStatesForSession(sessionId)
                 repository.evaluateAndUnlockGymAchievements(finished.localDate)
                 val existingAttendance = repository.dao.getGymAttendanceOnce()
                 val alreadyLoggedForSession = existingAttendance.any {
@@ -919,9 +1013,202 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             refreshWidgets()
             onFinished(finished)
             if (finished != null) {
-                notify("Workout saved! ${finished.totalWorkingSets} sets • ${finished.totalVolumeKg.roundToInt()} kg tonnage.")
+                val summary = if (finished.totalVolumeKg > 0.0) {
+                    "Workout saved! ${finished.totalWorkingSets} sets • ${finished.totalVolumeKg.roundToInt()} kg tonnage."
+                } else {
+                    "Workout saved! ${finished.totalWorkingSets} sets completed."
+                }
+                notify(summary)
             }
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 6.3B — PERSISTENT TIMESTAMP-BASED EXERCISE TIMER ACTIONS
+    // -------------------------------------------------------------------------
+
+    private fun buildDefaultExerciseTimer(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity?,
+        modeOverride: ExerciseTimerMode? = null,
+        targetSecOverride: Int? = null,
+        autoSwitchSide: Boolean? = null,
+        soundEnabled: Boolean? = null,
+        hapticEnabled: Boolean? = null
+    ): ExerciseTimerStateEntity {
+        val type = ExerciseTrackingTypes.resolveForSet(set, exercise)
+        val desc = ExerciseTrackingTypes.descriptorFor(type)
+        val key = ExerciseTimerEngine.createKey(set.sessionId, set.id)
+        val resolvedMode = modeOverride ?: if (!desc.supportsTimer) {
+            ExerciseTimerMode.COUNTDOWN
+        } else {
+            desc.defaultTimerMode
+        }
+        val target = (targetSecOverride ?: set.targetDurationSec ?: set.durationSec
+            ?: ExerciseTrackingTypes.defaultDurationFor(exercise, type)
+            ?: 45).coerceAtLeast(5)
+        val isUnilateral = type == ExerciseTrackingType.UNILATERAL_TIMED ||
+            set.side == BodySide.LEFT.key || set.side == BodySide.RIGHT.key || set.side == BodySide.BOTH.key ||
+            (exercise?.isUnilateral == true && desc.supportsTimer)
+        val initialSide = if (isUnilateral) BodySide.LEFT.key else BodySide.NONE.key
+        val settings = _state.value.settings
+        return ExerciseTimerStateEntity(
+            timerKey = key,
+            sessionId = set.sessionId,
+            setId = set.id,
+            exerciseId = set.exerciseId,
+            mode = resolvedMode.key,
+            targetSec = target,
+            elapsedBeforePauseMs = 0L,
+            startedAtMs = null,
+            isRunning = false,
+            currentSide = initialSide,
+            leftElapsedSec = set.leftDurationSec ?: 0,
+            rightElapsedSec = set.rightDurationSec ?: 0,
+            autoSwitchSide = autoSwitchSide ?: isUnilateral,
+            soundEnabled = soundEnabled ?: settings.notificationSoundEnabled,
+            hapticEnabled = hapticEnabled ?: settings.notificationVibrateEnabled
+        )
+    }
+
+    fun startOrResumeExerciseTimer(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity?,
+        modeOverride: ExerciseTimerMode? = null,
+        targetSecOverride: Int? = null
+    ) = viewModelScope.launch {
+        val key = ExerciseTimerEngine.createKey(set.sessionId, set.id)
+        val existing = repository.dao.getExerciseTimerStateByKey(key)
+            ?: buildDefaultExerciseTimer(set, exercise, modeOverride, targetSecOverride)
+        val updatedBase = existing.copy(
+            mode = modeOverride?.key ?: existing.mode,
+            targetSec = targetSecOverride ?: existing.targetSec
+        )
+        repository.dao.upsertExerciseTimerState(ExerciseTimerEngine.startOrResume(updatedBase))
+    }
+
+    fun pauseExerciseTimer(timerKey: String) = viewModelScope.launch {
+        val existing = repository.dao.getExerciseTimerStateByKey(timerKey) ?: return@launch
+        repository.dao.upsertExerciseTimerState(ExerciseTimerEngine.pause(existing))
+    }
+
+    fun resetExerciseTimer(timerKey: String) = viewModelScope.launch {
+        val existing = repository.dao.getExerciseTimerStateByKey(timerKey) ?: return@launch
+        repository.dao.upsertExerciseTimerState(ExerciseTimerEngine.reset(existing))
+    }
+
+    fun setExerciseTimerMode(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity?,
+        mode: ExerciseTimerMode
+    ) = viewModelScope.launch {
+        val key = ExerciseTimerEngine.createKey(set.sessionId, set.id)
+        val existing = repository.dao.getExerciseTimerStateByKey(key)
+            ?: buildDefaultExerciseTimer(set, exercise, modeOverride = mode)
+        val paused = if (existing.isRunning) ExerciseTimerEngine.pause(existing) else existing
+        repository.dao.upsertExerciseTimerState(paused.copy(mode = mode.key, updatedAt = System.currentTimeMillis()))
+    }
+
+    fun adjustExerciseTimerTarget(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity?,
+        deltaSec: Int
+    ) = viewModelScope.launch {
+        val key = ExerciseTimerEngine.createKey(set.sessionId, set.id)
+        val existing = repository.dao.getExerciseTimerStateByKey(key)
+            ?: buildDefaultExerciseTimer(set, exercise)
+        val nextTarget = (existing.targetSec + deltaSec).coerceIn(5, 7200)
+        repository.dao.upsertExerciseTimerState(
+            existing.copy(targetSec = nextTarget, updatedAt = System.currentTimeMillis())
+        )
+        repository.dao.updateSet(set.copy(targetDurationSec = nextTarget, timestamp = System.currentTimeMillis()))
+    }
+
+    fun switchExerciseTimerSide(timerKey: String, continueRunning: Boolean = true) = viewModelScope.launch {
+        val existing = repository.dao.getExerciseTimerStateByKey(timerKey) ?: return@launch
+        val next = ExerciseTimerEngine.switchLeftToRight(existing, continueRunning = continueRunning)
+        repository.dao.upsertExerciseTimerState(next)
+    }
+
+    fun toggleExerciseTimerAutoSwitch(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity?
+    ) = viewModelScope.launch {
+        val key = ExerciseTimerEngine.createKey(set.sessionId, set.id)
+        val existing = repository.dao.getExerciseTimerStateByKey(key)
+            ?: buildDefaultExerciseTimer(set, exercise)
+        repository.dao.upsertExerciseTimerState(
+            existing.copy(autoSwitchSide = !existing.autoSwitchSide, updatedAt = System.currentTimeMillis())
+        )
+    }
+
+    fun toggleExerciseTimerSound(
+        set: WorkoutSetEntity,
+        exercise: ExerciseEntity?
+    ) = viewModelScope.launch {
+        val key = ExerciseTimerEngine.createKey(set.sessionId, set.id)
+        val existing = repository.dao.getExerciseTimerStateByKey(key)
+            ?: buildDefaultExerciseTimer(set, exercise)
+        repository.dao.upsertExerciseTimerState(
+            existing.copy(soundEnabled = !existing.soundEnabled, updatedAt = System.currentTimeMillis())
+        )
+    }
+
+    fun commitExerciseTimerToSet(
+        set: WorkoutSetEntity,
+        session: WorkoutSessionEntity,
+        timerKey: String,
+        actualSec: Int,
+        leftSec: Int? = null,
+        rightSec: Int? = null,
+        restSec: Int = 0
+    ) = viewModelScope.launch {
+        val now = System.currentTimeMillis()
+        val existing = repository.dao.getExerciseTimerStateByKey(timerKey)
+        if (existing != null) {
+            repository.dao.upsertExerciseTimerState(ExerciseTimerEngine.pause(existing, now))
+        }
+        val cleanActual = actualSec.coerceAtLeast(0)
+        val updatedSet = if (leftSec != null || rightSec != null) {
+            val l = leftSec ?: set.leftDurationSec ?: 0
+            val r = rightSec ?: set.rightDurationSec ?: 0
+            set.copy(
+                leftDurationSec = l.takeIf { it > 0 } ?: set.leftDurationSec,
+                rightDurationSec = r.takeIf { it > 0 } ?: set.rightDurationSec,
+                durationSec = (l + r).takeIf { it > 0 } ?: cleanActual,
+                isCompleted = true,
+                timestamp = now
+            )
+        } else {
+            set.copy(
+                durationSec = cleanActual.takeIf { it > 0 },
+                isCompleted = true,
+                timestamp = now
+            )
+        }
+        val exercise = repository.dao.getExercisesOnce().firstOrNull { it.id == set.exerciseId }
+        if ((updatedSet.durationSec ?: 0) <= 0 || ExerciseTrackingTypes.requiresActualDuration(updatedSet, exercise)) {
+            repository.dao.updateSet(updatedSet.copy(isCompleted = false))
+            notify("Record the remaining actual exercise duration before completing this set.")
+            return@launch
+        }
+        repository.dao.updateSet(updatedSet)
+        if (restSec > 0) {
+            repository.dao.updateSession(
+                session.copy(
+                    restTimerEndAtMs = now + restSec * 1000L,
+                    restTimerDurationSec = restSec
+                )
+            )
+        }
+    }
+
+    fun upsertPhaseTimerState(state: ExerciseTimerStateEntity) = viewModelScope.launch {
+        repository.dao.upsertExerciseTimerState(state)
+    }
+
+    fun deleteExerciseTimerState(timerKey: String) = viewModelScope.launch {
+        repository.dao.deleteExerciseTimerState(timerKey)
     }
 
     fun addCustomExercise(exercise: ExerciseEntity) = viewModelScope.launch {
@@ -960,12 +1247,19 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     fun logFood(food: FoodItemEntity, mealCategory: String, quantity: Double, isRaw: Boolean, dateIso: String = DateUtils.todayIso()) {
         viewModelScope.launch {
             repository.logFoodItem(food, mealCategory, quantity, isRaw, dateIso)
+            withContext(Dispatchers.IO) {
+                centralLoggingService.reconcileAndSyncNutritionForDate(dateIso, "Logged ${food.name}")
+            }
             notify("Logged ${food.name}.")
         }
     }
 
     fun deleteFoodLog(log: FoodLogEntity) = viewModelScope.launch {
         repository.dao.deleteFoodLog(log)
+        withContext(Dispatchers.IO) {
+            centralLoggingService.reconcileAndSyncNutritionForDate(log.localDate, "Deleted ${log.foodName}")
+        }
+        notify("Removed ${log.foodName}.")
     }
 
     fun toggleFoodFavourite(food: FoodItemEntity) = viewModelScope.launch {
@@ -990,6 +1284,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     fun logRecipe(recipe: RecipeEntity, servings: Double = 1.0, mealCategory: String = recipe.mealCategory, dateIso: String = DateUtils.todayIso()) {
         viewModelScope.launch {
             repository.logRecipe(recipe, servings, mealCategory, dateIso)
+            withContext(Dispatchers.IO) {
+                centralLoggingService.reconcileAndSyncNutritionForDate(dateIso, "Logged ${recipe.name}")
+            }
             notify("Logged ${recipe.name} (${servings} srv).")
         }
     }
@@ -997,6 +1294,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     fun logMealTemplate(template: MealTemplateEntity, dateIso: String = DateUtils.todayIso()) {
         viewModelScope.launch {
             repository.logMealTemplate(template, dateIso)
+            withContext(Dispatchers.IO) {
+                centralLoggingService.reconcileAndSyncNutritionForDate(dateIso, "Logged ${template.name}")
+            }
             notify("Logged ${template.name} (+${template.totalProteinG.roundToInt()}g protein).")
         }
     }
@@ -1037,6 +1337,51 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     fun saveInBodyReport(report: InBodyReportEntity) = viewModelScope.launch {
         repository.dao.insertInBodyReport(report)
         notify("InBody report saved (${report.testDate}).")
+    }
+
+    fun checkInBodyConflict(
+        candidate: InBodyReportEntity,
+        ignoreId: Long = 0L
+    ): InBodyScannerEngine.DuplicateCheckResult =
+        InBodyScannerEngine.detectDuplicateOrConflict(
+            candidate = candidate,
+            existingReports = _state.value.inBodyReports,
+            ignoreReportId = ignoreId
+        )
+
+    fun saveInBodyScanAtomic(
+        report: InBodyReportEntity,
+        attachBitmap: Bitmap? = null,
+        syncToMeasurements: Boolean = false,
+        replaceExistingId: Long? = null,
+        onComplete: (BeastCentralLoggingService.LogActionResult) -> Unit = {}
+    ) = viewModelScope.launch {
+        val res = withContext(Dispatchers.IO) {
+            val savedPhotoPath = if (attachBitmap != null) {
+                BackupExportManager.saveCompressedPrivateBitmap(getApplication(), attachBitmap, folder = "inbody_scans")
+            } else null
+            val finalReport = if (savedPhotoPath != null) report.copy(photoPath = savedPhotoPath) else report
+            val saveRes = centralLoggingService.saveInBodyScanAtomic(
+                report = finalReport,
+                syncToMeasurements = syncToMeasurements,
+                replaceExistingId = replaceExistingId
+            )
+            InBodyDocumentPipeline.clearAllTempCache(getApplication())
+            saveRes
+        }
+        if (res.success && res.undoAvailable) {
+            _quickLogUndoAvailable.value = true
+        }
+        notify(res.message)
+        onComplete(res)
+    }
+
+    fun clearInBodyTempCache(onCleared: (Int) -> Unit = {}) = viewModelScope.launch {
+        val count = withContext(Dispatchers.IO) {
+            InBodyDocumentPipeline.clearAllTempCache(getApplication())
+        }
+        notify(if (count > 0) "Cleared $count temporary InBody scan file(s)." else "InBody temp scan cache is already clean.")
+        onCleared(count)
     }
 
     fun attachInBodyPhoto(uri: Uri, onSaved: (String) -> Unit) = viewModelScope.launch {
@@ -1390,7 +1735,33 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             physiologicalSexForEquations = pers?.physiologicalSexForEquations
                 ?: PersonalizationEngine.SEX_EQ_UNSPECIFIED,
             offlineSymptomReadinessNote = offlineReadiness,
-            consentedAiWellnessSummary = consentedAiWellness
+            consentedAiWellnessSummary = consentedAiWellness,
+            verifiedAutomationContext = if (s.automationPreferences.coachContextEnabled) {
+                val weekly = com.example.core.BeastAutomationEngine.buildAutomaticPeriodSummary(
+                    periodLabel = "Last 7 Days",
+                    daysWindow = 7,
+                    sessions = s.sessions,
+                    prs = s.personalRecords,
+                    foodLogs = s.foodLogs,
+                    waterLogs = s.waterLogs,
+                    sleepLogs = s.sleepLogs,
+                    lifecycleLogs = s.workoutLifecycleLogs,
+                    xpTransactions = s.xpTransactions,
+                    todayIso = today
+                )
+                com.example.core.BeastAutomationEngine.buildVerifiedCoachContext(
+                    profile = s.profile,
+                    goals = s.goals,
+                    personalization = pers,
+                    womensPrefs = womensPrefs,
+                    activeDiscomfortReports = s.bodyDiscomfortReports.filter { it.isActive },
+                    weeklySummary = weekly,
+                    activeQuests = s.rpgQuests
+                )
+            } else "",
+            guardianSafetyAlertsCsv = s.bodyDiscomfortReports
+                .filter { it.isActive && (it.severity >= 3 || it.isClinicianRestriction) }
+                .joinToString("; ") { "${it.bodyRegion} (${it.reportKind} sev ${it.severity}/5)" }
         )
     }
 
@@ -1703,12 +2074,12 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         carbsG: Double,
         fatG: Double,
         fibreG: Double,
-        notes: String
+        notes: String,
+        dateIso: String = DateUtils.todayIso()
     ) = viewModelScope.launch {
-        val today = DateUtils.todayIso()
         repository.dao.insertFoodLog(
             FoodLogEntity(
-                localDate = today,
+                localDate = dateIso,
                 mealCategory = mealCategory,
                 foodId = "custom_quick",
                 foodName = foodName,
@@ -1726,7 +2097,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                 notes = notes
             )
         )
-        refreshWidgets()
+        withContext(Dispatchers.IO) {
+            centralLoggingService.reconcileAndSyncNutritionForDate(dateIso, "Logged $foodName")
+        }
         notify("Logged $foodName (${kcal.roundToInt()} kcal, ${proteinG.roundToInt()}g P).")
     }
 
@@ -1748,9 +2121,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         }
         try {
             val bitmap = withContext(Dispatchers.IO) {
-                getApplication<Application>().contentResolver.openInputStream(sourceUri)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)
-                }
+                FuelImagePipeline.decodeOrientedBitmap(getApplication(), sourceUri, maxDimensionPx = 1280)
             } ?: run {
                 onError("Could not read selected meal image.")
                 return@launch
@@ -1999,7 +2370,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                 } ?: error("Cannot open destination")
             }.isSuccess
         }
-        notify(if (ok) "Complete JSON backup (v5) saved to your chosen folder!" else "Could not write JSON backup file.")
+        notify(if (ok) "Complete JSON backup (v6) saved to your chosen folder!" else "Could not write JSON backup file.")
     }
 
     fun writeCompleteZipToUri(uri: Uri, includeSensitiveWomensHealth: Boolean = false) = viewModelScope.launch {
@@ -2149,8 +2520,713 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             repository.dao.clearWellnessSymptomLogs()
             repository.dao.clearWomensWellnessPreferences()
             repository.dao.clearPersonalizationProfiles()
+            repository.dao.clearSavedMealCombos()
+            repository.dao.clearQuickLogEvents()
+            repository.dao.clearAllExerciseTimerStates()
         }
+        _pendingAiMealReview.value = null
+        _quickLogUndoAvailable.value = false
         refreshWidgets()
         notify("All personal logs erased atomically. Reference catalogs preserved.")
     }
+
+    // -------------------------------------------------------------------------
+    // PHASE 6 — AI NUTRITION REVIEW, REPEAT MEALS & UNIVERSAL UNDO
+    // -------------------------------------------------------------------------
+
+    fun analyzeMealTextForReview(
+        input: String,
+        preferCloudAi: Boolean = false,
+        mealCategory: String? = null,
+        targetDateIso: String = DateUtils.todayIso()
+    ) = viewModelScope.launch {
+        val trimmed = input.trim()
+        if (trimmed.isBlank()) {
+            notify("Describe a meal first, e.g. '2 boiled eggs and 1 banana'.")
+            return@launch
+        }
+        _aiMealLoading.value = true
+        _aiMealStatusMessage.value = if (preferCloudAi) "Analyzing with AI Nutrition..." else "Matching nutrition catalog..."
+        val snap = _state.value
+        val diet = snap.profile.dietaryPreference
+        val allergies = snap.personalizationProfile?.allergiesCsv?.ifBlank { snap.profile.allergies }
+            ?: snap.profile.allergies
+        val result = withContext(Dispatchers.IO) {
+            aiNutritionService.analyzeMealText(
+                input = trimmed,
+                dao = repository.dao,
+                catalog = snap.foods,
+                foodLogs = snap.foodLogs,
+                savedCombos = snap.savedMealCombos,
+                dietaryPreference = diet,
+                allergiesCsv = allergies,
+                preferCloudAi = preferCloudAi,
+                defaultMealCategory = mealCategory,
+                recipes = snap.recipes,
+                packagedFoods = snap.packagedFoodBarcodes
+            )
+        }
+        // Preserve explicit relative-date keywords like "yesterday", otherwise honor the date selected in NutritionScreen
+        val effectiveDate = if (trimmed.contains("yesterday", ignoreCase = true)) {
+            result.review.targetDateIso
+        } else {
+            targetDateIso
+        }
+        _pendingAiMealReview.value = result.review.copy(targetDateIso = effectiveDate)
+        _aiMealStatusMessage.value = result.statusMessage
+        _aiMealLoading.value = false
+    }
+
+    /**
+     * Phase 6.2: Analyzes a directly captured CameraX meal bitmap (EXIF-corrected, ephemeral in-memory).
+     */
+    fun analyzeMealPhotoBitmapForReview(
+        bitmap: Bitmap,
+        mealCategory: String = AiNutritionEngine.inferMealCategoryFromClock(),
+        targetDateIso: String = DateUtils.todayIso(),
+        optionalNote: String = "Meal Photo",
+        ensurePhotoConsentEnabled: Boolean = false
+    ) = viewModelScope.launch {
+        _aiMealLoading.value = true
+        _aiMealStatusMessage.value = "Inspecting captured meal photo (ephemeral in-memory)..."
+        if (ensurePhotoConsentEnabled) {
+            withContext(Dispatchers.IO) {
+                val cur = repository.dao.getSettingsOnce() ?: _state.value.settings
+                if (!cur.aiMealPhotoEnabled || !cur.aiMealPhotoConsent) {
+                    repository.dao.upsertSettings(cur.copy(aiMealPhotoEnabled = true, aiMealPhotoConsent = true))
+                }
+            }
+        }
+        val snap = _state.value
+        val diet = snap.profile.dietaryPreference
+        val allergies = snap.personalizationProfile?.allergiesCsv?.ifBlank { snap.profile.allergies }
+            ?: snap.profile.allergies
+        val result = withContext(Dispatchers.IO) {
+            aiNutritionService.analyzeMealPhoto(
+                bitmap = bitmap,
+                optionalNote = optionalNote,
+                dao = repository.dao,
+                catalog = snap.foods,
+                dietaryPreference = diet,
+                allergiesCsv = allergies,
+                defaultMealCategory = mealCategory
+            )
+        }
+        _pendingAiMealReview.value = result.review.copy(targetDateIso = targetDateIso)
+        _aiMealStatusMessage.value = result.statusMessage
+        _aiMealLoading.value = false
+    }
+
+    fun analyzeMealPhotoForReview(
+        sourceUri: Uri,
+        mealCategory: String = AiNutritionEngine.inferMealCategoryFromClock(),
+        targetDateIso: String = DateUtils.todayIso()
+    ) = viewModelScope.launch {
+        _aiMealLoading.value = true
+        _aiMealStatusMessage.value = "Reading selected meal photo (EXIF-corrected)..."
+        val bitmap = withContext(Dispatchers.IO) {
+            FuelImagePipeline.decodeOrientedBitmap(getApplication(), sourceUri, maxDimensionPx = 1280)
+        }
+        if (bitmap == null) {
+            _aiMealLoading.value = false
+            _aiMealStatusMessage.value = "Could not read selected meal image."
+            notify("Could not open selected image.")
+            return@launch
+        }
+        analyzeMealPhotoBitmapForReview(
+            bitmap = bitmap,
+            mealCategory = mealCategory,
+            targetDateIso = targetDateIso
+        )
+    }
+
+    fun lookupPackagedBarcodeForReview(
+        rawBarcode: String,
+        mealCategory: String = AiNutritionEngine.inferMealCategoryFromClock(),
+        targetDateIso: String = DateUtils.todayIso(),
+        allowExternalOpenFoodFacts: Boolean = true
+    ) = viewModelScope.launch {
+        _aiMealLoading.value = true
+        _aiMealStatusMessage.value = "Validating & looking up barcode $rawBarcode..."
+        val snap = _state.value
+        val diet = snap.profile.dietaryPreference
+        val allergies = snap.personalizationProfile?.allergiesCsv?.ifBlank { snap.profile.allergies }
+            ?: snap.profile.allergies
+        val lookup = BarcodeProductLookupService.lookupBarcode(
+            rawBarcode = rawBarcode,
+            dao = repository.dao,
+            allowExternalOpenFoodFacts = allowExternalOpenFoodFacts
+        )
+        _pendingBarcodeLookup.value = lookup
+        val found = lookup.product
+        if (found != null) {
+            val item = AiNutritionEngine.reviewItemFromPackagedBarcode(
+                barcodeItem = found,
+                servings = 1.0,
+                mealCategory = mealCategory,
+                dietaryPreference = diet,
+                allergiesCsv = allergies
+            )
+            _pendingAiMealReview.value = AiNutritionEngine.ParsedMealReview(
+                originalInput = found.productName,
+                targetDateIso = targetDateIso,
+                mealCategory = mealCategory,
+                items = listOf(item),
+                overallSource = AiNutritionEngine.NutritionDataSource.BARCODE_LOCAL
+            )
+        }
+        _aiMealStatusMessage.value = lookup.message
+        _aiMealLoading.value = false
+    }
+
+    fun dismissBarcodeLookup() {
+        _pendingBarcodeLookup.value = null
+    }
+
+    fun parseNutritionLabelBitmapForReview(bitmap: Bitmap) = viewModelScope.launch {
+        _aiMealLoading.value = true
+        _aiMealStatusMessage.value = "Running on-device ML Kit OCR on nutrition label..."
+        val ocrResult = runCatching {
+            val text = FuelImagePipeline.recognizeLabelTextOnDevice(bitmap)
+            FuelScannerIntelligence.parseDetailedNutritionLabel(text)
+        }.getOrElse { err ->
+            FuelScannerIntelligence.parseDetailedNutritionLabel("").copy(
+                summary = "On-device OCR failed (${err.localizedMessage?.take(50) ?: "error"}). Enter pack values manually."
+            )
+        }
+        _pendingDetailedOcrLabel.value = ocrResult
+        _aiMealStatusMessage.value = ocrResult.summary
+        _aiMealLoading.value = false
+    }
+
+    fun parseNutritionLabelUriForReview(sourceUri: Uri) = viewModelScope.launch {
+        _aiMealLoading.value = true
+        _aiMealStatusMessage.value = "Loading label image for on-device OCR..."
+        val bmp = withContext(Dispatchers.IO) {
+            FuelImagePipeline.decodeOrientedBitmap(getApplication(), sourceUri, maxDimensionPx = 1600)
+        }
+        if (bmp == null) {
+            _aiMealLoading.value = false
+            notify("Could not open selected label image.")
+            return@launch
+        }
+        parseNutritionLabelBitmapForReview(bmp)
+    }
+
+    fun dismissDetailedOcrLabel() {
+        _pendingDetailedOcrLabel.value = null
+    }
+
+    fun setManualDetailedOcrForm(barcode: String) {
+        _pendingDetailedOcrLabel.value = FuelScannerIntelligence.parseDetailedNutritionLabel("").copy(
+            productNameHint = "",
+            summary = "Enter the nutrition facts printed on the package to save barcode $barcode locally for instant future scans."
+        )
+    }
+
+    fun saveScannedPackagedFoodAndPreview(
+        entity: PackagedFoodBarcodeEntity,
+        mealCategory: String = AiNutritionEngine.inferMealCategoryFromClock(),
+        targetDateIso: String = DateUtils.todayIso()
+    ) = viewModelScope.launch {
+        withContext(Dispatchers.IO) {
+            centralLoggingService.savePackagedFoodBarcode(entity)
+        }
+        val snap = _state.value
+        val diet = snap.profile.dietaryPreference
+        val allergies = snap.personalizationProfile?.allergiesCsv?.ifBlank { snap.profile.allergies }
+            ?: snap.profile.allergies
+        val item = AiNutritionEngine.reviewItemFromPackagedBarcode(
+            barcodeItem = entity,
+            servings = 1.0,
+            mealCategory = mealCategory,
+            dietaryPreference = diet,
+            allergiesCsv = allergies
+        )
+        _pendingAiMealReview.value = AiNutritionEngine.ParsedMealReview(
+            originalInput = entity.productName,
+            targetDateIso = targetDateIso,
+            mealCategory = mealCategory,
+            items = listOf(item),
+            overallSource = AiNutritionEngine.NutritionDataSource.LABEL_OCR
+        )
+        _pendingDetailedOcrLabel.value = null
+        _pendingBarcodeLookup.value = null
+        _aiMealStatusMessage.value = "Saved '${entity.productName}' locally for future barcode scans. Review & confirm to log."
+    }
+
+    fun previewMealShortcut(
+        shortcut: AiNutritionEngine.SmartMealShortcut,
+        targetDateIso: String = DateUtils.todayIso()
+    ) {
+        _pendingAiMealReview.value = AiNutritionEngine.ParsedMealReview(
+            originalInput = shortcut.title,
+            targetDateIso = targetDateIso,
+            mealCategory = shortcut.mealCategory,
+            items = shortcut.items,
+            isRepeatIntent = true,
+            repeatSourceLabel = shortcut.title,
+            overallSource = shortcut.source
+        )
+        _aiMealStatusMessage.value = "Loaded '${shortcut.title}' — review and confirm to log."
+    }
+
+    /**
+     * 1-tap logging for user-verified Saved Combos that carry zero dietary/allergy warnings
+     * and zero open clarifications; always falls back to preview card if any warning exists.
+     */
+    fun quickLogSavedShortcut(
+        shortcut: AiNutritionEngine.SmartMealShortcut,
+        targetDateIso: String = DateUtils.todayIso()
+    ) = viewModelScope.launch {
+        val review = AiNutritionEngine.ParsedMealReview(
+            originalInput = shortcut.title,
+            targetDateIso = targetDateIso,
+            mealCategory = shortcut.mealCategory,
+            items = shortcut.items,
+            isRepeatIntent = true,
+            repeatSourceLabel = shortcut.title,
+            overallSource = shortcut.source
+        )
+        if (shortcut.comboId == null || review.hasWarnings || review.hasClarifications || review.selectedItems.isEmpty()) {
+            previewMealShortcut(shortcut, targetDateIso)
+            return@launch
+        }
+        val res = withContext(Dispatchers.IO) {
+            centralLoggingService.confirmMealReview(review, saveAsComboName = null)
+        }
+        if (res.success) {
+            _quickLogUndoAvailable.value = res.undoAvailable
+        }
+        notify(res.message)
+    }
+
+    fun togglePendingMealReviewItem(itemId: String) {
+        _pendingAiMealReview.update { rev ->
+            rev?.copy(items = rev.items.map { if (it.itemId == itemId) it.copy(isSelected = !it.isSelected) else it })
+        }
+    }
+
+    fun scalePendingMealReviewItemGrams(itemId: String, newGrams: Double) {
+        _pendingAiMealReview.update { rev ->
+            rev?.copy(items = rev.items.map { item ->
+                if (item.itemId == itemId) AiNutritionEngine.scaleReviewItemGrams(item, newGrams) else item
+            })
+        }
+    }
+
+    fun updatePendingMealReviewItemMacros(itemId: String, kcal: Double, proteinG: Double, grams: Double) {
+        _pendingAiMealReview.update { rev ->
+            rev?.copy(items = rev.items.map { item ->
+                if (item.itemId == itemId) {
+                    AiNutritionEngine.updateItemMacrosInline(item, kcal = kcal, proteinG = proteinG, grams = grams)
+                } else item
+            })
+        }
+    }
+
+    fun applyPendingMealReviewClarification(itemId: String, option: AiNutritionEngine.ClarificationOption) {
+        val catalog = _state.value.foods
+        _pendingAiMealReview.update { rev ->
+            rev?.copy(items = rev.items.map { item ->
+                if (item.itemId == itemId) AiNutritionEngine.applyClarificationToItem(item, option, catalog) else item
+            })
+        }
+    }
+
+    fun dismissPendingMealReview() {
+        _pendingAiMealReview.value = null
+        _aiMealStatusMessage.value = ""
+    }
+
+    fun confirmPendingMealReview(saveAsComboName: String? = null) = viewModelScope.launch {
+        val review = _pendingAiMealReview.value ?: return@launch
+        val res = withContext(Dispatchers.IO) {
+            centralLoggingService.confirmMealReview(review, saveAsComboName = saveAsComboName)
+        }
+        if (res.success) {
+            _pendingAiMealReview.value = null
+            _aiMealStatusMessage.value = ""
+            _quickLogUndoAvailable.value = res.undoAvailable
+        }
+        notify(res.message)
+    }
+
+    fun undoLatestQuickLog() = viewModelScope.launch {
+        val res = withContext(Dispatchers.IO) {
+            centralLoggingService.undoLatestQuickLog()
+        }
+        _quickLogUndoAvailable.value = false
+        notify(res.message)
+    }
+
+    fun refreshWidgetsNow() {
+        refreshWidgets()
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 5.8F — PRIME, TRAIN, RECOVER & BEAST GUARDIAN ACTIONS
+    // -------------------------------------------------------------------------
+
+    fun setActiveLifecyclePhase(phase: String, focusedExerciseId: String? = null) {
+        val normalized = phase.uppercase()
+        _state.update { it.copy(activeLifecyclePhase = normalized) }
+        com.example.data.logging.WidgetPreferencesStore.setActiveLifecyclePhase(getApplication(), normalized)
+        if (!focusedExerciseId.isNullOrBlank()) {
+            com.example.data.logging.WidgetPreferencesStore.setActiveLifecycleExerciseId(getApplication(), focusedExerciseId)
+        }
+        refreshWidgets()
+    }
+
+    fun submitReadinessCheckin(
+        sessionId: Long?,
+        energy: Int,
+        soreness: Int,
+        fatigue: Int,
+        sleepHoursSelfReported: Double?,
+        availableMinutes: Int,
+        redFlags: Set<com.example.core.BeastGuardianSafetyEngine.SafetyRedFlag>,
+        plannedExercises: List<ExerciseEntity>
+    ) = viewModelScope.launch {
+        val today = DateUtils.todayIso()
+        val cur = _state.value
+        val activeReports = cur.bodyDiscomfortReports.filter { it.isActive }
+        val importedSleep = cur.sleepLogs.firstOrNull { it.localDate == today }
+            ?: cur.sleepLogs.firstOrNull()
+        val existingRecovery = cur.recoveryLogs.firstOrNull { it.localDate == today }
+        val input = com.example.core.BeastGuardianSafetyEngine.ReadinessInput(
+            localDate = today,
+            sleepHoursSelfReported = sleepHoursSelfReported,
+            importedSleepLog = importedSleep,
+            existingRecoveryLog = existingRecovery,
+            energyRating = energy.coerceIn(1, 5),
+            sorenessRating = soreness.coerceIn(1, 5),
+            fatigueRating = fatigue.coerceIn(1, 5),
+            jointDiscomfortPresent = activeReports.isNotEmpty(),
+            availableMinutes = availableMinutes.coerceIn(10, 120),
+            reportedRedFlags = redFlags.toList(),
+            activeDiscomfortReports = activeReports,
+            profile = cur.personalizationProfile
+        )
+        val evaluation = com.example.core.BeastGuardianSafetyEngine.evaluateReadinessAndSafety(
+            input = input,
+            plannedExercises = plannedExercises,
+            allExercises = cur.exercises
+        )
+        val checkinEntity = com.example.core.BeastGuardianSafetyEngine.toReadinessCheckinEntity(
+            input = input,
+            evaluation = evaluation,
+            sessionId = sessionId
+        )
+        withContext(Dispatchers.IO) {
+            repository.saveWorkoutReadinessCheckin(checkinEntity)
+            repository.evaluateAndUnlockPhase58FAchievements(today)
+        }
+        val shouldStop = !evaluation.allowProceedWithTraining
+        if (shouldStop) {
+            _state.update { it.copy(activeSessionStoppedForSafety = true) }
+        } else {
+            setActiveLifecyclePhase("PRIME")
+        }
+        notify("Beast Guardian: ${evaluation.decisionState.label}")
+        refreshWidgets()
+    }
+
+    fun saveBodyDiscomfortReport(
+        bodyRegionKey: String,
+        side: String,
+        reportKind: String,
+        severity: Int,
+        onset: String,
+        hasSwelling: Boolean,
+        isClinicianRestriction: Boolean,
+        notes: String
+    ) = viewModelScope.launch {
+        val today = DateUtils.todayIso()
+        withContext(Dispatchers.IO) {
+            repository.saveBodyDiscomfortReport(
+                BodyDiscomfortReportEntity(
+                    localDate = today,
+                    bodyRegion = bodyRegionKey,
+                    side = side,
+                    reportKind = if (isClinicianRestriction) "CLINICIAN_RESTRICTION" else reportKind,
+                    severity = severity.coerceIn(1, 5),
+                    onset = onset,
+                    hasSwelling = hasSwelling,
+                    notes = notes.trim(),
+                    isClinicianRestriction = isClinicianRestriction,
+                    isActive = true
+                )
+            )
+            repository.evaluateAndUnlockPhase58FAchievements(today)
+        }
+        notify("Body Map region updated conservatively (never shown on widgets).")
+        refreshWidgets()
+    }
+
+    fun resolveBodyDiscomfortReport(reportId: Long) = viewModelScope.launch {
+        withContext(Dispatchers.IO) {
+            repository.resolveBodyDiscomfortReport(reportId)
+        }
+        notify("Discomfort report marked resolved.")
+        refreshWidgets()
+    }
+
+    fun generateAndAddRampUpSets(
+        sessionId: Long,
+        exercise: ExerciseEntity,
+        workingTargetWeightKg: Double?
+    ) = viewModelScope.launch {
+        val cur = _state.value
+        val exp = cur.personalizationProfile?.experienceLevel ?: "INTERMEDIATE"
+        val hasCaution = cur.bodyDiscomfortReports.any { it.isActive }
+        val plan = com.example.core.PrimeWarmupEngine.generateRampUpSets(
+            exercise = exercise,
+            plannedWorkingWeightKg = workingTargetWeightKg,
+            experienceLevel = exp,
+            hasActiveSorenessOrCaution = hasCaution
+        )
+        val inserted = withContext(Dispatchers.IO) {
+            repository.insertRampUpSetsForExercise(sessionId, exercise, plan)
+        }
+        if (inserted > 0) {
+            setActiveLifecyclePhase("RAMP_UP", exercise.id)
+            notify("Added $inserted warm-up ramp-up set(s) (excluded from PRs & volume).")
+        } else {
+            notify("Warm-up ramp-up sets already present or not needed for this movement.")
+        }
+    }
+
+    fun completePrimeWarmup(
+        sessionId: Long?,
+        durationSec: Int,
+        planSummary: String,
+        completedMovementIds: List<String>,
+        skipped: Boolean = false
+    ) = viewModelScope.launch {
+        val xp = withContext(Dispatchers.IO) {
+            repository.recordLifecyclePhaseCompletion(
+                sessionId = sessionId,
+                phase = "PRIME",
+                status = if (skipped) "SKIPPED" else "COMPLETED",
+                durationSec = durationSec,
+                planSummary = planSummary,
+                completedMovementIdsCsv = completedMovementIds.joinToString(",")
+            )
+        }
+        setActiveLifecyclePhase("MAIN")
+        notify(
+            when {
+                skipped -> "PRIME warm-up skipped — moving to Main Training."
+                xp > 0 -> "PRIME warm-up complete (+$xp XP) — ready to train!"
+                else -> "PRIME warm-up complete (daily warm-up XP cap already earned today)."
+            }
+        )
+    }
+
+    fun completeResetCooldown(
+        sessionId: Long?,
+        durationSec: Int,
+        planSummary: String,
+        completedMovementIds: List<String>,
+        skipped: Boolean = false
+    ) = viewModelScope.launch {
+        val xp = withContext(Dispatchers.IO) {
+            repository.recordLifecyclePhaseCompletion(
+                sessionId = sessionId,
+                phase = "RESET",
+                status = if (skipped) "SKIPPED" else "COMPLETED",
+                durationSec = durationSec,
+                planSummary = planSummary,
+                completedMovementIdsCsv = completedMovementIds.joinToString(",")
+            )
+        }
+        setActiveLifecyclePhase("RECOVER")
+        notify(
+            when {
+                skipped -> "RESET cooldown skipped."
+                xp > 0 -> "RESET cooldown complete (+$xp XP). Well earned!"
+                else -> "RESET cooldown complete (daily cooldown XP cap already earned today)."
+            }
+        )
+    }
+
+    fun logActiveRecoveryOrRestDay(
+        isCompleteRestDay: Boolean,
+        durationSec: Int,
+        planSummary: String,
+        completedMovementIds: List<String>
+    ) = viewModelScope.launch {
+        val xp = withContext(Dispatchers.IO) {
+            repository.recordLifecyclePhaseCompletion(
+                sessionId = null,
+                phase = "RECOVER",
+                status = "COMPLETED",
+                durationSec = durationSec,
+                planSummary = planSummary,
+                completedMovementIdsCsv = completedMovementIds.joinToString(",")
+            )
+        }
+        setActiveLifecyclePhase("RECOVER")
+        notify(
+            when {
+                isCompleteRestDay -> "Complete Rest Day logged — streak protected with zero penalty."
+                xp > 0 -> "Active Recovery session logged (+$xp XP, streak protected)."
+                else -> "Active Recovery session logged (streak protected)."
+            }
+        )
+    }
+
+    fun triggerGuardianSafetyStop(sessionId: Long?, reason: String) = viewModelScope.launch {
+        val res = withContext(Dispatchers.IO) {
+            val stopRes = centralLoggingService.recordSafetyStop(sessionId = sessionId, reason = reason)
+            repository.evaluateAndUnlockPhase58FAchievements(DateUtils.todayIso())
+            stopRes
+        }
+        _state.update {
+            it.copy(
+                activeSessionStoppedForSafety = true,
+                activeLifecyclePhase = "RECOVER"
+            )
+        }
+        com.example.data.logging.WidgetPreferencesStore.setActiveLifecyclePhase(getApplication(), "RECOVER")
+        triggerCharacterReaction(com.example.ui.character.CharacterReactionEventType.GUARDIAN_SAFETY)
+        notify(res.message)
+        refreshWidgets()
+    }
+
+    // =========================================================================
+    // PHASE 7 — LIVING 3D CHARACTERS, ASCENSION RPG ENGINE & AUTOMATION ACTIONS
+    // =========================================================================
+
+    fun triggerCharacterReaction(type: com.example.ui.character.CharacterReactionEventType) {
+        _activeCharacterReactionClip.value = type.clip
+    }
+
+    fun clearCharacterReaction() {
+        _activeCharacterReactionClip.value = null
+    }
+
+    fun updateCharacterLoadout(transform: (CharacterEquipmentLoadoutEntity) -> CharacterEquipmentLoadoutEntity) =
+        viewModelScope.launch {
+            val updated = transform(_state.value.characterLoadout)
+            withContext(Dispatchers.IO) {
+                repository.saveCharacterLoadout(updated)
+            }
+        }
+
+    fun equipCosmetic(slot: com.example.core.AscensionRpgEngine.CosmeticSlot, cosmeticId: String, displayName: String) =
+        viewModelScope.launch {
+            val current = _state.value.characterLoadout
+            val updated = when (slot) {
+                com.example.core.AscensionRpgEngine.CosmeticSlot.ARMOR_FINISH -> current.copy(armorFinishId = cosmeticId)
+                com.example.core.AscensionRpgEngine.CosmeticSlot.CROWN -> current.copy(crownStyleId = cosmeticId)
+                com.example.core.AscensionRpgEngine.CosmeticSlot.CAPE -> current.copy(capeStyleId = cosmeticId)
+                com.example.core.AscensionRpgEngine.CosmeticSlot.AURA -> current.copy(auraColorId = cosmeticId)
+                com.example.core.AscensionRpgEngine.CosmeticSlot.PEDESTAL -> current.copy(pedestalStyleId = cosmeticId)
+                com.example.core.AscensionRpgEngine.CosmeticSlot.POSE -> current.copy(idlePoseId = cosmeticId)
+            }
+            withContext(Dispatchers.IO) { repository.saveCharacterLoadout(updated) }
+            notify("Equipped $displayName on your 3D Character.")
+        }
+
+    fun setCharacterChamberRenderMode(mode: com.example.ui.character.CharacterChamberRenderMode) {
+        updateCharacterLoadout { it.copy(renderModePreference = mode.key) }
+        notify("Character display switched to ${mode.label}.")
+    }
+
+    fun setWarriorHelmetEnabled(enabled: Boolean) {
+        com.example.data.logging.WidgetPreferencesStore.setWarriorHelmetEnabled(getApplication(), enabled)
+        _state.update { it.copy(warriorHelmetEnabled = enabled) }
+        notify(if (enabled) "Corinthian helmet equipped." else "Corinthian helmet removed.")
+    }
+
+    fun setCompactDashboardMode(enabled: Boolean) {
+        updateCharacterLoadout { it.copy(compactDashboardMode = enabled) }
+    }
+
+    fun setHideVirtualAttributes(hidden: Boolean) {
+        updateCharacterLoadout { it.copy(hideVirtualAttributes = hidden) }
+    }
+
+    fun completeRpgQuest(questId: String) = viewModelScope.launch {
+        val completed = withContext(Dispatchers.IO) {
+            val q = repository.completeRpgQuest(questId)
+            repository.syncSkillTreeProgress()
+            q
+        }
+        if (completed != null) {
+            triggerCharacterReaction(com.example.ui.character.CharacterReactionEventType.QUEST_COMPLETED)
+            notify("Quest completed: ${completed.title} (+${completed.rewardXp} XP)!")
+            refreshWidgets()
+        }
+    }
+
+    fun replaceRpgQuest(questId: String) = viewModelScope.launch {
+        val swapped = withContext(Dispatchers.IO) { repository.replaceRpgQuest(questId) }
+        if (swapped != null) {
+            notify("Quest replaced with zero penalty: ${swapped.title}.")
+        }
+    }
+
+    fun toggleBossCampaign(campaignId: String) = viewModelScope.launch {
+        val updated = withContext(Dispatchers.IO) { repository.toggleCampaignActiveOrPaused(campaignId) }
+        if (updated != null) {
+            val statusMsg = when {
+                updated.isPaused -> "Campaign paused (zero penalty): ${updated.title}."
+                updated.status == "ACTIVE" -> "Campaign active: ${updated.title} — ${updated.bossTitle}."
+                else -> "${updated.title} updated."
+            }
+            notify(statusMsg)
+        }
+    }
+
+    fun advanceBossCampaignMilestone(campaignId: String) = viewModelScope.launch {
+        val updated = withContext(Dispatchers.IO) {
+            val c = repository.advanceCampaignMilestone(campaignId)
+            repository.syncSkillTreeProgress()
+            c
+        }
+        if (updated != null) {
+            if (updated.status == "COMPLETED") {
+                triggerCharacterReaction(com.example.ui.character.CharacterReactionEventType.RANK_UP)
+                notify("Boss Campaign cleared: ${updated.title} (+250 XP & Cosmetic unlocked)!")
+            } else {
+                triggerCharacterReaction(com.example.ui.character.CharacterReactionEventType.WORKOUT_COMPLETED)
+                notify("Milestone ${updated.completedMilestones}/${updated.totalMilestones} logged for ${updated.title}.")
+            }
+            refreshWidgets()
+        }
+    }
+
+    fun refreshSkillTreeUnlocks() = viewModelScope.launch {
+        val count = withContext(Dispatchers.IO) { repository.syncSkillTreeProgress() }
+        if (count > 0) {
+            triggerCharacterReaction(com.example.ui.character.CharacterReactionEventType.PR_ACHIEVED)
+            notify("Unlocked $count new Skill Tree milestone${if (count > 1) "s" else ""}!")
+        } else {
+            notify("Skill Tree is synced with your verified Room logs.")
+        }
+    }
+
+    fun updateAutomationPreferences(transform: (AutomationPreferencesEntity) -> AutomationPreferencesEntity) =
+        viewModelScope.launch {
+            val updated = transform(_state.value.automationPreferences)
+            withContext(Dispatchers.IO) {
+                repository.saveAutomationPreferences(updated)
+            }
+            // Schedule or update WorkManager reminders cleanly without inventing impossible OS guarantees
+            if (updated.morningBriefingEnabled) {
+                val appState = _state.value
+                val configs = withContext(Dispatchers.IO) { repository.dao.getReminderConfigsOnce() }
+                runCatching {
+                    com.example.notifications.BeastReminderScheduler.syncAllReminders(
+                        context = getApplication(),
+                        masterEnabled = appState.settings.remindersEnabled,
+                        configs = configs
+                    )
+                }
+            }
+        }
 }
+

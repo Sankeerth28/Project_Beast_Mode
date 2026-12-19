@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
+        android:shortcutId="quick_ai_meal"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_quick_ai_meal_short"
+        android:shortcutLongLabel="@string/shortcut_quick_ai_meal_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv"
+            android:targetClass="com.example.QuickLogActivity">
+            <extra android:name="quick_log_mode" android:value="AI_MEAL" />
+        </intent>
+    </shortcut>
+    <shortcut
         android:shortcutId="start_workout"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher_round"
@@ -14,19 +27,6 @@
         </intent>
     </shortcut>
     <shortcut
-        android:shortcutId="log_food"
-        android:enabled="true"
-        android:icon="@mipmap/ic_launcher_round"
-        android:shortcutShortLabel="@string/shortcut_log_food_short"
-        android:shortcutLongLabel="@string/shortcut_log_food_long">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.aistudio.beastmode.gkpxqv"
-            android:targetClass="com.example.MainActivity">
-            <extra android:name="beast_route" android:value="nutrition" />
-        </intent>
-    </shortcut>
-    <shortcut
         android:shortcutId="add_water"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher_round"
@@ -35,21 +35,21 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.aistudio.beastmode.gkpxqv"
-            android:targetClass="com.example.MainActivity">
-            <extra android:name="beast_route" android:value="quick_water_500" />
+            android:targetClass="com.example.QuickLogActivity">
+            <extra android:name="quick_log_mode" android:value="HYDRATION" />
         </intent>
     </shortcut>
     <shortcut
-        android:shortcutId="morning_briefing"
+        android:shortcutId="quick_command"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher_round"
-        android:shortcutShortLabel="@string/shortcut_briefing_short"
-        android:shortcutLongLabel="@string/shortcut_briefing_long">
+        android:shortcutShortLabel="@string/shortcut_quick_command_short"
+        android:shortcutLongLabel="@string/shortcut_quick_command_long">
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.aistudio.beastmode.gkpxqv"
-            android:targetClass="com.example.MainActivity">
-            <extra android:name="beast_route" android:value="briefings" />
+            android:targetClass="com.example.QuickLogActivity">
+            <extra android:name="quick_log_mode" android:value="COMMAND" />
         </intent>
     </shortcut>
 </shortcuts>

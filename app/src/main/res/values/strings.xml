@@ -2,12 +2,8 @@
     <string name="app_name">Beast Mode</string>
     <string name="shortcut_start_workout_short">Workout</string>
     <string name="shortcut_start_workout_long">Start or Resume Workout</string>
-    <string name="shortcut_log_food_short">Log Food</string>
-    <string name="shortcut_log_food_long">Quick Log Food</string>
     <string name="shortcut_add_water_short">+500ml Water</string>
     <string name="shortcut_add_water_long">Add 500ml Water Intake</string>
-    <string name="shortcut_briefing_short">Briefing</string>
-    <string name="shortcut_briefing_long">Open Morning / Evening Briefing</string>
 
     <!-- 8 Native Home-Screen Widget Labels & Descriptions -->
     <string name="widget_transformation_label">Beast Transformation</string>
@@ -36,4 +32,23 @@
     <string name="widget_cult_mission_desc">Today\'s planned workout, target muscles, Start Workout and Open Cult.fit.</string>
     <string name="widget_cult_value_label">Membership Value</string>
     <string name="widget_cult_value_desc">Completed visits, cost per visit and planned attendance (privacy-aware).</string>
+
+    <!-- Phase 6 Interactive Widget System 2.0 & Quick Log -->
+    <string name="widget_supplements_label">Supplements Quick Log</string>
+    <string name="widget_supplements_desc">Mark your active supplements taken with 1-tap Undo directly from the home screen.</string>
+    <string name="widget_recovery_label">Sleep &amp; Recovery</string>
+    <string name="widget_recovery_desc">Log sleep, recovery check-in, or planned rest day in one tap.</string>
+    <string name="widget_command_centre_label">Beast Command Centre</string>
+    <string name="widget_command_centre_desc">Configurable instant actions for AI Meal, Voice, Hydration, Workout, and Quick Log.</string>
+    <string name="shortcut_quick_ai_meal_short">AI Meal</string>
+    <string name="shortcut_quick_ai_meal_long">Log Meal with AI or Voice</string>
+    <string name="shortcut_quick_command_short">Quick Log</string>
+    <string name="shortcut_quick_command_long">Open Universal Quick Log</string>
+
+    <!-- Stage C4 Warrior Mastercraft Chamber Controls -->
+    <string name="chamber_helmet_on">Helmet On</string>
+    <string name="chamber_helmet_off">Helmet Off</string>
+    <string name="chamber_helmet_toggle_desc">Toggle Corinthian helmet visibility</string>
+    <string name="chamber_mode_2d">2D Portrait</string>
+    <string name="chamber_mode_3d">3D Chamber</string>
 </resources>

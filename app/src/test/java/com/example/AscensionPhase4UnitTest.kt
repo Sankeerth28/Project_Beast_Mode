@@ -27,14 +27,14 @@ class AscensionPhase4UnitTest {
 
         val seededIds = seededExercises.map { it.id }.toSet()
         val animatedAssets = Exercise3DAssetManifest.allAssets()
-        assertEquals("Phase 5.8 Stage C checkpoint must register 50 animated exercises (6 pilots + 21 Stage B + 23 Stage C)", 50, animatedAssets.size)
+        assertEquals("Phase 5.8 Stages D & E complete all 96 original animated exercises", 96, animatedAssets.size)
         assertTrue(
             "All 6 original pilot exercises must remain preserved in manifest",
             Exercise3DAssetManifest.originalPilotIds.all { Exercise3DAssetManifest.hasAsset(it) }
         )
 
-        val expectedGroups = setOf("Chest", "Back", "Shoulders", "Arms", "Legs", "Core")
-        assertEquals(expectedGroups, animatedAssets.map { it.majorGroup }.toSet())
+        val expectedCoreGroups = setOf("Chest", "Back", "Shoulders", "Arms", "Legs", "Core")
+        assertTrue(animatedAssets.map { it.majorGroup }.toSet().containsAll(expectedCoreGroups))
 
         animatedAssets.forEach { spec ->
             assertTrue("Animated ID ${spec.exerciseId} must exist in BeastSeedData", spec.exerciseId in seededIds)
@@ -47,14 +47,8 @@ class AscensionPhase4UnitTest {
         }
 
         val unmappedIds = seededIds - animatedAssets.map { it.exerciseId }.toSet()
-        assertEquals("Exactly 46 remaining universal exercises must honestly remain static instructional fallback (Stages D-E)", 46, unmappedIds.size)
-        unmappedIds.forEach { id ->
-            assertFalse(Exercise3DAssetManifest.hasAsset(id))
-            assertNull(Exercise3DAssetManifest.specFor(id))
-            assertNull(Exercise3DAssetManifest.thumbnailResIdFor(id))
-            val state = resolveInitialViewerState(id, AscensionGraphicsQuality.ULTRA, deviceSupported = true)
-            assertTrue("Unmapped $id must resolve to MissingAsset", state is ViewerRenderState.MissingAsset)
-        }
+        assertEquals("All 96 original exercises now have animated 3D models (0 pending)", 0, unmappedIds.size)
+        assertTrue(resolveInitialViewerState("custom_unmapped_fallback", AscensionGraphicsQuality.ULTRA, deviceSupported = true) is ViewerRenderState.MissingAsset)
     }
 
     @Test

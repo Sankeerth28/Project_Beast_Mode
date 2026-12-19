@@ -1,13 +1,14 @@
 package com.example.ui.screens
 
 import com.example.core.BeastCalculations
+import com.example.core.ExerciseTrackingTypes
+import com.example.core.PrMetricKind
 import com.example.data.db.ExerciseEntity
 import com.example.data.db.PersonalRecordEntity
 import com.example.data.db.WorkoutSessionEntity
 import com.example.data.db.WorkoutSetEntity
 import com.example.data.db.XpTransactionEntity
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 // =============================================================================
 // ASCENSION 3.0 — PHASE 3 PURE TRAINING & ACTIVE WORKOUT PRESENTERS
@@ -39,6 +40,7 @@ data class WorkoutCompletionPreview(
     val totalWorkingSets: Int,
     val totalReps: Int,
     val totalVolumeKg: Double,
+    val totalTimedSec: Int,
     val elapsedSec: Long,
     val estimatedNewPrCount: Int,
     val newPrExerciseNames: List<String>,
@@ -70,6 +72,7 @@ object TrainPresenters {
             "barbell" in lower || "ez" in lower -> "Barbell"
             "cable" in lower -> "Cable"
             "machine" in lower || "smith" in lower || "pec deck" in lower -> "Machine"
+            "band" in lower -> "Bands"
             "bodyweight" in lower || "pull-up" in lower || "dip" in lower || "mat" in lower -> "Bodyweight"
             else -> rawEquipment.ifBlank { "Other" }
         }
@@ -112,7 +115,8 @@ object TrainPresenters {
         allSets: List<WorkoutSetEntity>,
         weekStartIso: String,
         weekEndIso: String,
-        weeklyTargets: Map<String, Int> = defaultWeeklyMuscleTargets
+        weeklyTargets: Map<String, Int> = defaultWeeklyMuscleTargets,
+        exercisesById: Map<String, ExerciseEntity> = emptyMap()
     ): List<DirectWeeklyMuscleCount> {
         val sessionIdsInRange = sessions
             .filter { it.isCompleted && it.localDate >= weekStartIso && it.localDate <= weekEndIso }
@@ -121,7 +125,9 @@ object TrainPresenters {
 
         val counts = mutableMapOf<String, Int>()
         allSets.forEach { set ->
-            if (set.sessionId in sessionIdsInRange && set.isCompleted && !set.isWarmup && set.reps > 0) {
+            if (set.sessionId in sessionIdsInRange && set.isCompleted && !set.isWarmup &&
+                ExerciseTrackingTypes.hasLoggedEffort(set, exercisesById[set.exerciseId])
+            ) {
                 val muscle = set.primaryMuscle.trim().ifBlank { "Other" }
                 counts[muscle] = (counts[muscle] ?: 0) + 1
             }
@@ -180,24 +186,38 @@ object TrainPresenters {
         sessionSets: List<WorkoutSetEntity>,
         existingPrs: List<PersonalRecordEntity>,
         existingXpTransactions: List<XpTransactionEntity>,
-        nowMs: Long
+        nowMs: Long,
+        exercisesById: Map<String, ExerciseEntity> = emptyMap()
     ): WorkoutCompletionPreview {
         val workingSets = sessionSets.filter { !it.isWarmup }
-        val completedWorking = workingSets.filter { it.isCompleted && it.reps > 0 }
-        val totalReps = completedWorking.sumOf { it.reps }
+        val completedWorking = workingSets.filter {
+            it.isCompleted && ExerciseTrackingTypes.hasLoggedEffort(it, exercisesById[it.exerciseId])
+        }
+        val totalReps = completedWorking.sumOf {
+            val type = ExerciseTrackingTypes.resolveForSet(it, exercisesById[it.exerciseId])
+            ExerciseTrackingTypes.effectiveRepsCount(it, type)
+        }
         val totalVolume = completedWorking.sumOf {
-            BeastCalculations.setVolumeKg(it.weightKg, it.reps, it.loadType)
+            ExerciseTrackingTypes.computeSetTonnageKg(it, exercisesById[it.exerciseId])
+        }
+        val totalTimedSec = completedWorking.sumOf {
+            ExerciseTrackingTypes.effectiveDurationSec(it)
         }
 
         val prExerciseNames = mutableListOf<String>()
         completedWorking.groupBy { it.exerciseId }.forEach { (exId, exSets) ->
-            val bestSet = exSets.maxByOrNull { BeastCalculations.estimated1RmKg(it.weightKg, it.reps) } ?: return@forEach
-            if (bestSet.weightKg <= 0.0) return@forEach
-            val bestE1rm = BeastCalculations.estimated1RmKg(bestSet.weightKg, bestSet.reps)
-            val prevBestE1rm = existingPrs
-                .filter { it.exerciseId == exId && it.recordType == "ESTIMATED_1RM" }
+            val exercise = exercisesById[exId]
+            val best = exSets.mapNotNull { set ->
+                ExerciseTrackingTypes.computePrCandidate(set, exercise)?.let { (kind, value) ->
+                    Triple(set, kind, value)
+                }
+            }.maxByOrNull { it.third } ?: return@forEach
+            val (bestSet, prKind, bestValue) = best
+            if (prKind == PrMetricKind.NONE || bestValue <= 0.0) return@forEach
+            val prevBest = existingPrs
+                .filter { it.exerciseId == exId && it.recordType == prKind.dbKey }
                 .maxOfOrNull { it.value } ?: 0.0
-            if (bestE1rm > prevBestE1rm) {
+            if (bestValue > prevBest) {
                 prExerciseNames.add(bestSet.exerciseName)
             }
         }
@@ -215,6 +235,7 @@ object TrainPresenters {
             totalWorkingSets = workingSets.size,
             totalReps = totalReps,
             totalVolumeKg = BeastCalculations.round1(totalVolume),
+            totalTimedSec = totalTimedSec,
             elapsedSec = computeLiveElapsedSeconds(session, nowMs),
             estimatedNewPrCount = prExerciseNames.size,
             newPrExerciseNames = prExerciseNames,
@@ -236,13 +257,14 @@ object TrainPresenters {
         }
     }
 
-    fun formatPreviousSetHint(set: WorkoutSetEntity?): String? {
-        if (set == null || set.reps <= 0) return null
-        val wStr = if (set.weightKg == set.weightKg.roundToInt().toDouble()) {
-            "${set.weightKg.roundToInt()}"
-        } else {
-            "${BeastCalculations.round1(set.weightKg)}"
-        }
-        return "Prev: ${wStr}kg × ${set.reps} @ RIR ${set.rir}"
+    fun formatPreviousSetHint(set: WorkoutSetEntity?, exercise: ExerciseEntity? = null): String? {
+        if (set == null || !ExerciseTrackingTypes.hasLoggedEffort(set, exercise)) return null
+        val summary = ExerciseTrackingTypes.formatLoggedSet(set, "KG", exercise)
+        val rirSuffix = set.rir?.let {
+            val type = ExerciseTrackingTypes.resolveForSet(set, exercise)
+            if (ExerciseTrackingTypes.descriptorFor(type).usesRir) " @ RIR $it" else ""
+        }.orEmpty()
+        return "Prev: $summary$rirSuffix"
     }
 }
+

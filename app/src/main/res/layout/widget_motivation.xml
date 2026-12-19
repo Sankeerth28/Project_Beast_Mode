@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:text="DAY 1 · BEAST MODE"
         android:textColor="@color/widget_accent"
-        android:textSize="10sp"
+        android:textSize="11sp"
         android:textStyle="bold" />
 
     <TextView

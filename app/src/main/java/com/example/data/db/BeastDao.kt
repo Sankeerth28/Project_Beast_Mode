@@ -61,6 +61,18 @@ interface BeastDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertInBodyReport(report: InBodyReportEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertInBodyReport(report: InBodyReportEntity): Long
+
+    @Query("SELECT * FROM inbody_reports WHERE id = :id LIMIT 1")
+    suspend fun getInBodyReportById(id: Long): InBodyReportEntity?
+
+    @Query("SELECT * FROM inbody_reports WHERE fingerprintHash = :fingerprintHash AND fingerprintHash != '' LIMIT 1")
+    suspend fun getInBodyReportByFingerprint(fingerprintHash: String): InBodyReportEntity?
+
+    @Query("DELETE FROM inbody_reports WHERE id IN (:ids)")
+    suspend fun deleteInBodyReportsByIds(ids: List<Long>)
+
     @Delete
     suspend fun deleteInBodyReport(report: InBodyReportEntity)
 
@@ -684,6 +696,85 @@ interface BeastDao {
     @Query("DELETE FROM workout_templates WHERE programId = :programId")
     suspend fun deleteTemplatesForProgram(programId: String)
 
+    // Phase 6 — Saved Meal Combos, Packaged Barcodes, Quick Log Events & Undo Helpers
+    @Query("SELECT * FROM saved_meal_combos ORDER BY isFavourite DESC, useCount DESC, lastUsedAt DESC")
+    fun observeSavedMealCombos(): Flow<List<SavedMealComboEntity>>
+
+    @Query("SELECT * FROM saved_meal_combos ORDER BY isFavourite DESC, useCount DESC, lastUsedAt DESC")
+    suspend fun getSavedMealCombosOnce(): List<SavedMealComboEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSavedMealCombo(combo: SavedMealComboEntity)
+
+    @Delete
+    suspend fun deleteSavedMealCombo(combo: SavedMealComboEntity)
+
+    @Query("SELECT * FROM packaged_food_barcodes ORDER BY updatedAt DESC, productName ASC")
+    fun observePackagedFoodBarcodes(): Flow<List<PackagedFoodBarcodeEntity>>
+
+    @Query("SELECT * FROM packaged_food_barcodes ORDER BY productName ASC")
+    suspend fun getPackagedFoodBarcodesOnce(): List<PackagedFoodBarcodeEntity>
+
+    @Query("SELECT * FROM packaged_food_barcodes WHERE barcode = :barcode LIMIT 1")
+    suspend fun getPackagedFoodByBarcode(barcode: String): PackagedFoodBarcodeEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPackagedFoodBarcodesIgnore(items: List<PackagedFoodBarcodeEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPackagedFoodBarcode(item: PackagedFoodBarcodeEntity)
+
+    @Query("SELECT * FROM quick_log_events ORDER BY createdAt DESC LIMIT 50")
+    fun observeQuickLogEvents(): Flow<List<QuickLogEventEntity>>
+
+    @Query("SELECT * FROM quick_log_events WHERE clientActionId = :clientActionId LIMIT 1")
+    suspend fun getQuickLogEventByClientActionId(clientActionId: String): QuickLogEventEntity?
+
+    @Query("SELECT * FROM quick_log_events WHERE isUndone = 0 ORDER BY createdAt DESC LIMIT 1")
+    suspend fun getLatestUndoableQuickLogEvent(): QuickLogEventEntity?
+
+    @Query("SELECT * FROM quick_log_events WHERE isUndone = 0 AND actionType = :actionType ORDER BY createdAt DESC LIMIT 1")
+    suspend fun getLatestUndoableQuickLogEventByType(actionType: String): QuickLogEventEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertQuickLogEventIgnore(event: QuickLogEventEntity): Long
+
+    @Query("UPDATE quick_log_events SET isUndone = 1 WHERE id = :eventId")
+    suspend fun markQuickLogEventUndone(eventId: Long)
+
+    @Query("DELETE FROM water_logs WHERE id IN (:ids)")
+    suspend fun deleteWaterLogsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM food_logs WHERE id IN (:ids)")
+    suspend fun deleteFoodLogsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM supplement_logs WHERE id IN (:ids)")
+    suspend fun deleteSupplementLogsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM expenses WHERE id IN (:ids)")
+    suspend fun deleteExpensesByIds(ids: List<Long>)
+
+    @Query("DELETE FROM sleep_logs WHERE id IN (:ids)")
+    suspend fun deleteSleepLogsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM cardio_sessions WHERE id IN (:ids)")
+    suspend fun deleteCardioSessionsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM body_measurements WHERE id IN (:ids)")
+    suspend fun deleteBodyMeasurementsByIds(ids: List<Long>)
+
+    @Query("DELETE FROM journal_entries WHERE id IN (:ids)")
+    suspend fun deleteJournalEntriesByIds(ids: List<Long>)
+
+    @Query("DELETE FROM xp_transactions WHERE eventKey = :eventKey")
+    suspend fun deleteXpByEventKey(eventKey: String)
+
+    @Query("DELETE FROM recovery_logs WHERE localDate = :localDate")
+    suspend fun deleteRecoveryLogByDate(localDate: String)
+
+    @Query("DELETE FROM habit_logs WHERE localDate = :localDate AND habitKey = :habitKey")
+    suspend fun deleteHabitLog(localDate: String, habitKey: String)
+
     // Destructive Reset Helpers (only invoked after explicit user confirmation)
     @Query("DELETE FROM body_measurements") suspend fun clearMeasurements()
     @Query("DELETE FROM inbody_reports") suspend fun clearInBodyReports()
@@ -718,4 +809,165 @@ interface BeastDao {
     @Query("DELETE FROM wellness_symptom_logs") suspend fun clearWellnessSymptomLogs()
     @Query("DELETE FROM womens_wellness_preferences") suspend fun clearWomensWellnessPreferences()
     @Query("DELETE FROM user_personalization_profiles") suspend fun clearPersonalizationProfiles()
+    @Query("DELETE FROM saved_meal_combos") suspend fun clearSavedMealCombos()
+    @Query("DELETE FROM quick_log_events") suspend fun clearQuickLogEvents()
+
+    // Phase 5.8F — Prime, Train, Recover & Beast Guardian Safety (Room v7)
+    @Query("SELECT * FROM body_discomfort_reports ORDER BY isActive DESC, timestamp DESC")
+    fun observeBodyDiscomfortReports(): Flow<List<BodyDiscomfortReportEntity>>
+
+    @Query("SELECT * FROM body_discomfort_reports ORDER BY isActive DESC, timestamp DESC")
+    suspend fun getBodyDiscomfortReportsOnce(): List<BodyDiscomfortReportEntity>
+
+    @Query("SELECT * FROM body_discomfort_reports WHERE isActive = 1 ORDER BY severity DESC, timestamp DESC")
+    suspend fun getActiveBodyDiscomfortReportsOnce(): List<BodyDiscomfortReportEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBodyDiscomfortReport(report: BodyDiscomfortReportEntity): Long
+
+    @Query("UPDATE body_discomfort_reports SET isActive = 0 WHERE id = :id")
+    suspend fun resolveBodyDiscomfortReport(id: Long)
+
+    @Delete
+    suspend fun deleteBodyDiscomfortReport(report: BodyDiscomfortReportEntity)
+
+    @Query("SELECT * FROM workout_readiness_checkins ORDER BY localDate DESC, timestamp DESC")
+    fun observeWorkoutReadinessCheckins(): Flow<List<WorkoutReadinessCheckinEntity>>
+
+    @Query("SELECT * FROM workout_readiness_checkins ORDER BY localDate DESC, timestamp DESC")
+    suspend fun getWorkoutReadinessCheckinsOnce(): List<WorkoutReadinessCheckinEntity>
+
+    @Query("SELECT * FROM workout_readiness_checkins WHERE localDate = :localDate ORDER BY timestamp DESC LIMIT 1")
+    suspend fun getLatestReadinessForDate(localDate: String): WorkoutReadinessCheckinEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWorkoutReadinessCheckin(checkin: WorkoutReadinessCheckinEntity): Long
+
+    @Query("SELECT * FROM workout_lifecycle_logs ORDER BY localDate DESC, timestamp DESC")
+    fun observeWorkoutLifecycleLogs(): Flow<List<WorkoutLifecycleLogEntity>>
+
+    @Query("SELECT * FROM workout_lifecycle_logs ORDER BY localDate DESC, timestamp DESC")
+    suspend fun getWorkoutLifecycleLogsOnce(): List<WorkoutLifecycleLogEntity>
+
+    @Query("SELECT * FROM workout_lifecycle_logs WHERE localDate = :localDate AND phase = :phase ORDER BY timestamp DESC")
+    suspend fun getLifecycleLogsForDateAndPhase(localDate: String, phase: String): List<WorkoutLifecycleLogEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWorkoutLifecycleLog(log: WorkoutLifecycleLogEntity): Long
+
+    @Query("DELETE FROM body_discomfort_reports") suspend fun clearBodyDiscomfortReports()
+    @Query("DELETE FROM workout_readiness_checkins") suspend fun clearWorkoutReadinessCheckins()
+    @Query("DELETE FROM workout_lifecycle_logs") suspend fun clearWorkoutLifecycleLogs()
+
+    // Phase 7 — Ascension 4.0 Living 3D Characters, RPG Engine & Automation (Room v8)
+    @Query("SELECT * FROM character_equipment_loadout WHERE id = 1")
+    fun observeCharacterLoadout(): Flow<CharacterEquipmentLoadoutEntity?>
+
+    @Query("SELECT * FROM character_equipment_loadout WHERE id = 1")
+    suspend fun getCharacterLoadoutOnce(): CharacterEquipmentLoadoutEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCharacterLoadout(loadout: CharacterEquipmentLoadoutEntity)
+
+    @Query("SELECT * FROM unlocked_cosmetics ORDER BY unlockedAt DESC")
+    fun observeUnlockedCosmetics(): Flow<List<UnlockedCosmeticEntity>>
+
+    @Query("SELECT * FROM unlocked_cosmetics ORDER BY unlockedAt DESC")
+    suspend fun getUnlockedCosmeticsOnce(): List<UnlockedCosmeticEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertUnlockedCosmetic(cosmetic: UnlockedCosmeticEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertUnlockedCosmetic(cosmetic: UnlockedCosmeticEntity)
+
+    @Query("SELECT * FROM skill_tree_nodes ORDER BY branch ASC, requiredXp ASC")
+    fun observeSkillTreeNodes(): Flow<List<SkillTreeNodeEntity>>
+
+    @Query("SELECT * FROM skill_tree_nodes ORDER BY branch ASC, requiredXp ASC")
+    suspend fun getSkillTreeNodesOnce(): List<SkillTreeNodeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSkillTreeNode(node: SkillTreeNodeEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSkillTreeNodes(nodes: List<SkillTreeNodeEntity>)
+
+    @Query("SELECT * FROM rpg_quests ORDER BY status ASC, cadence ASC, questId ASC")
+    fun observeRpgQuests(): Flow<List<RpgQuestEntity>>
+
+    @Query("SELECT * FROM rpg_quests ORDER BY status ASC, cadence ASC, questId ASC")
+    suspend fun getRpgQuestsOnce(): List<RpgQuestEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRpgQuest(quest: RpgQuestEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRpgQuests(quests: List<RpgQuestEntity>)
+
+    @Query("SELECT * FROM rpg_campaigns ORDER BY status ASC, campaignId ASC")
+    fun observeRpgCampaigns(): Flow<List<RpgCampaignEntity>>
+
+    @Query("SELECT * FROM rpg_campaigns ORDER BY status ASC, campaignId ASC")
+    suspend fun getRpgCampaignsOnce(): List<RpgCampaignEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRpgCampaign(campaign: RpgCampaignEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRpgCampaigns(campaigns: List<RpgCampaignEntity>)
+
+    @Query("SELECT * FROM rpg_reward_events ORDER BY createdAt DESC LIMIT 100")
+    fun observeRpgRewardEvents(): Flow<List<RpgRewardEventEntity>>
+
+    @Query("SELECT * FROM rpg_reward_events ORDER BY createdAt DESC")
+    suspend fun getRpgRewardEventsOnce(): List<RpgRewardEventEntity>
+
+    @Query("SELECT * FROM rpg_reward_events WHERE eventId = :eventId LIMIT 1")
+    suspend fun getRpgRewardEventById(eventId: String): RpgRewardEventEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRpgRewardEvent(event: RpgRewardEventEntity): Long
+
+    @Query("UPDATE rpg_reward_events SET undone = 1 WHERE eventId = :eventId")
+    suspend fun markRpgRewardEventUndone(eventId: String)
+
+    @Query("SELECT * FROM automation_preferences WHERE id = 1")
+    fun observeAutomationPreferences(): Flow<AutomationPreferencesEntity?>
+
+    @Query("SELECT * FROM automation_preferences WHERE id = 1")
+    suspend fun getAutomationPreferencesOnce(): AutomationPreferencesEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAutomationPreferences(prefs: AutomationPreferencesEntity)
+
+    @Query("DELETE FROM character_equipment_loadout") suspend fun clearCharacterLoadout()
+    @Query("DELETE FROM unlocked_cosmetics") suspend fun clearUnlockedCosmetics()
+    @Query("DELETE FROM skill_tree_nodes") suspend fun clearSkillTreeNodes()
+    @Query("DELETE FROM rpg_quests") suspend fun clearRpgQuests()
+    @Query("DELETE FROM rpg_campaigns") suspend fun clearRpgCampaigns()
+    @Query("DELETE FROM rpg_reward_events") suspend fun clearRpgRewardEvents()
+    @Query("DELETE FROM automation_preferences") suspend fun clearAutomationPreferences()
+
+    // Phase 6.3 — Persistent Exercise Timers
+    @Query("SELECT * FROM exercise_timer_states ORDER BY updatedAt DESC")
+    fun observeExerciseTimerStates(): Flow<List<ExerciseTimerStateEntity>>
+
+    @Query("SELECT * FROM exercise_timer_states ORDER BY updatedAt DESC")
+    suspend fun getExerciseTimerStatesOnce(): List<ExerciseTimerStateEntity>
+
+    @Query("SELECT * FROM exercise_timer_states WHERE timerKey = :timerKey LIMIT 1")
+    suspend fun getExerciseTimerStateByKey(timerKey: String): ExerciseTimerStateEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertExerciseTimerState(state: ExerciseTimerStateEntity)
+
+    @Query("DELETE FROM exercise_timer_states WHERE timerKey = :timerKey")
+    suspend fun deleteExerciseTimerState(timerKey: String)
+
+    @Query("DELETE FROM exercise_timer_states WHERE sessionId = :sessionId")
+    suspend fun clearExerciseTimerStatesForSession(sessionId: Long)
+
+    @Query("DELETE FROM exercise_timer_states")
+    suspend fun clearAllExerciseTimerStates()
 }

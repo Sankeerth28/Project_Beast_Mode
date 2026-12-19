@@ -62,9 +62,27 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NutritionTargetHistoryEntity::class,
         MenstrualCycleEntity::class,
         WellnessSymptomLogEntity::class,
-        WomensWellnessPreferencesEntity::class
+        WomensWellnessPreferencesEntity::class,
+        // Phase 6 — AI Nutrition, Saved Meal Combos, Barcodes & Universal Quick Log
+        SavedMealComboEntity::class,
+        PackagedFoodBarcodeEntity::class,
+        QuickLogEventEntity::class,
+        // Phase 5.8F — Prime, Train, Recover & Beast Guardian Safety
+        BodyDiscomfortReportEntity::class,
+        WorkoutReadinessCheckinEntity::class,
+        WorkoutLifecycleLogEntity::class,
+        // Phase 7 — Ascension 4.0 Living 3D Characters, RPG Engine & Automation (Room v8)
+        CharacterEquipmentLoadoutEntity::class,
+        UnlockedCosmeticEntity::class,
+        SkillTreeNodeEntity::class,
+        RpgQuestEntity::class,
+        RpgCampaignEntity::class,
+        RpgRewardEventEntity::class,
+        AutomationPreferencesEntity::class,
+        // Phase 6.3 — Intelligent Workout Logging, Exercise Timers & InBody Scanner (Room v9)
+        ExerciseTimerStateEntity::class
     ],
-    version = 5,
+    version = 9,
     exportSchema = false
 )
 abstract class BeastDatabase : RoomDatabase() {
@@ -501,6 +519,416 @@ abstract class BeastDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Explicit non-destructive Room migration v5 -> v6 for Phase 6 Beast Intelligence,
+         * AI Nutrition saved meal combos, local packaged barcode cache, and universal quick-log
+         * idempotency/undo ledger. Preserves 100% of existing v1–v5 tables and records.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `saved_meal_combos` (
+                        `id` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `mealCategory` TEXT NOT NULL,
+                        `itemsJson` TEXT NOT NULL,
+                        `totalKcal` REAL NOT NULL,
+                        `totalProteinG` REAL NOT NULL,
+                        `totalCarbsG` REAL NOT NULL,
+                        `totalFatG` REAL NOT NULL,
+                        `totalFibreG` REAL NOT NULL,
+                        `useCount` INTEGER NOT NULL,
+                        `isFavourite` INTEGER NOT NULL,
+                        `lastUsedAt` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_meal_combos_mealCategory` ON `saved_meal_combos` (`mealCategory`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_meal_combos_lastUsedAt` ON `saved_meal_combos` (`lastUsedAt`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `packaged_food_barcodes` (
+                        `barcode` TEXT NOT NULL,
+                        `productName` TEXT NOT NULL,
+                        `brand` TEXT NOT NULL,
+                        `servingSizeG` REAL NOT NULL,
+                        `kcalPer100g` REAL NOT NULL,
+                        `proteinPer100g` REAL NOT NULL,
+                        `carbsPer100g` REAL NOT NULL,
+                        `fatPer100g` REAL NOT NULL,
+                        `fibrePer100g` REAL NOT NULL,
+                        `ingredientsText` TEXT NOT NULL,
+                        `sourceLabel` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`barcode`)
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `quick_log_events` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `clientActionId` TEXT NOT NULL,
+                        `actionType` TEXT NOT NULL,
+                        `targetIdsCsv` TEXT NOT NULL,
+                        `summary` TEXT NOT NULL,
+                        `isUndone` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_quick_log_events_clientActionId` ON `quick_log_events` (`clientActionId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_quick_log_events_actionType` ON `quick_log_events` (`actionType`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_quick_log_events_createdAt` ON `quick_log_events` (`createdAt`)")
+            }
+        }
+
+        /**
+         * Explicit non-destructive Room migration v6 -> v7 for Phase 5.8F Prime, Train, Recover &
+         * Beast Guardian Safety. Preserves 100% of existing v1–v6 tables (56 tables) and records.
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `body_discomfort_reports` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `localDate` TEXT NOT NULL,
+                        `bodyRegion` TEXT NOT NULL,
+                        `side` TEXT NOT NULL,
+                        `reportKind` TEXT NOT NULL,
+                        `severity` INTEGER NOT NULL,
+                        `onset` TEXT NOT NULL,
+                        `durationLabel` TEXT NOT NULL,
+                        `triggeringMovement` TEXT NOT NULL,
+                        `hasSwelling` INTEGER NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `isClinicianRestriction` INTEGER NOT NULL,
+                        `isActive` INTEGER NOT NULL,
+                        `timestamp` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_body_discomfort_reports_localDate` ON `body_discomfort_reports` (`localDate`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_body_discomfort_reports_bodyRegion` ON `body_discomfort_reports` (`bodyRegion`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_body_discomfort_reports_isActive` ON `body_discomfort_reports` (`isActive`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `workout_readiness_checkins` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `sessionId` INTEGER,
+                        `localDate` TEXT NOT NULL,
+                        `sleepHours` REAL,
+                        `sleepDataSource` TEXT NOT NULL,
+                        `energyRating` INTEGER NOT NULL,
+                        `sorenessRating` INTEGER NOT NULL,
+                        `fatigueRating` INTEGER NOT NULL,
+                        `jointDiscomfortPresent` INTEGER NOT NULL,
+                        `availableMinutes` INTEGER NOT NULL,
+                        `redFlagsCsv` TEXT NOT NULL,
+                        `affectedRegionsCsv` TEXT NOT NULL,
+                        `guardianDecisionState` TEXT NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `timestamp` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_readiness_checkins_localDate` ON `workout_readiness_checkins` (`localDate`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_readiness_checkins_sessionId` ON `workout_readiness_checkins` (`sessionId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `workout_lifecycle_logs` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `sessionId` INTEGER,
+                        `localDate` TEXT NOT NULL,
+                        `phase` TEXT NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `durationSec` INTEGER NOT NULL,
+                        `completedItemsCsv` TEXT NOT NULL,
+                        `stopReason` TEXT NOT NULL,
+                        `xpAwarded` INTEGER NOT NULL,
+                        `timestamp` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_lifecycle_logs_localDate` ON `workout_lifecycle_logs` (`localDate`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_lifecycle_logs_sessionId` ON `workout_lifecycle_logs` (`sessionId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_lifecycle_logs_phase` ON `workout_lifecycle_logs` (`phase`)")
+            }
+        }
+
+        /**
+         * Explicit non-destructive Room migration v7 -> v8 for Phase 7 Ascension 4.0
+         * (Living 3D Character loadout, cosmetics, skill tree, dynamic quests, boss campaigns,
+         * idempotent reward events, and automation preferences). Preserves 100% of v1–v7 records.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `character_equipment_loadout` (
+                        `id` INTEGER NOT NULL,
+                        `armorFinishId` TEXT NOT NULL,
+                        `crownStyleId` TEXT NOT NULL,
+                        `capeStyleId` TEXT NOT NULL,
+                        `auraColorId` TEXT NOT NULL,
+                        `pedestalStyleId` TEXT NOT NULL,
+                        `idlePoseId` TEXT NOT NULL,
+                        `renderModePreference` TEXT NOT NULL,
+                        `hideVirtualAttributes` INTEGER NOT NULL,
+                        `compactDashboardMode` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `unlocked_cosmetics` (
+                        `cosmeticId` TEXT NOT NULL,
+                        `slotType` TEXT NOT NULL,
+                        `displayName` TEXT NOT NULL,
+                        `unlockSource` TEXT NOT NULL,
+                        `unlockedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`cosmeticId`)
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `skill_tree_nodes` (
+                        `nodeId` TEXT NOT NULL,
+                        `branch` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `unlocked` INTEGER NOT NULL,
+                        `unlockedAt` INTEGER,
+                        `requiredXp` INTEGER NOT NULL,
+                        `requiredCondition` TEXT NOT NULL,
+                        PRIMARY KEY(`nodeId`)
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `rpg_quests` (
+                        `questId` TEXT NOT NULL,
+                        `cadence` TEXT NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `targetCount` INTEGER NOT NULL,
+                        `currentProgress` INTEGER NOT NULL,
+                        `rewardXp` INTEGER NOT NULL,
+                        `rewardCosmeticId` TEXT,
+                        `status` TEXT NOT NULL,
+                        `createdDateIso` TEXT NOT NULL,
+                        `expiresDateIso` TEXT NOT NULL,
+                        `completedAt` INTEGER,
+                        PRIMARY KEY(`questId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_rpg_quests_status` ON `rpg_quests` (`status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_rpg_quests_cadence` ON `rpg_quests` (`cadence`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `rpg_campaigns` (
+                        `campaignId` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `bossTitle` TEXT NOT NULL,
+                        `themeBranch` TEXT NOT NULL,
+                        `totalMilestones` INTEGER NOT NULL,
+                        `completedMilestones` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `isPaused` INTEGER NOT NULL,
+                        `startedDateIso` TEXT NOT NULL,
+                        `completedAt` INTEGER,
+                        PRIMARY KEY(`campaignId`)
+                    )
+                    """.trimIndent()
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `rpg_reward_events` (
+                        `eventId` TEXT NOT NULL,
+                        `sourceType` TEXT NOT NULL,
+                        `sourceRefId` TEXT NOT NULL,
+                        `xpAwarded` INTEGER NOT NULL,
+                        `cosmeticAwardedId` TEXT,
+                        `reactionClip` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `undone` INTEGER NOT NULL,
+                        PRIMARY KEY(`eventId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_rpg_reward_events_createdAt` ON `rpg_reward_events` (`createdAt`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `automation_preferences` (
+                        `id` INTEGER NOT NULL,
+                        `morningBriefingEnabled` INTEGER NOT NULL,
+                        `smartTrainingPrepEnabled` INTEGER NOT NULL,
+                        `smartNutritionPrepEnabled` INTEGER NOT NULL,
+                        `autoSummariesEnabled` INTEGER NOT NULL,
+                        `coachContextEnabled` INTEGER NOT NULL,
+                        `rpgMicroMotionEnabled` INTEGER NOT NULL,
+                        `hapticsEnabled` INTEGER NOT NULL,
+                        `soundFxEnabled` INTEGER NOT NULL,
+                        `morningBriefingHour` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        /**
+         * Explicit non-destructive Room migration v8 -> v9 for Phase 6.3 Intelligent Workout
+         * Logging, Exercise Timers, and Automatic InBody Report Scanner.
+         * Preserves 100% of existing v1-v8 records.
+         */
+        private fun addColumnIfMissing(
+            db: SupportSQLiteDatabase,
+            table: String,
+            column: String,
+            definition: String
+        ) {
+            val exists = db.query("PRAGMA table_info(`$table`)").use { cursor ->
+                val nameCol = cursor.getColumnIndex("name")
+                var found = false
+                while (cursor.moveToNext()) {
+                    if (nameCol >= 0 && cursor.getString(nameCol) == column) {
+                        found = true
+                        break
+                    }
+                }
+                found
+            }
+            if (!exists) {
+                db.execSQL("ALTER TABLE $table ADD COLUMN $column $definition")
+            }
+        }
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // AppSettings: separate InBody AI opt-in & consent
+                addColumnIfMissing(db, "app_settings", "aiInBodyEnabled", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "app_settings", "aiInBodyConsent", "INTEGER NOT NULL DEFAULT 0")
+
+                // InBodyReport: metadata, cellular/research BIA metrics, segmental details, history separation, provenance
+                addColumnIfMissing(db, "inbody_reports", "dataSource", "TEXT NOT NULL DEFAULT 'MANUAL'")
+                addColumnIfMissing(db, "inbody_reports", "reportType", "TEXT NOT NULL DEFAULT 'STANDARD'")
+                addColumnIfMissing(db, "inbody_reports", "originalUnits", "TEXT NOT NULL DEFAULT 'METRIC'")
+                addColumnIfMissing(db, "inbody_reports", "normalizedUnits", "TEXT NOT NULL DEFAULT 'METRIC'")
+                addColumnIfMissing(db, "inbody_reports", "fingerprintHash", "TEXT NOT NULL DEFAULT ''")
+                addColumnIfMissing(db, "inbody_reports", "reportedAge", "INTEGER")
+                addColumnIfMissing(db, "inbody_reports", "icwL", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "ecwL", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "ecwTbwRatio", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "dryLeanMassKg", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "softLeanMassKg", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "bodyCellMassKg", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "boneMineralContentKg", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "wholeBodyPhaseAngleDeg", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "fmi", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "ffmi", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "visceralFatAreaCm2", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "waistCircumferenceCm", "REAL")
+                addColumnIfMissing(db, "inbody_reports", "segmentalDetailsJson", "TEXT NOT NULL DEFAULT '{}'")
+                addColumnIfMissing(db, "inbody_reports", "historicalSeriesJson", "TEXT NOT NULL DEFAULT '[]'")
+                addColumnIfMissing(db, "inbody_reports", "provenanceJson", "TEXT NOT NULL DEFAULT '{}'")
+                addColumnIfMissing(db, "inbody_reports", "aiAssistedFieldsCsv", "TEXT NOT NULL DEFAULT ''")
+
+                // ExerciseEntity: explicit tracking taxonomy defaults
+                addColumnIfMissing(db, "exercise_library", "trackingType", "TEXT NOT NULL DEFAULT ''")
+                addColumnIfMissing(db, "exercise_library", "defaultDurationSec", "INTEGER")
+                addColumnIfMissing(db, "exercise_library", "isUnilateral", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "exercise_library", "defaultUnitPreference", "TEXT NOT NULL DEFAULT ''")
+
+                // WorkoutSetEntity: duration, unilateral L/R, cardio, carry, bands, conditioning, breathing
+                addColumnIfMissing(db, "workout_sets", "trackingType", "TEXT NOT NULL DEFAULT ''")
+                addColumnIfMissing(db, "workout_sets", "durationSec", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "targetDurationSec", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "targetDistanceMeters", "REAL")
+                addColumnIfMissing(db, "workout_sets", "side", "TEXT NOT NULL DEFAULT 'NONE'")
+                addColumnIfMissing(db, "workout_sets", "leftReps", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "rightReps", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "leftDurationSec", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "rightDurationSec", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "distanceMeters", "REAL")
+                addColumnIfMissing(db, "workout_sets", "speedKmh", "REAL")
+                addColumnIfMissing(db, "workout_sets", "inclinePct", "REAL")
+                addColumnIfMissing(db, "workout_sets", "paceSecPerKm", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "resistanceLevel", "TEXT")
+                addColumnIfMissing(db, "workout_sets", "bandColorOrTension", "TEXT")
+                addColumnIfMissing(db, "workout_sets", "assistanceKg", "REAL")
+                addColumnIfMissing(db, "workout_sets", "rounds", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "workSec", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "restSecInterval", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "breathingCycles", "INTEGER")
+                addColumnIfMissing(db, "workout_sets", "metricsJson", "TEXT NOT NULL DEFAULT ''")
+
+                // PersonalRecordEntity: tracking-type-aware units & secondary summary
+                addColumnIfMissing(db, "personal_records", "unit", "TEXT NOT NULL DEFAULT 'kg'")
+                addColumnIfMissing(db, "personal_records", "secondaryValue", "REAL")
+                addColumnIfMissing(db, "personal_records", "summaryLabel", "TEXT NOT NULL DEFAULT ''")
+
+                // Persistent Exercise Timer table
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `exercise_timer_states` (
+                        `timerKey` TEXT NOT NULL,
+                        `sessionId` INTEGER NOT NULL,
+                        `setId` INTEGER NOT NULL,
+                        `exerciseId` TEXT NOT NULL,
+                        `mode` TEXT NOT NULL,
+                        `targetSec` INTEGER NOT NULL,
+                        `elapsedBeforePauseMs` INTEGER NOT NULL,
+                        `startedAtMs` INTEGER,
+                        `isRunning` INTEGER NOT NULL,
+                        `currentSide` TEXT NOT NULL,
+                        `leftElapsedSec` INTEGER NOT NULL,
+                        `rightElapsedSec` INTEGER NOT NULL,
+                        `autoSwitchSide` INTEGER NOT NULL,
+                        `soundEnabled` INTEGER NOT NULL,
+                        `hapticEnabled` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`timerKey`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercise_timer_states_sessionId` ON `exercise_timer_states` (`sessionId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_exercise_timer_states_setId` ON `exercise_timer_states` (`setId`)")
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(
+            MIGRATION_1_2,
+            MIGRATION_2_3,
+            MIGRATION_3_4,
+            MIGRATION_4_5,
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+            MIGRATION_7_8,
+            MIGRATION_8_9
+        )
+
         @Volatile
         private var INSTANCE: BeastDatabase? = null
 
@@ -511,7 +939,7 @@ abstract class BeastDatabase : RoomDatabase() {
                     BeastDatabase::class.java,
                     DB_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(*ALL_MIGRATIONS)
                     .build()
                     .also { INSTANCE = it }
             }

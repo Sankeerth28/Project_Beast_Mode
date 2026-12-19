@@ -70,7 +70,10 @@ data class CoachContextSnapshot(
     val physiologicalSexForEquations: String = "UNSPECIFIED",
     val offlineSymptomReadinessNote: String? = null,
     // Strictly null unless user separately opted into sharing wellness summary with Gemini AI
-    val consentedAiWellnessSummary: String? = null
+    val consentedAiWellnessSummary: String? = null,
+    // Phase 7D — Verified local Room context & Beast Guardian active safety alerts
+    val verifiedAutomationContext: String = "",
+    val guardianSafetyAlertsCsv: String = ""
 )
 
 /**
@@ -135,12 +138,12 @@ class BeastCoachEngine {
             return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
-            Log.w(TAG, "Primary Gemini model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over", e)
+            Log.w(TAG, "Primary Gemini model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (!isTransientAiFailure(e)) throw e
-            Log.w(TAG, "Primary Gemini model hit transient error; failing over", e)
+            Log.w(TAG, "Primary Gemini model hit transient error; failing over")
         }
         return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
     }
@@ -249,12 +252,15 @@ class BeastCoachEngine {
         if (s.safetyFlagsCsv.isNotBlank()) appendLine("Active Safety Guardrails: ${s.safetyFlagsCsv}")
         appendLine("Weekly Discipline Score: ${s.disciplineScore}/100 (${s.disciplineLabel}) | Total PRs logged: ${s.prCount}")
         appendLine("Monthly Fitness Spend: ₹${s.monthSpentInr.roundToInt()} / Budget ₹${s.monthlyBudgetInr.roundToInt()} | Disposable headroom: ₹${s.disposableIncomeInr.roundToInt()}")
-        if (s.latestVisceralFat != null || s.latestWhr != null) {
-            appendLine("Historical InBody indicators: Visceral Fat ${s.latestVisceralFat ?: "N/A"}, WHR ${s.latestWhr ?: "N/A"}")
-        }
         // Sensitive menstrual/reproductive data is strictly EXCLUDED unless separately consented
         if (!s.consentedAiWellnessSummary.isNullOrBlank()) {
             appendLine("Consented Wellness Context: ${s.consentedAiWellnessSummary}")
+        }
+        if (s.guardianSafetyAlertsCsv.isNotBlank()) {
+            appendLine("BEAST GUARDIAN ACTIVE SAFETY ALERTS (NEVER OVERRIDE): ${s.guardianSafetyAlertsCsv}")
+        }
+        if (s.verifiedAutomationContext.isNotBlank()) {
+            appendLine("Verified 7-Day Automation Context: ${s.verifiedAutomationContext}")
         }
     }
 
@@ -274,6 +280,21 @@ class BeastCoachEngine {
         // Medical red flags check first
         if (listOf("chest pain", "faint", "fainted", "breathless", "can't breathe", "severe dizziness", "sharp chest").any { it in q }) {
             return "URGENT SAFETY NOTE: Chest pain, fainting, or severe breathlessness requires immediate medical evaluation by a qualified doctor or emergency clinic. Do NOT train through these symptoms."
+        }
+
+        // Beast Guardian non-override enforcement when user asks to push through flagged pain/injury
+        if (s.guardianSafetyAlertsCsv.isNotBlank() &&
+            listOf("push through", "ignore pain", "heavy", "max out", "override guardian", "train anyway", "workout today").any { it in q }
+        ) {
+            return buildString {
+                appendLine("BEAST GUARDIAN SAFETY PRIORITY:")
+                appendLine("• Active discomfort/restriction logged: ${s.guardianSafetyAlertsCsv}.")
+                appendLine("• Beast Coach NEVER overrides Beast Guardian safety flags. Avoid painful loading on the affected area.")
+                appendLine("• Safer options right now: switch to an unaffected body region, complete a gentle Reset/Mobility flow, or take a Rest-Protected recovery day (zero XP or attribute penalty).")
+                if (s.verifiedAutomationContext.isNotBlank()) {
+                    appendLine("\n${s.verifiedAutomationContext}")
+                }
+            }.trim()
         }
 
         val elevatedWhr = when {

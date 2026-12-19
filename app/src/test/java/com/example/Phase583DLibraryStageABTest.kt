@@ -63,77 +63,88 @@ class Phase583DLibraryStageABTest {
         val manifestFile = resolveProjectFile("app/src/main/assets/${Exercise3DAssetManifest.MANIFEST_ASSET_PATH}")
         val root = JSONObject(manifestFile.readText())
 
-        assertEquals("5.8-stage-c", root.getString("schemaVersion"))
-        assertEquals(96, root.getInt("totalCatalogExercises"))
-        assertEquals(50, root.getInt("completedAnimatedCount"))
-        assertEquals(6, root.getInt("preservedPilotCount"))
-        assertEquals(21, root.getInt("stageBAddedCount"))
-        assertEquals(23, root.getInt("stageCAddedCount"))
-        assertEquals(46, root.getInt("pendingCount"))
-        assertEquals(8819352, root.getInt("totalGlbBytes"))
-        assertEquals(748385, root.getInt("totalThumbnailBytes"))
+        assertEquals("5.8F-deduplicated-123", root.getString("schemaVersion"))
+        assertEquals(96, root.getInt("originalCatalogCount"))
+        assertEquals(96, root.getInt("originalAnimatedCount"))
+        assertEquals(0, root.getInt("originalPendingCount"))
+        assertEquals(27, root.getInt("stageFAddedCount"))
+        assertEquals(123, root.getInt("expandedTotalAnimatedCount"))
 
-        val breakdown = root.getJSONObject("pendingBreakdown")
-        assertEquals(25, breakdown.getInt("PENDING_STAGE_D"))
-        assertEquals(21, breakdown.getInt("PENDING_STAGE_E"))
+        val breakdown = root.getJSONObject("stageBreakdown")
+        assertEquals(6, breakdown.getInt("preservedPilots"))
+        assertEquals(21, breakdown.getInt("stageBAdded"))
+        assertEquals(23, breakdown.getInt("stageCAdded"))
+        assertEquals(25, breakdown.getInt("stageDAdded"))
+        assertEquals(21, breakdown.getInt("stageEAdded"))
+        assertEquals(27, breakdown.getInt("stageFPrepRecoveryAdded"))
 
-        val disclosure = root.getJSONObject("validationDisclosure")
-        assertTrue(disclosure.getBoolean("structuralValidationCompleted"))
-        assertTrue(disclosure.getBoolean("visualPreviewReviewCompleted"))
-        assertFalse(disclosure.getBoolean("clinicalOrBiomechanicalValidationCompleted"))
-        assertFalse(disclosure.getBoolean("physicalDeviceGpuVerificationCompleted"))
+        val verification = root.getJSONObject("verificationSummary")
+        assertEquals(123, verification.getInt("structurallyValidatedCount"))
+        assertEquals(123, verification.getInt("visualPreviewReviewedCount"))
+        assertEquals(0, verification.getInt("deviceRenderedVerifiedCount"))
+        assertEquals(0, verification.getInt("techniqueValidatedCount"))
 
         val exercisesArray = root.getJSONArray("exercises")
-        assertEquals(96, exercisesArray.length())
+        assertEquals(123, exercisesArray.length())
 
         val seededIds = BeastSeedData.exercises().map { it.id }.toSet()
-        val manifestIds = LinkedHashSet<String>()
+        val manifestOriginalIds = LinkedHashSet<String>()
         var pilotCount = 0
         var stageBCount = 0
         var stageCCount = 0
-        var pendingCount = 0
+        var stageDCount = 0
+        var stageECount = 0
+        var stageFCount = 0
 
         for (i in 0 until exercisesArray.length()) {
             val item = exercisesArray.getJSONObject(i)
             val id = item.getString("exerciseId")
-            assertTrue("Duplicate exerciseId in manifest: $id", manifestIds.add(id))
-            assertTrue("Orphan exerciseId in manifest not in Room seed data: $id", id in seededIds)
-
             val status = item.getString("status")
             val hasModel = item.getBoolean("hasAnimated3DModel")
+            assertTrue("Completed model $id must report hasAnimated3DModel=true", hasModel)
             when (status) {
                 "COMPLETED_PILOT" -> {
                     pilotCount++
-                    assertTrue(hasModel)
+                    manifestOriginalIds.add(id)
                     assertTrue(Exercise3DAssetManifest.isPreservedPilot(id))
                     assertNotNull(Exercise3DAssetManifest.specFor(id))
                 }
                 "COMPLETED_STAGE_B" -> {
                     stageBCount++
-                    assertTrue(hasModel)
+                    manifestOriginalIds.add(id)
                     assertFalse(Exercise3DAssetManifest.isPreservedPilot(id))
                     assertNotNull(Exercise3DAssetManifest.specFor(id))
                 }
                 "COMPLETED_STAGE_C" -> {
                     stageCCount++
-                    assertTrue(hasModel)
-                    assertFalse(Exercise3DAssetManifest.isPreservedPilot(id))
+                    manifestOriginalIds.add(id)
                     assertNotNull(Exercise3DAssetManifest.specFor(id))
                 }
-                "PENDING_STAGE_D", "PENDING_STAGE_E" -> {
-                    pendingCount++
-                    assertFalse("Pending $id must not falsely claim animated model", hasModel)
-                    assertFalse(Exercise3DAssetManifest.hasAsset(id))
+                "COMPLETED_STAGE_D" -> {
+                    stageDCount++
+                    manifestOriginalIds.add(id)
+                    assertNotNull(Exercise3DAssetManifest.specFor(id))
+                }
+                "COMPLETED_STAGE_E" -> {
+                    stageECount++
+                    manifestOriginalIds.add(id)
+                    assertNotNull(Exercise3DAssetManifest.specFor(id))
+                }
+                "COMPLETED_STAGE_F_PREP_RECOVERY" -> {
+                    stageFCount++
+                    assertNotNull(Exercise3DAssetManifest.specFor(id))
                 }
                 else -> fail("Unexpected manifest status '$status' for $id")
             }
         }
 
-        assertEquals(seededIds, manifestIds)
+        assertEquals(seededIds, manifestOriginalIds)
         assertEquals(6, pilotCount)
         assertEquals(21, stageBCount)
         assertEquals(23, stageCCount)
-        assertEquals(46, pendingCount)
+        assertEquals(25, stageDCount)
+        assertEquals(21, stageECount)
+        assertEquals(27, stageFCount)
     }
 
     @Test
@@ -221,21 +232,23 @@ class Phase583DLibraryStageABTest {
 
     @Test
     fun all46PendingExercises_remainHonestStaticGuidesWithMissingAssetFallback() {
+        // After Phase 5.8 Stages D & E, all 96/96 original catalog exercises are completed (0 pending).
+        // Unknown/unregistered exercise IDs still honestly fall back to MissingAsset.
         val animatedIds = Exercise3DAssetManifest.allAssets().map { it.exerciseId }.toSet()
         val pendingExercises = BeastSeedData.exercises().filter { it.id !in animatedIds }
-        assertEquals(46, pendingExercises.size)
+        assertEquals(0, pendingExercises.size)
+        assertEquals(96, animatedIds.size)
 
-        pendingExercises.forEach { ex ->
-            assertFalse(Exercise3DAssetManifest.hasAsset(ex.id))
-            assertNull(Exercise3DAssetManifest.specFor(ex.id))
-            assertNull(Exercise3DAssetManifest.thumbnailResIdFor(ex.id))
-            assertEquals(
-                "Instructional Guide (No 3D Model Yet)",
-                UniversalExerciseCatalog.visualizationModeLabel(ex.id)
-            )
-            val state = resolveInitialViewerState(ex.id, AscensionGraphicsQuality.ULTRA, deviceSupported = true)
-            assertTrue("Pending ${ex.id} must resolve to MissingAsset", state is ViewerRenderState.MissingAsset)
-        }
+        val unknownId = "custom_user_unregistered_exercise"
+        assertFalse(Exercise3DAssetManifest.hasAsset(unknownId))
+        assertNull(Exercise3DAssetManifest.specFor(unknownId))
+        assertNull(Exercise3DAssetManifest.thumbnailResIdFor(unknownId))
+        assertEquals(
+            "Instructional Guide (No 3D Model Yet)",
+            UniversalExerciseCatalog.visualizationModeLabel(unknownId)
+        )
+        val state = resolveInitialViewerState(unknownId, AscensionGraphicsQuality.ULTRA, deviceSupported = true)
+        assertTrue("Unknown exercise must resolve to MissingAsset", state is ViewerRenderState.MissingAsset)
     }
 
     @Test

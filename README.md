@@ -4,43 +4,50 @@
 
 <br />
 
-# PROJECT BEAST MODE — ASCENSION 3.0
+# PROJECT BEAST MODE — ASCENSION 4.0
 
-### **Your Offline-First, Inclusive Personal Fitness Operating System**
-*Interactive 3D Biomechanics · 30-Artwork RPG Character Ascension · Clinical Safety Guardrails · Zero-Cloud Privacy*
+### **Your Offline-First, Living 3D RPG Personal Fitness Operating System**
+*Interactive 3D Characters & 123 3D Exercises · CameraX + ML Kit Fuel Scanner · Ascension RPG & Automation · Zero-Cloud Privacy*
 
 <p>
-  <img src="https://img.shields.io/badge/Release-v2.1.6--beta_(code_9)-F5C451?style=for-the-badge&logo=android&logoColor=08090D" alt="Release v2.1.6-beta" />
+  <img src="https://img.shields.io/badge/Release-v2.4.4--beta_(code_21)-F5C451?style=for-the-badge&logo=android&logoColor=08090D" alt="Release v2.4.4-beta" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack_Compose_M3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin Jetpack Compose M3" />
-  <img src="https://img.shields.io/badge/3D_Engine-Filament_1.56.0_(50_GLBs)-C8FF2E?style=for-the-badge&logo=opengl&logoColor=08090D" alt="Filament 1.56.0 3D" />
-  <img src="https://img.shields.io/badge/Database-Room_v5_(53_Tables)-38BDF8?style=for-the-badge&logo=sqlite&logoColor=08090D" alt="Room v5 53 Tables" />
+  <img src="https://img.shields.io/badge/3D_Engine-Filament_1.56.0_(123_Ex_%2B_3D_Chars)-C8FF2E?style=for-the-badge&logo=opengl&logoColor=08090D" alt="Filament 1.56.0 3D" />
+  <img src="https://img.shields.io/badge/Database-Room_v9-38BDF8?style=for-the-badge&logo=sqlite&logoColor=08090D" alt="Room v9" />
 </p>
 <p>
-  <img src="https://img.shields.io/badge/Automated_Tests-233_Passing_(35_Suites)-10B981?style=flat-square" alt="233 Passing Tests" />
-  <img src="https://img.shields.io/badge/Android_Lint-0_Errors-10B981?style=flat-square" alt="0 Lint Errors" />
+  <img src="https://img.shields.io/badge/Widgets-15_Interactive_Native_Widgets-38BDF8?style=flat-square" alt="15 Interactive Native Widgets" />
   <img src="https://img.shields.io/badge/Privacy-100%25_Offline--First_%26_AES--256--GCM-F43F5E?style=flat-square" alt="Offline-First AES-256-GCM" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5C451?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Device_QA-Pending_Physical_Sign--Off-F59E0B?style=flat-square" alt="Pending Physical Device Sign-Off" />
+  <img src="https://img.shields.io/badge/Device_QA-Ascension_4.0_Field_Test_Ready_(Pending_Hardware)-F59E0B?style=flat-square" alt="Pending Physical Device Sign-Off" />
 </p>
 
-[App Screenshots](#app-gallery--live-compose-ui) · [Step-by-Step Workflow](#how-project-beast-mode-works--complete-app-workflow) · [30-Artwork RPG System](#inclusive-30-artwork-character-evolution) · [3D Exercise Engine](#interactive-offline-3d-exercise-library-50--96) · [Privacy & Safety](#clinical-guardrails--zero-trust-privacy) · [Quick Start](#quick-start--local-build) · [License](#author--license)
+[App Screenshots](#app-gallery--live-compose-ui) · [Step-by-Step Workflow](#how-project-beast-mode-works--complete-app-workflow) · [30-Artwork & Living 3D RPG](#inclusive-30-artwork-character-evolution) · [3D Exercise Engine](#interactive-offline-3d-exercise-library-123--123) · [Privacy & Safety](#clinical-guardrails--zero-trust-privacy) · [Quick Start](#quick-start--local-build) · [License](#author--license)
 
 </div>
 
 ---
 
+## Workstation build · v2.4.4-beta (21)
+
+[Warrior Mastercraft](docs/STAGE_C4_WARRIOR_MASTERCRAFT_INTEGRATION_REPORT.md) is experimental and limited to the Level 3 Warrior in God Ascension. The other 29 configurations retain their fallback artwork. Physical device approval is pending.
+
+The [RTX 5070 Ti workstation guide](docs/LOCAL_GPU_WORKSTATION_SETUP.md) covers Phase 5.8H-L. In a checkout, start with [the pipeline tools](tools/local_gpu_pipeline/README_LINUX_WORKSTATION.md). Review [asset provenance](docs/3D_ASSET_LICENSES.md) and [anatomical licensing](docs/HUMAN_ANATOMICAL_ASSET_LICENSES.md) before reusing assets.
+
 ## Why Project Beast Mode Exists
 
 Most fitness apps force an uncomfortable trade-off: pay recurring subscriptions, upload intimate body and cycle telemetry to remote servers, endure rigid binary gender templates, and settle for static GIF exercises.
 
-**Project Beast Mode — Ascension 3.0** reimagines personal transformation as a **private, local-first native Android operating system** built around four uncompromising pillars:
+**Project Beast Mode — Ascension 4.0** reimagines personal transformation as a **private, local-first Living 3D RPG native Android operating system** built around six uncompromising pillars:
 
 | Pillar | What Typical Apps Do | How Project Beast Mode Delivers |
 |---|---|---|
-| **Offline-First & Private** | Mandatory accounts, cloud telemetry, ad SDKs | **Room SQLite v5 (53 tables)** on-device, zero mandatory login, **AES-256-GCM** encrypted backups, strict Women's Health privacy firewall |
-| **True Universal Personalization** | Hardcoded male/female presets, hidden formulas | Decoupled physiological input vs. gender identity, transparent **Mifflin–St Jeor ±7–10% ranges**, diet/allergy filtering, and clinical auto-activation safety blocks |
-| **Interactive Offline 3D Form** | Low-res looping GIFs requiring internet | **Filament 1.56.0** PBR 3D viewer with **50 animated GLB models**, muscle glow highlights, and runtime **Neutral / Masculine / Feminine** anatomical frame scaling |
-| **Earned RPG Progression** | Gimmicky streaks that punish rest days | Deterministic **0 → 100,000 XP** curve across **10 Ranks × 3 Inclusive Paths (30 unique artworks)**, 33 achievements, 12 Glance widgets, and penalty-free symptom rest |
+| **Offline-First & Private** | Mandatory accounts, cloud telemetry, ad SDKs | **Room SQLite v9** on-device, zero mandatory login, **AES-256-GCM** encrypted backups (v1–v8 backward-compatible), strict Women's Health & Guardian privacy firewalls |
+| **Reliable Fuel Scanner & Less Logging** | Broken barcode scanners or meal buttons opening gallery | **Phase 6.2 Fuel Scanner** (fullscreen **CameraX 1.5.0** live preview, **ML Kit** GS1 barcode scanner + Indian FSSAI label OCR + Capture Review + exact `activeDate` logging), **15 Interactive Native Widgets**, **Universal Quick Log** & **Instant Command** bar |
+| **Living 3D Characters & Ascension RPG** | Static avatars & pay-to-win loot boxes | **3 rigged Filament 3D Character Paths** (21 joints, 11 live modular equipment nodes, 9 animation clips, 360° orbit + 1-tap toggle to 30 2D portraits), **7 rest-protected Virtual RPG Attributes**, **6-branch / 18-node Skill Tree**, **24 earned cosmetics**, swappable Quests & **6 pausable Boss Campaigns** |
+| **Intelligent Offline Automation** | Repetitive check-ins & hallucinated AI advice | **Automation Control Centre** (`AUTOMATION_CENTRE`): Offline Morning Briefing, Smart Training Prep, allergy-safe Smart Nutrition Prep, Automatic 7d/30d Summaries, and **Beast Coach** grounded in verified Room data with hard **Beast Guardian** non-override protection |
+| **PRIME · TRAIN · RECOVER & Beast Guardian** | Skip warm-ups/cooldowns or push through joint pain | Full **READINESS → PRIME → RAMP-UP → TRAIN → RESET → RECOVER** lifecycle, deterministic offline **Beast Guardian** (10 red flags, 15-region Front/Back Body Map, streak-protected Safe Stops), and **Heuristic Muscle Recovery** estimates |
+| **Interactive Offline 3D Form & Personalization** | Low-res looping GIFs & hardcoded binary presets | **Filament 1.56.0** PBR 3D viewer with **123 animated exercise GLBs**, runtime **Neutral / Masculine / Feminine** anatomical scaling, decoupled physiological vs. gender inputs, and clinical auto-activation safety guardrails |
 
 ---
 
@@ -100,11 +107,11 @@ Whether you are a **first-time gym beginner**, a **privacy-conscious athlete**, 
 | Step | What You Do | What Happens Inside the App | Where You See It |
 | :---: | :--- | :--- | :--- |
 | **1. Set Up Your Way** | Open the app (no account or login needed). Enter your name, age, height, weight, goals, diet, allergies, and preferred character path (**God**, **Goddess**, or **Neutral**). | Calculates transparent **Mifflin–St Jeor** calorie & macro ranges (`±7–10%`), filters recipes & groceries for your diet/allergies, and automatically enables clinical safety protections for `<18`, maternal, ED-support, or medical profiles. | *Onboarding & Personalization Center* |
-| **2. Check Your Daily Plan** | Glance at your Home Command Dashboard each morning to see today's workout or active recovery day, remaining calories/protein, step count, water intake, and XP bar. | Aggregates live Room SQLite totals, syncs your rank portrait & daily missions, and updates all **12 home-screen widgets** offline. Tap `+250ml` or `+500ml` to log hydration in one touch. | *Home Command Dashboard* |
-| **3. Train With 3D Form** | Open any of the **96 exercises** (`50` animated offline 3D models). Orbit the 3D demonstrator, check highlighted target muscles, switch between **Neutral / Masculine / Feminine** body frames, and log sets, reps, and weights. | **Filament 1.56.0** streams the local GLB from a bounded `8 MiB` cache with single-flight loading, runs your rest timer, detects new Personal Records (PRs), and awards training XP automatically. | *Training Arena, 3D Viewer & Active Workout* |
-| **4. Fuel Smart & Safely** | Log Indian & household meals by quick tap, **Voice Log**, or optional **AI Meal Photo**. Browse allergy-aware recipes, meal plans, and grocery lists. | Updates live calorie rings, protein floor gaps, fibre, and 7-day rolling averages. Unknown ingredients are flagged transparently rather than guessed, and manual targets are never silently overwritten. | *Household Nutrition Engine* |
-| **5. Recover & Track Private Health** | Log sleep duration/quality, soreness, energy, and body measurements. If you explicitly opt in, log cycle dates and symptoms privately in **Goddess Health** and take penalty-free symptom rest days. | Stores sensitive cycle/symptom logs in isolated on-device tables (`menstrual_cycles`, `wellness_symptom_logs`) strictly blocked from widgets, ordinary CSV/PDF exports, and default AI prompts. | *Recovery Hub & Opt-In Goddess Health* |
-| **6. Evolve & Back Up Privately** | Review your weekly trends, watch your character rank up from **Rank 0 → Rank 9**, unlock themes & trophies, and export a password-protected backup whenever you switch phones. | **AscensionEngine** resolves deterministic XP (`0 → 100,000`), unlocks 30 unique portraits & 33 achievements, and encrypts backups in-memory using **AES-256-GCM + PBKDF2-HMAC-SHA256** (`210,000` iterations). | *Character Evolution, Weekly Review & Backup Vault* |
+| **2. Check Your Daily Plan** | Glance at your Home Command Dashboard each morning to see today's workout or active recovery day, remaining calories/protein, step count, water intake, and XP bar. | Aggregates live Room SQLite totals, syncs your rank portrait & daily missions, and updates all **15 native home-screen widgets** offline. Tap `+250ml` or `+500ml` to log hydration in one touch. | *Home Command Dashboard* |
+| **3. Train With 3D Form** | Follow the full **`READINESS → PRIME → RAMP-UP → TRAIN → RESET → RECOVER`** lifecycle across **123 animated offline 3D exercises** (`96/96` original catalog + `27` prep/mobility/recovery). Orbit the 3D demonstrator, check highlighted target muscles, and let **Beast Guardian** flag red flags or discomfort. | **Filament 1.56.0** streams local GLBs from a bounded `8 MiB` LRU cache with single-flight loading, isolates warm-up ramp-up sets from PR/volume calculations, runs your rest timer, and awards training XP automatically. | *Training Arena, 3D Viewer & Active Workout* |
+| **4. Fuel Smart & Safely** | Log Indian & household meals by quick tap, **Voice Log**, **EN/HI/TE AI Nutrition NLP**, label OCR, or optional **AI Meal Photo**. Browse allergy-aware recipes, meal plans, and grocery lists. | Updates live calorie rings, protein floor gaps, fibre, and 7-day rolling averages. Unknown ingredients are flagged transparently rather than guessed, and manual targets are never silently overwritten. | *Household Nutrition Engine* |
+| **5. Recover & Track Private Health** | Log sleep duration/quality, soreness, body discomfort, and body measurements. If you explicitly opt in, log cycle dates and symptoms privately in **Goddess Health** and take streak-protected Safe Stops or rest days. | Stores sensitive cycle/symptom and discomfort logs in isolated on-device tables (`menstrual_cycles`, `wellness_symptom_logs`, `body_discomfort_reports`) strictly blocked from widgets, ordinary CSV/PDF exports, and default AI prompts. | *Recovery Hub & Opt-In Goddess Health* |
+| **6. Evolve & Back Up Privately** | Review your weekly trends, watch your character rank up from **Rank 0 → Rank 9**, unlock themes & trophies, and export a password-protected backup whenever you switch phones. | **AscensionEngine** resolves deterministic XP (`0 → 100,000`), unlocks 30 unique portraits & **38 achievements**, and encrypts backups in-memory using **AES-256-GCM + PBKDF2-HMAC-SHA256** (`210,000` iterations) with atomic transactional rollback on corrupt imports. | *Character Evolution, Weekly Review & Backup Vault* |
 
 ---
 
@@ -185,25 +192,25 @@ Every athlete deserves progression artwork that reflects who they are without ga
 
 ---
 
-## Interactive Offline 3D Exercise Library (50 / 96)
+## Interactive Offline 3D Exercise Library (123 / 123)
 
-Powered by **Google Filament 1.56.0** with a reusable 21-joint procedural skeletal rig and 18 modular equipment builders, **50 of 96 exercises** ship with offline interactive 3D demonstrations (`8.41 MiB` total GLB payload, bounded `8 MiB` LRU cache, single-flight loader, and dynamic resistance-band/cable glTF `"scale"` animation tracks).
+Powered by **Google Filament 1.56.0** with a reusable 21-joint procedural skeletal rig and modular equipment builders, **all 96/96 original catalog exercises plus 27 deduplicated Stage F4 prep, mobility, and recovery movements (123 / 123 total)** ship with offline interactive 3D demonstrations (`6.58 MiB` APK-compressed / `22.71 MiB` uncompressed GLB payload, bounded `8 MiB` LRU cache, single-flight loader, and dynamic resistance-band/cable glTF animation tracks).
 
 Users can switch the 3D demonstrator's build independently of their profile via a runtime **Neutral / Masculine / Feminine** anatomical frame selector engineered with zero-compounding normalized transforms and inverse limb-shear compensation.
 
 <p align="center">
-  <img src="docs/previews/phase591_3d_three_frame_verification.png" alt="Three Anatomical Frame Verification across 5 Showcase 3D Exercises" width="100%" /><br />
-  <sub><b>Off-Device 3-Frame Proof:</b> Runtime Neutral, Masculine, and Feminine anatomical proportions across five animated GLB models</sub>
+  <img src="docs/previews/expanded_123_three_frame_verification.png" alt="Three Anatomical Frame Verification across 123 3D Exercises" width="100%" /><br />
+  <sub><b>Off-Device 3-Frame Proof:</b> Runtime Neutral, Masculine, and Feminine anatomical proportions verified across all 123 animated GLB models</sub>
 </p>
 
 <p align="center">
-  <img src="docs/previews/stage_c_trajectory_preview_1.png" alt="5-Frame Biomechanical Rep Trajectories" width="100%" /><br />
-  <sub><b>5-Frame Rep Trajectories:</b> Full-range biomechanical motion paths with primary &amp; secondary muscle highlighting</sub>
+  <img src="docs/previews/complex_movements_deep_inspection.png" alt="12 Complex Movements Deep Inspection Multi-Frame Plate" width="100%" /><br />
+  <sub><b>5-Frame Rep Trajectories (12 Complex Spotlight Movements):</b> Full-range biomechanical motion paths across squats, deadlifts, swings, conditioning &amp; mobility</sub>
 </p>
 
-> **Honest 3D Verification Status (`v2.1.6-beta`):**
-> `structurallyValidated = 50/50` · `visualPreviewReviewed = 50/50` · `deviceRenderedVerified = 0/50` · `techniqueValidated = 0/50`.
-> The remaining **46 exercises** (`25` queued for Stage D + `21` for Stage E) are transparently marked *"Instructional Guide (No 3D Model Yet)"* in-app until generated.
+> **Honest 3D Verification Status (`v2.3.1-beta`):**
+> `structurallyValidated = 123/123` · `visualPreviewReviewed = 123/123` · `deviceRenderedVerified = 0/123` · `techniqueValidated = 0/123`.
+> See the complete 123-row audit table in [`docs/COMPLETE_123_EXERCISE_ACCEPTANCE_MATRIX.md`](docs/COMPLETE_123_EXERCISE_ACCEPTANCE_MATRIX.md) (including transparent documentation of a minor `8.76°` loop-wrap seam on `warmup_leg_swings_lat`).
 
 ---
 
@@ -211,41 +218,43 @@ Users can switch the 3D demonstrator's build independently of their profile via 
 
 Project Beast Mode is engineered to protect real users—not optimize engagement metrics at the expense of health or dignity.
 
+- **Beast Guardian Offline Safety Engine**: Evaluates **10 explicit red flags** and a **15-region Front/Back Body Map** (zero green "cleared" state), blocks widget/Quick-Log set logging during active `EMERGENCY_GUIDANCE`, `SEEK_MEDICAL_ASSESSMENT`, `STOPPED_SAFETY`, or `PAIN`/`CLINICIAN_RESTRICTION` states, pauses active workout drafts & cancels ongoing notifications on Safe Stop, and resists Universal Undo reversal.
 - **Clinical Safety Auto-Activation Blocks**: Profiles indicating age `< 18`, Pregnancy, Breastfeeding, Postpartum recovery, Eating-Disorder support, or Medical Supervision automatically disable aggressive calorie deficits, streak-shaming nudges, unsafe workout templates, and weight-loss widget deltas across goals, missions, reminders, weekly reviews, and offline coaching.
-- **Science-Backed & Transparent Math**: Uses **Mifflin–St Jeor** BMR with explicit `±7–10%` metabolic variance ranges, transparent unvalidated midpoint disclosure for `UNSPECIFIED` physiological sex, WHO sex-specific waist-to-hip cutoffs (`>= 0.85` Female, `>= 0.90` Male, non-clinical neutral note for `UNSPECIFIED`), and unset-height BMI protection.
+- **Science-Backed & Transparent Math**: Uses **Mifflin–St Jeor** BMR with explicit `±7–10%` metabolic variance ranges, transparent unvalidated midpoint disclosure for `UNSPECIFIED` physiological sex, WHO sex-specific waist-to-hip cutoffs (`>= 0.85` Female, `>= 0.90` Male, non-clinical neutral note for `UNSPECIFIED`), and explicitly labeled **Heuristic Muscle Recovery Estimates** with zero pseudoscientific claims.
 - **Diet, Allergy & Unknown-Ingredient Honesty**: Filters foods, templates, recipes, grocery lists, appliances, supplements, and coaching prompts by dietary preference and allergies—explicitly flagging unknown ingredients instead of assuming safety.
-- **Opt-In Goddess Health Privacy Firewall**: Strictly **OFF** by default (`womenHealthEnabled = false`) and never auto-enabled. Stored solely in local Room tables (`menstrual_cycles`, `wellness_symptom_logs`), blocked from all 12 widgets, omitted from ordinary JSON/CSV/PDF exports and AI prompts by default, paired with non-contraception/non-diagnostic disclaimers, discreet notification labels (*"Daily Wellness Check-In"*), and one-tap sensitive-data wipe.
-- **Authenticated Encrypted Backups**: Password-protected **AES-256-GCM + PBKDF2-HMAC-SHA256 (`210,000` iterations)** with in-memory GZIP, AAD header binding, zero plaintext temp files, and atomic Room restore/rollback.
+- **Opt-In Goddess Health & Discomfort Privacy Firewall**: Strictly **OFF** by default (`womenHealthEnabled = false`) and never auto-enabled. Stored solely in local Room tables (`menstrual_cycles`, `wellness_symptom_logs`, `body_discomfort_reports`), blocked from all **15 native widgets** and notifications, omitted from ordinary JSON/CSV/PDF exports and AI prompts by default, paired with non-medical disclaimers and one-tap sensitive-data wipe.
+- **Authenticated Encrypted Backups**: Password-protected **AES-256-GCM + PBKDF2-HMAC-SHA256 (`210,000` iterations)** with in-memory GZIP, AAD header binding, zero plaintext temp files, backward-compatible restore (`v1`/`v5`/`v6`/`v7`), and atomic transactional rollback on corrupted imports.
 
 ---
 
 ## Engineering Baseline & Tech Stack
 
-| Dimension | Verified Baseline (`v2.1.6-beta`) |
+| Dimension | Workstation source (`v2.4.4-beta`) |
 |---|---|
 | **Application ID / Namespace** | `com.aistudio.beastmode.gkpxqv` / `com.example` |
-| **Version & Target SDK** | `versionCode = 9` · `versionName = "2.1.6-beta"` · `minSdk 24` · `targetSdk 36` · `compileSdk 36.1` |
-| **UI & Widgets** | Jetpack Compose (Material 3) · **31 Navigation Routes** · **12 Native Glance Widgets** · 3 Themes |
-| **Local Database** | **Room SQLite v5** (**53 tables**, non-destructive `MIGRATION_1_2`→`4_5` + idempotent `LegacyDataReconciler`) |
-| **3D Engine & Assets** | **Filament 1.56.0** · **50 / 96 Animated GLBs** + `240×150` thumbnails · **30 Character Artworks** |
-| **Optional Cloud AI** | **Firebase AI Logic (Gemini)** for Coach / Voice / Meal Photo with full offline deterministic fallback |
-| **Automated Verification** | **233 / 233 passing** across **35** JVM & Robolectric suites (incl. full Room-backed 15-persona journeys) |
-| **Static Analysis (`lintDebug`)** | **0 errors**, **153 warnings** |
-| **Debug Beta APK** | `app/build/outputs/apk/debug/app-debug.apk` (**109.82 MiB**) · SHA-256 `fb2b7b333e9b5cd34f9a1816ef4df8e41926528ae5d722e6c2a3ed3ac5ec125d` |
-| **Sanitized Source Export** | `exports/Project_Beast_Mode_v2.1.6-beta_Phase591_source.zip` (zero signing/API secrets; clean extraction build verified) |
-| **Physical Device Sign-Off** | **NOT TESTED** — execute [`docs/3D_DEVICE_TEST_CHECKLIST.md`](docs/3D_DEVICE_TEST_CHECKLIST.md) & [`docs/FRIENDS_BETA_DEVICE_CHECKLIST.md`](docs/FRIENDS_BETA_DEVICE_CHECKLIST.md) before distributing to friends |
+| **Version & Target SDK** | `versionCode = 21` · `versionName = "2.4.4-beta"` · `minSdk 24` · `targetSdk 36` · `compileSdk 36.1` |
+| **UI & Widgets** | Jetpack Compose (Material 3) · **15 Interactive Native Widgets** (`>=11sp` accessible, Guardian-gated) · Universal Quick Log |
+| **Local Database** | Room v9 with migrations through `MIGRATION_8_9` |
+| **3D Engine & Assets** | **Filament 1.56.0** · **123 / 123 Animated GLBs** (`96` original + `27` prep/recovery) + `240×150` thumbnails · **30 Character Artworks** |
+| **Optional Cloud AI** | **Firebase AI Logic (Gemini)** for Coach / Voice / Meal Photo (opt-in, OFF by default) + full offline EN/HI/TE deterministic parser |
+| **Verification history** | [Test report](docs/TEST_REPORT.md) · [Device checklist](docs/PHYSICAL_DEVICE_TEST_CHECKLIST_ASCENSION4.md) |
+| **Physical Device & Clinical Sign-Off** | **NOT YET EXECUTED ON HARDWARE** — execute [`docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md`](docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md) & [`docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md`](docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md) |
 
 ---
 
 ## Quick Start & Local Build
 
-Project Beast Mode builds and runs **100% offline** with zero mandatory API keys or accounts.
+Use JDK 21 and Android SDK 36.1 with Build Tools 36.0.0. The first build downloads dependencies. Core features run offline. For a fresh checkout, generate the same local debug key type as the [build workflow](.github/workflows/build-apk.yml). Keep this file private and use a separate key for releases.
+
+```bash
+test -f debug.keystore || keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+```
 
 ```bash
 # 1. Verify Kotlin compilation
 ./gradlew :app:compileDebugKotlin --no-daemon
 
-# 2. Run all 233 JVM & Robolectric automated tests (35 suites)
+# 2. Run JVM and Robolectric tests
 ./gradlew :app:testDebugUnitTest --no-daemon
 
 # 3. Run Android Lint verification
@@ -255,31 +264,34 @@ Project Beast Mode builds and runs **100% offline** with zero mandatory API keys
 ./gradlew :app:assembleDebug --no-daemon
 ```
 
-> **Optional AI Setup:** All workouts, 3D demonstrations, nutrition tracking, personalization, RPG progression, widgets, and encrypted backups work completely offline without cloud configuration. To enable live Gemini-powered Beast Coach responses or AI Meal Photo parsing, provide your own Firebase project configuration (`app/google-services.json`) as documented in [`docs/SOURCE_RECOVERY_GUIDE.md`](docs/SOURCE_RECOVERY_GUIDE.md).
+> **Optional AI Setup:** All workouts, 123 3D demonstrations, Beast Guardian safety rules, nutrition tracking, personalization, RPG progression, 15 widgets, and encrypted backups work completely offline without cloud configuration. To enable live Gemini-powered Beast Coach responses or AI Meal Photo previews, provide your own Firebase project configuration (`app/google-services.json`) as documented in [`docs/SOURCE_RECOVERY_GUIDE.md`](docs/SOURCE_RECOVERY_GUIDE.md).
 
 ---
 
 ## Roadmap
 
-- **Completed (`Phases 1 – 5.9.1`)**: Core fitness & nutrition OS, Room v5 (53 tables), 12 Glance widgets, Universal Personalization Engine, Clinical Safety Guardrails, AES-256-GCM Backups, 50 Animated 3D Exercises with 3 Anatomical Frames, 30 Unique Character Artworks (God / Goddess / Neutral), Authoritative XP Reconciliation, and 15-Persona Room-Backed Verification.
-- **Immediate Gate**: Physical-device QA acceptance across Android hardware (Filament 3D rendering, frame switching, widgets, notifications, backup/restore).
-- **Phase 5.8 Stages D & E**: Complete animated 3D demonstrations for the remaining **46** exercises (`25` Stage D + `21` Stage E) to reach `96/96` full 3D library coverage.
-- **Phase 6 — Nutrition, Progress, and Beast Coach Redesign**: Upgraded daily fueling UX, deeper longitudinal progress visualizations, and next-generation coaching flows.
-- **Beast Squad — Separate Future Social Development Phase**: Optional opt-in community accountability and group challenges kept cleanly decoupled from the local-first core.
+- **Completed (`Phases 1 – 6.1 & 5.8D/E/F/G`, `v2.3.1-beta`)**: Core fitness & nutrition OS, Room v7 (59 tables), 15 interactive native widgets, Universal Quick Log, offline EN/HI/TE AI Nutrition + optional Firebase AI Logic, Universal Personalization Engine, Clinical Safety Guardrails, AES-256-GCM Backups, **123/123 Animated 3D Exercises**, 30 Unique Character Artworks, **PRIME · TRAIN · RECOVER & Beast Guardian**, and full Phase 5.8G acceptance hardening.
+- **Immediate Blocking Gates**:
+  1. Execute the **7-Day Physical-Device Field Test** ([`docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md`](docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md)) across physical Android hardware & launchers.
+  2. Complete **Qualified Clinical & Strength-Coach Review** ([`docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md`](docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md)).
+- **Next Planned Milestones (After Hardware & Clinical Sign-Off)**: Release AAB ABI-split + R8 hardening, optional Stage F5 3D loop/coach polish, and **Beast Squad** (separate opt-in social phase kept strictly decoupled from local-first health tables).
 
 ---
 
 <details>
-<summary><b>Complete Documentation Index (32 Technical &amp; Audit Documents)</b></summary>
+<summary><b>Documentation Index</b></summary>
 
 | Category | Documents |
 |---|---|
-| **Release & Status** | [`CHANGELOG.md`](CHANGELOG.md) · [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) · [`docs/BETA_RELEASE_NOTES.md`](docs/BETA_RELEASE_NOTES.md) · [`docs/RELEASE_MANIFEST.md`](docs/RELEASE_MANIFEST.md) · [`docs/NEW_CHAT_HANDOFF.md`](docs/NEW_CHAT_HANDOFF.md) |
-| **Phase 5.9 / 5.9.1 Audits** | [`docs/XP_PROGRESSION_SPECIFICATION.md`](docs/XP_PROGRESSION_SPECIFICATION.md) · [`docs/PHASE_5_9_AUDIT_AND_BUG_REGISTER.md`](docs/PHASE_5_9_AUDIT_AND_BUG_REGISTER.md) · [`docs/PHASE_5_9_PERSONA_TEST_REPORT.md`](docs/PHASE_5_9_PERSONA_TEST_REPORT.md) · [`docs/PHASE_5_9_REQUIREMENTS_TRACEABILITY.md`](docs/PHASE_5_9_REQUIREMENTS_TRACEABILITY.md) · [`docs/PHASE_5_6_AUDIT.md`](docs/PHASE_5_6_AUDIT.md) |
+| **Phase 5.8G Acceptance & Field Test** | [`docs/COMPLETE_123_EXERCISE_ACCEPTANCE_MATRIX.md`](docs/COMPLETE_123_EXERCISE_ACCEPTANCE_MATRIX.md) · [`docs/PHASE_5_8G_TRAINING_LIFECYCLE_REGRESSION_REPORT.md`](docs/PHASE_5_8G_TRAINING_LIFECYCLE_REGRESSION_REPORT.md) · [`docs/PHASE_5_8G_BEAST_GUARDIAN_SAFETY_REPORT.md`](docs/PHASE_5_8G_BEAST_GUARDIAN_SAFETY_REPORT.md) · [`docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md`](docs/CLINICAL_AND_TECHNIQUE_REVIEW_CHECKLIST.md) · [`docs/PHASE_5_8G_DATABASE_MIGRATION_REPORT.md`](docs/PHASE_5_8G_DATABASE_MIGRATION_REPORT.md) · [`docs/PHASE_5_8G_WIDGET_ACCEPTANCE_REPORT.md`](docs/PHASE_5_8G_WIDGET_ACCEPTANCE_REPORT.md) · [`docs/PHASE_5_8G_LINT_AND_PERFORMANCE_REPORT.md`](docs/PHASE_5_8G_LINT_AND_PERFORMANCE_REPORT.md) · [`docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md`](docs/SEVEN_DAY_PHYSICAL_DEVICE_FIELD_TEST_GUIDE.md) |
+| **Release & Status** | [`CHANGELOG.md`](CHANGELOG.md) · [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) · [`docs/RELEASE_MANIFEST.md`](docs/RELEASE_MANIFEST.md) · [`docs/NEW_CHAT_HANDOFF.md`](docs/NEW_CHAT_HANDOFF.md) · [`docs/BACKLOG.md`](docs/BACKLOG.md) |
+| **Phase 5.9 / 6 / 5.8F Audits** | [`docs/XP_PROGRESSION_SPECIFICATION.md`](docs/XP_PROGRESSION_SPECIFICATION.md) · [`docs/PHASE_6_1_ACCEPTANCE_AUDIT_REPORT.md`](docs/PHASE_6_1_ACCEPTANCE_AUDIT_REPORT.md) · [`docs/PHASE_5_9_AUDIT_AND_BUG_REGISTER.md`](docs/PHASE_5_9_AUDIT_AND_BUG_REGISTER.md) · [`docs/PHASE_5_9_PERSONA_TEST_REPORT.md`](docs/PHASE_5_9_PERSONA_TEST_REPORT.md) |
 | **3D Engine & Exercises** | [`docs/PHASE_5_8_3D_EXPANSION.md`](docs/PHASE_5_8_3D_EXPANSION.md) · [`docs/3D_ASSET_MANIFEST.md`](docs/3D_ASSET_MANIFEST.md) · [`docs/3D_GENERATION_PIPELINE.md`](docs/3D_GENERATION_PIPELINE.md) · [`docs/3D_ANIMATION_QUALITY_REPORT.md`](docs/3D_ANIMATION_QUALITY_REPORT.md) · [`docs/EXERCISE_LIBRARY.md`](docs/EXERCISE_LIBRARY.md) |
-| **Personalization, Health & Security** | [`docs/PERSONALIZATION_ENGINE.md`](docs/PERSONALIZATION_ENGINE.md) · [`docs/WOMENS_HEALTH_MODULE.md`](docs/WOMENS_HEALTH_MODULE.md) · [`docs/BACKUP_SECURITY.md`](docs/BACKUP_SECURITY.md) · [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) · [`docs/PHASE_5_5_IMPLEMENTATION.md`](docs/PHASE_5_5_IMPLEMENTATION.md) |
-| **Architecture & QA Checklists** | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DATABASE_MIGRATIONS.md`](docs/DATABASE_MIGRATIONS.md) · [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) · [`docs/3D_DEVICE_TEST_CHECKLIST.md`](docs/3D_DEVICE_TEST_CHECKLIST.md) · [`docs/FRIENDS_BETA_DEVICE_CHECKLIST.md`](docs/FRIENDS_BETA_DEVICE_CHECKLIST.md) · [`docs/PHYSICAL_DEVICE_TEST_REPORT.md`](docs/PHYSICAL_DEVICE_TEST_REPORT.md) |
-| **Product, Assets & Build** | [`docs/PRODUCT_REQUIREMENTS.md`](docs/PRODUCT_REQUIREMENTS.md) · [`docs/ASCENSION_REDESIGN_PLAN.md`](docs/ASCENSION_REDESIGN_PLAN.md) · [`docs/BACKLOG.md`](docs/BACKLOG.md) · [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md) · [`docs/FONT_LICENSES.md`](docs/FONT_LICENSES.md) · [`docs/BUILD_AND_RECOVERY.md`](docs/BUILD_AND_RECOVERY.md) · [`docs/SOURCE_RECOVERY_GUIDE.md`](docs/SOURCE_RECOVERY_GUIDE.md) |
+| **Personalization, Health & Security** | [`docs/PERSONALIZATION_ENGINE.md`](docs/PERSONALIZATION_ENGINE.md) · [`docs/WOMENS_HEALTH_MODULE.md`](docs/WOMENS_HEALTH_MODULE.md) · [`docs/BACKUP_SECURITY.md`](docs/BACKUP_SECURITY.md) · [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md) · [`docs/AI_PRIVACY_AND_SECURITY.md`](docs/AI_PRIVACY_AND_SECURITY.md) |
+| **Architecture & Build** | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/DATABASE_MIGRATIONS.md`](docs/DATABASE_MIGRATIONS.md) · [`docs/FONT_LICENSES.md`](docs/FONT_LICENSES.md) · [`docs/BUILD_AND_RECOVERY.md`](docs/BUILD_AND_RECOVERY.md) · [`docs/SOURCE_RECOVERY_GUIDE.md`](docs/SOURCE_RECOVERY_GUIDE.md) |
+| **Product and design** | [Requirements](docs/PRODUCT_REQUIREMENTS.md) · [Redesign plan](docs/ASCENSION_REDESIGN_PLAN.md) · [Asset inventory](docs/ASSET_INVENTORY.md) |
+| **Earlier milestones** | [Beta notes](docs/BETA_RELEASE_NOTES.md) · [Phase 5.5](docs/PHASE_5_5_IMPLEMENTATION.md) · [Phase 5.6 audit](docs/PHASE_5_6_AUDIT.md) · [Phase 5.9 traceability](docs/PHASE_5_9_REQUIREMENTS_TRACEABILITY.md) |
+| **Device testing** | [3D checklist](docs/3D_DEVICE_TEST_CHECKLIST.md) · [Friends beta](docs/FRIENDS_BETA_DEVICE_CHECKLIST.md) · [Device report](docs/PHYSICAL_DEVICE_TEST_REPORT.md) |
 
 </details>
 

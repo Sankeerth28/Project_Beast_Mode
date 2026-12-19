@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.example.data.db.BeastSeedData
+import com.example.data.db.ExerciseEntity
 import com.example.data.db.WorkoutSetEntity
 import com.example.ui.BeastAppState
 import com.example.ui.screens.*
@@ -39,7 +40,20 @@ class AscensionPhase4UiRobolectricTest {
     fun librarySection_displaysModelThumbnailsAnd3DBadgesStrictlyOnMappedExercises() {
         val sample = BeastSeedData.exercises().filter {
             it.id in setOf("incline_db_press", "lat_pulldown", "romanian_deadlift", "flat_machine_chest_press", "push_up", "goblet_squat")
-        }
+        } + ExerciseEntity(
+            id = "custom_unmapped_ex",
+            name = "Custom Unmapped Exercise",
+            primaryMuscle = "Legs",
+            secondaryMuscles = "",
+            equipment = "Custom",
+            loadType = "BODYWEIGHT",
+            isCompound = false,
+            defaultRestSec = 60,
+            techniqueCues = "",
+            commonMistakes = "",
+            safetyNotes = "",
+            alternatives = ""
+        )
 
         composeRule.setContent {
             BeastModeTheme(darkTheme = true) {
@@ -56,12 +70,12 @@ class AscensionPhase4UiRobolectricTest {
             }
         }
 
-        listOf("incline_db_press", "lat_pulldown", "romanian_deadlift", "flat_machine_chest_press", "push_up").forEach { id ->
+        listOf("incline_db_press", "lat_pulldown", "romanian_deadlift", "flat_machine_chest_press", "push_up", "goblet_squat").forEach { id ->
             composeRule.onNodeWithTag("lib_thumb_$id", useUnmergedTree = true).assertExists()
             composeRule.onNodeWithTag("lib_3d_badge_$id", useUnmergedTree = true).assertExists()
         }
-        composeRule.onNodeWithTag("lib_thumb_goblet_squat", useUnmergedTree = true).assertDoesNotExist()
-        composeRule.onNodeWithTag("lib_3d_badge_goblet_squat", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("lib_thumb_custom_unmapped_ex", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("lib_3d_badge_custom_unmapped_ex", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

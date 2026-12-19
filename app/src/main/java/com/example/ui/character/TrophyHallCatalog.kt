@@ -163,6 +163,9 @@ object TrophyHallCatalog {
         "ach_gym_100", "ach_gym_250", "ach_gym_500" -> Icons.Default.Star
         "ach_first_month_consistency", "ach_six_month_commitment", "ach_one_year_commitment" -> Icons.Default.CalendarMonth
         "ach_equipment_mastery" -> Icons.Default.Build
+        "ach_preparation_protocol", "ach_consistent_preparation" -> Icons.Default.FitnessCenter
+        "ach_mobility_master", "ach_recovery_discipline" -> Icons.Default.Bedtime
+        "ach_smart_training" -> Icons.Default.Shield
         else -> when (category) {
             "Training" -> Icons.Default.FitnessCenter
             "Gym" -> Icons.Default.Storefront
@@ -228,6 +231,11 @@ object TrophyHallCatalog {
         "ach_six_month_commitment" -> "6M"
         "ach_one_year_commitment" -> "12M"
         "ach_equipment_mastery" -> "EQ"
+        "ach_preparation_protocol" -> "PRM"
+        "ach_mobility_master" -> "MOB"
+        "ach_recovery_discipline" -> "RST"
+        "ach_smart_training" -> "GRD"
+        "ach_consistent_preparation" -> "5P"
         else -> category.take(3).uppercase()
     }
 
