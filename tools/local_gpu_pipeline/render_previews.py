@@ -103,6 +103,8 @@ def _configure_cycles_optix(scene: Any, requested: str, samples: int) -> Tuple[s
                     continue
         except Exception:
             chosen = "CPU"
+    if req == "OPTIX" and chosen != req:
+        raise RuntimeError("OptiX requested but unavailable")
     return chosen, devs
 
 
@@ -269,7 +271,6 @@ def _run_in_blender(args: argparse.Namespace) -> None:
         ex_preview_dir.mkdir(parents=True, exist_ok=True)
 
         shots_logged: List[Dict[str, Any]] = []
-        sheet_tiles: List[Tuple[str, Path]] = []
 
         for mode in MODES:
             _apply_visualization_mode(mode)
@@ -295,7 +296,6 @@ def _run_in_blender(args: argparse.Namespace) -> None:
                         "cyclesBackend": backend,
                     }
                 )
-                sheet_tiles.append((f"{mode} | {ang_name}", out_png))
 
         # Render official 240x150 Android thumbnail in Muscle Highlight 3/4 view
         _apply_visualization_mode("muscle_highlight")
@@ -312,10 +312,6 @@ def _run_in_blender(args: argparse.Namespace) -> None:
         bpy.ops.render.render(write_still=True)
 
         contact_sheet_path = ex_preview_dir / f"{ex_id}_4mode_contact_sheet.png"
-        _build_contact_sheet_pillow(
-            sheet_tiles, contact_sheet_path, f"PROJECT BEAST MODE — {ex_id.upper()} ({backend})"
-        )
-
         ex_results[ex_id] = {
             "cyclesBackend": backend,
             "cyclesDevices": devices,
@@ -347,7 +343,7 @@ def _relaunch_inside_blender(args: argparse.Namespace) -> None:
         )
     cmd = [
         str(paths.blender_exe),
-        "--background",
+        "--background", "--factory-startup", "--python-exit-code", "1",
         "--python",
         str(Path(__file__).resolve()),
         "--",
@@ -355,6 +351,12 @@ def _relaunch_inside_blender(args: argparse.Namespace) -> None:
     ]
     print(f"[LAUNCH BLENDER] {' '.join(cmd)}", flush=True)
     subprocess.run(cmd, check=True)
+    for ex_id in args.exercises:
+        folder = paths.previews_dir / ex_id
+        tiles = [(f"{mode} | {angle}", folder / f"{ex_id}_{mode}_{angle}.png")
+                 for mode in MODES for angle in CAMERA_ANGLES]
+        _build_contact_sheet_pillow(tiles, folder / f"{ex_id}_4mode_contact_sheet.png",
+                                    f"PROJECT BEAST MODE — {ex_id.upper()} • G1 DIAGNOSTIC")
 
 
 def main() -> None:

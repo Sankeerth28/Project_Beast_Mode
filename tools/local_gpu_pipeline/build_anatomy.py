@@ -142,6 +142,9 @@ def _classify_vertex_region(co: Any, z_min: float, z_max: float) -> str:
             return "biceps" if y < 0.0 else "triceps"
         return "forearms"
 
+    if 0.36 <= nz < 0.59 and ax < 0.24:
+        return "athletic_shorts"
+
     # Calves / Lower legs
     if 0.055 < nz < 0.28:
         if y > -0.015:
@@ -766,7 +769,7 @@ def _export_hero_glb(out_glb: Path) -> None:
         export_materials="EXPORT",
         export_skins=True,
         export_animations=True,
-        export_nla_strips=False,
+        export_animation_mode="SCENE", export_anim_scene_split_object=False,
         export_force_sampling=True,
         export_image_format="AUTO",
         export_draco_mesh_compression_enable=False,
@@ -864,7 +867,7 @@ def _relaunch_inside_blender(args: argparse.Namespace) -> None:
         )
     cmd = [
         str(paths.blender_exe),
-        "--background",
+        "--background", "--factory-startup", "--python-exit-code", "1",
         "--python",
         str(Path(__file__).resolve()),
         "--",

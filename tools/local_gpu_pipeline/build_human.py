@@ -333,7 +333,8 @@ def _run_in_blender(args: argparse.Namespace) -> None:
             f"Neither source blend ({paths.source_blend}) nor --mpfb-data-dir exists."
         )
 
-    tex_maps = _generate_procedural_skin_textures(paths.intermediate_dir / "textures")
+    tex_maps = {key: paths.intermediate_dir / "textures" / f"human_skin_{key}.png"
+                for key in ("albedo", "orm", "normal")}
     cycles_backend = _select_cycles_device(bpy.context.scene, paths.cycles_device)
 
     # Refresh / ensure clean neutral skin material on body if needed
@@ -397,9 +398,10 @@ def _relaunch_inside_blender(args: argparse.Namespace) -> None:
         raise FileNotFoundError(
             "Blender 4.5 LTS was not found. Pass --blender-exe or set BEAST_BLENDER_EXE."
         )
+    _generate_procedural_skin_textures(paths.intermediate_dir / "textures")
     cmd = [
         str(paths.blender_exe),
-        "--background",
+        "--background", "--factory-startup", "--python-exit-code", "1",
         "--python",
         str(Path(__file__).resolve()),
         "--",
