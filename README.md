@@ -10,7 +10,7 @@
 *Interactive 3D Characters & 123 3D Exercises · CameraX + ML Kit Fuel Scanner · Ascension RPG & Automation · Zero-Cloud Privacy*
 
 <p>
-  <img src="https://img.shields.io/badge/Release-v2.4.3--beta_(code_20)-F5C451?style=for-the-badge&logo=android&logoColor=08090D" alt="Release v2.4.3-beta" />
+  <img src="https://img.shields.io/badge/Release-v2.4.4--beta_(code_21)-F5C451?style=for-the-badge&logo=android&logoColor=08090D" alt="Release v2.4.4-beta" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack_Compose_M3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin Jetpack Compose M3" />
   <img src="https://img.shields.io/badge/3D_Engine-Filament_1.56.0_(123_Ex_%2B_3D_Chars)-C8FF2E?style=for-the-badge&logo=opengl&logoColor=08090D" alt="Filament 1.56.0 3D" />
   <img src="https://img.shields.io/badge/Database-Room_v9-38BDF8?style=for-the-badge&logo=sqlite&logoColor=08090D" alt="Room v9" />
@@ -28,7 +28,7 @@
 
 ---
 
-## Workstation build · v2.4.3-beta (20)
+## Workstation build · v2.4.4-beta (21)
 
 [Warrior Mastercraft](docs/STAGE_C4_WARRIOR_MASTERCRAFT_INTEGRATION_REPORT.md) is experimental and limited to the Level 3 Warrior in God Ascension. The other 29 configurations retain their fallback artwork. Physical device approval is pending.
 
@@ -229,10 +229,10 @@ Project Beast Mode is engineered to protect real users—not optimize engagement
 
 ## Engineering Baseline & Tech Stack
 
-| Dimension | Workstation source (`v2.4.3-beta`) |
+| Dimension | Workstation source (`v2.4.4-beta`) |
 |---|---|
 | **Application ID / Namespace** | `com.aistudio.beastmode.gkpxqv` / `com.example` |
-| **Version & Target SDK** | `versionCode = 20` · `versionName = "2.4.3-beta"` · `minSdk 24` · `targetSdk 36` · `compileSdk 36.1` |
+| **Version & Target SDK** | `versionCode = 21` · `versionName = "2.4.4-beta"` · `minSdk 24` · `targetSdk 36` · `compileSdk 36.1` |
 | **UI & Widgets** | Jetpack Compose (Material 3) · **15 Interactive Native Widgets** (`>=11sp` accessible, Guardian-gated) · Universal Quick Log |
 | **Local Database** | Room v9 with migrations through `MIGRATION_8_9` |
 | **3D Engine & Assets** | **Filament 1.56.0** · **123 / 123 Animated GLBs** (`96` original + `27` prep/recovery) + `240×150` thumbnails · **30 Character Artworks** |
@@ -244,7 +244,7 @@ Project Beast Mode is engineered to protect real users—not optimize engagement
 
 ## Quick Start & Local Build
 
-Use JDK 17 and Android SDK 36.1 with Build Tools 36.0.0. The first build downloads dependencies. Core features run offline. For a fresh checkout, generate the same local debug key type as the [build workflow](.github/workflows/build-apk.yml). Keep this file private and use a separate key for releases.
+Use JDK 21 and Android SDK 36.1 with Build Tools 36.0.0. The first build downloads dependencies. Core features run offline. For a fresh checkout, generate the same local debug key type as the [build workflow](.github/workflows/build-apk.yml). Keep this file private and use a separate key for releases.
 
 ```bash
 test -f debug.keystore || keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
