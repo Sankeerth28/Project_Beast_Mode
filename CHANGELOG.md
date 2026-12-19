@@ -2,6 +2,12 @@
 
 All notable changes across phases are documented below with verified build/test metrics.
 
+## v2.4.4-beta (21) — Phase 6.3.1
+
+- Keep InBody OCR and manual review on device and discard external processing grants during backup import.
+- Keep exercise targets separate from measured or entered duration when recording completion.
+- Keep Room schema v9 and the existing production assets.
+
 ## [Ascension 4.0 — Phase 7.1B: Professional Blender 4.2 + CC0 Character Art Pipeline & Level 3 Warrior Vertical Slice (`v2.4.2-beta`)] (2026-12-15)
 ### Rebuilt & Upgraded
 - **Replaced Procedural Character Pipeline with Headless Blender 4.2.9 LTS + CC0 1.0 Asset Pipeline (`build_warrior_blender.py`, `render_warrior_cycles_previews.py`, `blender_warrior_pipeline.py`, `warrior_rank3_source.blend`, `warrior_rank3_vertical_slice.glb`)**:

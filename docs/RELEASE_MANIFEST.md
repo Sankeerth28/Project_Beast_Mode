@@ -1,3 +1,9 @@
+# Release manifest — v2.4.4-beta (21)
+
+Phase 6.3.1 candidate. Room remains at schema v9. The app identifier remains `com.aistudio.beastmode.gkpxqv`. The debug build is for isolated verification. Its temporary certificate may differ from the installed app certificate. Preserve the existing installation and compare certificate fingerprints before considering any update.
+
+The prior checkpoint follows for reference.
+
 # PROJECT BEAST MODE — Release Manifest (`v2.4.2-beta`)
 
 **Checkpoint:** Ascension 4.0 — Phase 7.1B Professional Character Art Pipeline (Blender 4.2.9 LTS + CC0 MakeHuman `hm08` + Poly Haven PBR Level 3 Warrior Vertical Slice)  
