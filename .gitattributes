@@ -1,0 +1,26 @@
+# Keep the exact LF bytes used by the GPU handoff checksums.
+gpu_handoff/**/*.json text eol=lf
+gpu_handoff/**/*.csv text eol=lf
+gpu_handoff/**/*.md text eol=lf
+gpu_handoff/**/*.py text eol=lf
+gpu_handoff/SHA256SUMS text eol=lf
+
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.glb binary
+*.blend binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ktx2 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.zip binary
