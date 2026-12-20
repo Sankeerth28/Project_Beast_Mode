@@ -955,8 +955,8 @@ fun OnboardingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Enable Optional Gemini AI", style = MaterialTheme.typography.titleSmall, color = beast.textPrimary, modifier = Modifier.weight(1f))
-                            Switch(checked = enableAiCoach, onCheckedChange = { enableAiCoach = it })
+                            Text("Send Coach questions and requested AI meal text to Gemini", style = MaterialTheme.typography.titleSmall, color = beast.textPrimary, modifier = Modifier.weight(1f))
+                            Switch(checked = enableAiCoach, onCheckedChange = { enableAiCoach = it; if (!it) shareLogsWithAi = false })
                         }
                         if (enableAiCoach) {
                             Row(
@@ -964,7 +964,7 @@ fun OnboardingScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Share numeric fitness summary when asking Gemini", style = MaterialTheme.typography.bodySmall, color = beast.textPrimary, modifier = Modifier.weight(1f))
+                                Text("Share nutrition, hydration, steps and training totals when asking Gemini", style = MaterialTheme.typography.bodySmall, color = beast.textPrimary, modifier = Modifier.weight(1f))
                                 Switch(checked = shareLogsWithAi, onCheckedChange = { shareLogsWithAi = it })
                             }
                         }

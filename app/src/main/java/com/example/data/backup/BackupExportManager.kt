@@ -2583,16 +2583,22 @@ object BackupExportManager {
                 }
             }
 
+            // Merge imports may omit either section. Reset destination permissions in the same transaction.
+            dao.clearAiConsent()
+            dao.clearWellnessConsent()
             RestoreResult(
                 success = true,
-                summary = "Backup v${validation.schemaVersion} restored safely ($imported merged, $skipped duplicates skipped).",
+                summary = "Backup v${validation.schemaVersion} restored safely ($imported merged, $skipped duplicates skipped). AI permissions are off.",
                 importedCount = imported,
                 skippedDuplicates = skipped
             )
         }
 
         return try {
-            if (db != null) db.withTransaction { runner() } else runner()
+            if (db == null || db.dao() !== dao) return RestoreResult(false, "Restore requires the matching Room database.")
+            db.withTransaction { runner() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             RestoreResult(false, "Backup restore failed safely (rolled back): ${e.localizedMessage ?: "Malformed JSON"}")
         }

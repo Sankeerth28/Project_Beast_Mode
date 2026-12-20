@@ -273,7 +273,7 @@ object BeastHealthConnectManager {
             val originsCsv = detectedOrigins.joinToString(",")
             val curSettings = dao.getSettingsOnce()
             if (curSettings != null) {
-                dao.upsertSettings(
+                dao.saveLocalSettings(
                     curSettings.copy(
                         lastHealthConnectSyncMs = System.currentTimeMillis(),
                         lastHealthConnectOriginsCsv = originsCsv,

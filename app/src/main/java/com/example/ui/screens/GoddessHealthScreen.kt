@@ -550,10 +550,10 @@ fun GoddessHealthScreen(
                             viewModel.saveWomensWellnessPreferences(prefs.copy(privateCycleRemindersEnabled = it))
                         }
                         WellnessToggleRow(
-                            label = "Allow Gemini AI Coach to see non-sensitive wellness summary (OFF by default)",
+                            label = "Allow a wellness readiness summary when I also choose to share health details with Gemini",
                             checked = prefs.shareWithAiConsent
                         ) {
-                            viewModel.saveWomensWellnessPreferences(prefs.copy(shareWithAiConsent = it))
+                            viewModel.setWellnessConsent(it)
                         }
                         WellnessToggleRow(
                             label = "Goddess Health Module Active",

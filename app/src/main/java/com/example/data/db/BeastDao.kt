@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -38,6 +39,60 @@ interface BeastDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSettings(settings: AppSettingsEntity)
+
+    // A cached screen or quota write must never grant (or undo revocation of) a permission.
+    @Transaction
+    suspend fun saveLocalSettings(settings: AppSettingsEntity) {
+        val grants = getSettingsOnce() ?: AppSettingsEntity()
+        upsertSettings(settings.copy(
+            aiCoachEnabled = grants.aiCoachEnabled, aiConsentGranted = grants.aiConsentGranted,
+            aiShareSummaryLogs = grants.aiShareSummaryLogs,
+            aiMealPhotoEnabled = grants.aiMealPhotoEnabled, aiMealPhotoConsent = grants.aiMealPhotoConsent,
+            aiInBodyEnabled = false, aiInBodyConsent = false
+        ))
+    }
+
+    @Transaction
+    suspend fun setCoachConsent(enabled: Boolean, summaries: Boolean = false) {
+        val current = getSettingsOnce() ?: AppSettingsEntity()
+        upsertSettings(current.copy(aiCoachEnabled = enabled, aiConsentGranted = enabled,
+            aiShareSummaryLogs = enabled && summaries))
+        if (!enabled) clearWellnessConsent()
+    }
+
+    @Query("UPDATE app_settings SET aiShareSummaryLogs = :enabled WHERE id = 1 AND aiCoachEnabled = 1 AND aiConsentGranted = 1")
+    suspend fun setSummaryConsent(enabled: Boolean)
+
+    @Transaction
+    suspend fun setPhotoConsent(enabled: Boolean) {
+        val current = getSettingsOnce() ?: AppSettingsEntity()
+        upsertSettings(current.copy(aiMealPhotoEnabled = enabled, aiMealPhotoConsent = enabled))
+    }
+
+    @Query("UPDATE app_settings SET aiDailyRequestCount = CASE WHEN aiDailyRequestDate = :day THEN aiDailyRequestCount + 1 ELSE 1 END, aiDailyRequestDate = :day WHERE id = 1")
+    suspend fun recordAiRequest(day: String)
+
+    @Query("UPDATE app_settings SET aiCoachEnabled=0, aiConsentGranted=0, aiShareSummaryLogs=0, aiMealPhotoEnabled=0, aiMealPhotoConsent=0, aiInBodyEnabled=0, aiInBodyConsent=0")
+    suspend fun clearAiConsent()
+
+    @Query("UPDATE womens_wellness_preferences SET shareWithAiConsent=0")
+    suspend fun clearWellnessConsent()
+
+    @Transaction
+    suspend fun saveLocalWellness(prefs: WomensWellnessPreferencesEntity) {
+        val granted = prefs.moduleEnabled && getWomensWellnessPreferencesOnce()?.shareWithAiConsent == true
+        upsertWomensWellnessPreferences(prefs.copy(shareWithAiConsent = granted))
+    }
+
+    @Query("UPDATE womens_wellness_preferences SET shareWithAiConsent = :enabled WHERE id = 1 AND (moduleEnabled = 1 OR :enabled = 0)")
+    suspend fun setWellnessConsent(enabled: Boolean)
+
+    @Query("""SELECT (aiCoachEnabled = 1 AND aiConsentGranted = 1) AS coach,
+        (aiMealPhotoEnabled = 1 AND aiMealPhotoConsent = 1) AS photo,
+        (aiShareSummaryLogs = 1) AS summaries,
+        EXISTS(SELECT 1 FROM womens_wellness_preferences WHERE id=1 AND moduleEnabled=1 AND shareWithAiConsent=1) AS wellness
+        FROM app_settings WHERE id=1""")
+    fun observeExternalGrants(): Flow<ExternalGrants?>
 
     // Body Measurements & InBody & Photos
     @Query("SELECT * FROM body_measurements ORDER BY localDate DESC, createdAt DESC")

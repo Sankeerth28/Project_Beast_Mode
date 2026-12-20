@@ -940,6 +940,7 @@ abstract class BeastDatabase : RoomDatabase() {
                     DB_NAME
                 )
                     .addMigrations(*ALL_MIGRATIONS)
+                    .addCallback(com.example.data.backup.ConsentInstallGuard.callback(context.applicationContext))
                     .build()
                     .also { INSTANCE = it }
             }

@@ -1,6 +1,7 @@
 package com.example.data.ai
 
 import android.util.Log
+import com.example.data.db.BeastDao
 import com.example.core.BeastCalculations
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
@@ -82,7 +83,7 @@ data class CoachContextSnapshot(
  * 2. Optional Gemini AI coach via Firebase AI Logic with gemini-4-hydrogen (LOW) +
  *    gemini-3.5-flash-lite (MINIMAL) failover and streaming support.
  */
-class BeastCoachEngine {
+class BeastCoachEngine(private val transport: AiTransport? = null) {
 
     private val systemPrompt: Content = content {
         text(
@@ -133,19 +134,20 @@ class BeastCoachEngine {
         return false
     }
 
-    private suspend fun <T> runWithFallback(block: suspend (GenerativeModel) -> T): T {
+    private suspend fun <T> runWithFallback(block: suspend (AiTransport) -> T): T {
         try {
-            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
+            return withTimeout(PRIMARY_TIMEOUT_MS) { block(transport ?: FirebaseTransport { primaryModel }) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
             Log.w(TAG, "Primary Gemini model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (e is ConsentDenied) throw e
             if (!isTransientAiFailure(e)) throw e
             Log.w(TAG, "Primary Gemini model hit transient error; failing over")
         }
-        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
+        return withTimeout(FALLBACK_TIMEOUT_MS) { block(transport ?: FirebaseTransport { fallbackModel }) }
     }
 
     /**
@@ -153,34 +155,23 @@ class BeastCoachEngine {
      * Throws real errors so the caller can surface transparent UI error states.
      */
     suspend fun askGeminiStream(
+        dao: BeastDao,
         question: String,
         snapshot: CoachContextSnapshot?,
+        shareHealthForThisQuestion: Boolean = false,
         shareSummaryLogs: Boolean,
         onChunk: (String) -> Unit
     ): String {
-        val contextBlock = if (shareSummaryLogs && snapshot != null) {
-            buildAuthorizedSummaryText(snapshot)
-        } else {
-            "User chose not to attach personal logs to this AI prompt. Give general evidence-based, inclusive, household-friendly fitness guidance without inventing user data."
-        }
-        val fullPrompt = """
-            [AUTHORIZED LOG SUMMARY]
-            $contextBlock
-
-            [USER QUESTION]
-            $question
-        """.trimIndent()
-
-        return runWithFallback { model ->
-            val accumulated = StringBuilder()
-            model.generateContentStream(fullPrompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    onChunk(accumulated.toString())
-                }
+        return runWithFallback { attempt ->
+            attempt.authorizedSend(dao, AiPurpose.COACH, onChunk) { grants ->
+                val summary = if (shareSummaryLogs && grants.summaries && snapshot != null) {
+                    buildAuthorizedSummaryText(
+                        snapshot.copy(consentedAiWellnessSummary = snapshot.consentedAiWellnessSummary.takeIf { grants.wellness }),
+                        includeHealth = shareHealthForThisQuestion
+                    )
+                } else "No personal logs attached. Give general guidance only."
+                content { text("[AUTHORIZED LOG SUMMARY]\n$summary\n\n[USER QUESTION]\n$question") }
             }
-            accumulated.toString()
         }
     }
 
@@ -199,7 +190,7 @@ class BeastCoachEngine {
      * Optional user-opt-in AI meal photo analyzer (OFF by default, requires explicit consent).
      * Clearly labels results as visual estimates with an uncertainty range so the user always verifies/edits before logging.
      */
-    suspend fun analyzeMealPhoto(bitmap: android.graphics.Bitmap): MealPhotoEstimate {
+    suspend fun analyzeMealPhoto(dao: BeastDao, bitmap: android.graphics.Bitmap): MealPhotoEstimate {
         val prompt = content {
             image(bitmap)
             text(
@@ -211,8 +202,8 @@ class BeastCoachEngine {
                 """.trimIndent()
             )
         }
-        val raw = runWithFallback { model ->
-            model.generateContent(prompt).text.orEmpty()
+        val raw = runWithFallback { attempt ->
+            attempt.authorizedSend(dao, AiPurpose.MEAL_PHOTO, onChunk = null) { prompt }
         }
         val cleaned = raw.trim()
             .removePrefix("```json").removePrefix("```")
@@ -239,36 +230,34 @@ class BeastCoachEngine {
         )
     }
 
-    private fun buildAuthorizedSummaryText(s: CoachContextSnapshot): String = buildString {
+    private fun buildAuthorizedSummaryText(s: CoachContextSnapshot, includeHealth: Boolean): String = buildString {
         appendLine("Today Calories: ${s.todayCalories.roundToInt()} / ${s.calorieTarget} kcal")
         appendLine("Today Protein: ${BeastCalculations.round1(s.todayProteinG)}g (Floor ${s.proteinMinG}g, Target ${s.proteinTargetG}g)")
         appendLine("Hydration: ${s.todayWaterMl} / ${s.waterTargetMl} ml | Steps: ${s.todaySteps} / ${s.stepsTarget}")
-        appendLine("Recent Avg Sleep: ${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "Not logged yet"}")
-        appendLine("Latest Weight: ${s.latestWeightKg?.let { "${it} kg" } ?: "Not logged"} | 7d Avg: ${s.rolling7dWeightKg?.let { "${it} kg" } ?: "Insufficient data"} | Prev 7d Avg: ${s.prev7dWeightKg?.let { "${it} kg" } ?: "N/A"}")
-        appendLine("Latest Waist: ${s.latestWaistCm?.let { "${it} cm" } ?: "Not logged"}")
-        appendLine("Workouts This Week: ${s.workoutsThisWeek} / ${s.workoutsTarget} | Location: ${s.trainingLocation} | Ramp-up 2-set cap active: ${s.isFirstTwoWeeksRampUp}")
-        appendLine("Path: ${s.transformationPath} | Primary Goal: ${s.primaryGoal} | Diet: ${s.dietaryPreference}" + (if (s.allergiesCsv.isNotBlank()) " | Allergies: ${s.allergiesCsv}" else ""))
-        if (s.injuriesCsv.isNotBlank()) appendLine("Joint/Injury Restrictions: ${s.injuriesCsv}")
-        if (s.safetyFlagsCsv.isNotBlank()) appendLine("Active Safety Guardrails: ${s.safetyFlagsCsv}")
-        appendLine("Weekly Discipline Score: ${s.disciplineScore}/100 (${s.disciplineLabel}) | Total PRs logged: ${s.prCount}")
-        appendLine("Monthly Fitness Spend: ₹${s.monthSpentInr.roundToInt()} / Budget ₹${s.monthlyBudgetInr.roundToInt()} | Disposable headroom: ₹${s.disposableIncomeInr.roundToInt()}")
-        // Sensitive menstrual/reproductive data is strictly EXCLUDED unless separately consented
-        if (!s.consentedAiWellnessSummary.isNullOrBlank()) {
-            appendLine("Consented Wellness Context: ${s.consentedAiWellnessSummary}")
+        if (includeHealth) {
+            appendLine("Recent Avg Sleep: ${s.recentAvgSleepHours?.let { "${BeastCalculations.round1(it)}h" } ?: "Not logged yet"}")
+            appendLine("Latest Weight: ${s.latestWeightKg?.let { "${it} kg" } ?: "Not logged"} | 7d Avg: ${s.rolling7dWeightKg?.let { "${it} kg" } ?: "Insufficient data"} | Prev 7d Avg: ${s.prev7dWeightKg?.let { "${it} kg" } ?: "N/A"}")
+            appendLine("Latest Waist: ${s.latestWaistCm?.let { "${it} cm" } ?: "Not logged"}")
         }
-        if (s.guardianSafetyAlertsCsv.isNotBlank()) {
-            appendLine("BEAST GUARDIAN ACTIVE SAFETY ALERTS (NEVER OVERRIDE): ${s.guardianSafetyAlertsCsv}")
+        appendLine("Workouts this week: ${s.workoutsThisWeek} / ${s.workoutsTarget}. PR count: ${s.prCount}")
+        // Do not forward free-form automation context, safety flags, finances or private notes.
+        // Composite context can contain wellness details even if the direct field is empty.
+        if (includeHealth) {
+            appendLine("Diet: ${s.dietaryPreference}")
+            if (s.allergiesCsv.isNotBlank()) appendLine("Allergies: ${s.allergiesCsv}")
+            if (s.guardianSafetyAlertsCsv.isNotBlank()) appendLine("Guardian restrictions: ${s.guardianSafetyAlertsCsv}")
+            if (!s.consentedAiWellnessSummary.isNullOrBlank()) {
+                appendLine("Consented Wellness Context: ${s.consentedAiWellnessSummary}")
+            }
         }
-        if (s.verifiedAutomationContext.isNotBlank()) {
-            appendLine("Verified 7-Day Automation Context: ${s.verifiedAutomationContext}")
-        }
+        appendLine("Give general guidance only. Do not assume medical clearance or override Beast Guardian.")
     }
 
     /** Public accessor for privacy verification in unit tests. */
     fun formatAuthorizedPromptContextForVerification(
         snapshot: CoachContextSnapshot,
         shareSummaryLogs: Boolean
-    ): String = if (shareSummaryLogs) buildAuthorizedSummaryText(snapshot) else ""
+    ): String = if (shareSummaryLogs) buildAuthorizedSummaryText(snapshot, includeHealth = true) else ""
 
     /**
      * 100% offline deterministic rule-based Beast Coach covering all 12 quick prompts

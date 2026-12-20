@@ -51,7 +51,7 @@ private const val FALLBACK_TIMEOUT_MS = 35_000L
  * 4. Structured JSON validation: all AI outputs pass through [AiNutritionEngine.validateAndBuildStructuredAiMeal].
  * 5. Ephemeral photos: meal bitmaps are scaled in memory and never persisted to disk unless user requests it.
  */
-class BeastAiNutritionService {
+class BeastAiNutritionService(private val transport: AiTransport? = null) {
 
     data class AiMealAnalysisResult(
         val review: AiNutritionEngine.ParsedMealReview,
@@ -155,8 +155,8 @@ class BeastAiNutritionService {
         val settings = dao.getSettingsOnce() ?: AppSettingsEntity()
         val remaining = remainingQuota(settings, today)
 
-        // Skip cloud call whenever offline parser already resolved everything cleanly and user did not force AI
-        val needsAiHelp = preferCloudAi || offlineReview.items.isEmpty() || offlineReview.unresolvedTokens.isNotEmpty()
+        // An unresolved local match is not a request to send text.
+        val needsAiHelp = preferCloudAi
         if (!needsAiHelp) {
             return AiMealAnalysisResult(
                 review = offlineReview,
@@ -213,14 +213,10 @@ class BeastAiNutritionService {
         }
 
         return try {
-            val jsonText = runStreamWithFallback { model ->
-                val sb = StringBuilder()
-                model.generateContentStream(promptText).collect { chunk ->
-                    chunk.text?.let { sb.append(it) }
-                }
-                sb.toString()
+            val jsonText = runStreamWithFallback { attempt ->
+                attempt.authorizedSend(dao, AiPurpose.MEAL_TEXT) { content { text(promptText) } }
             }
-            incrementDailyQuota(dao, settings, today)
+            dao.recordAiRequest(today)
             val candidates = parseAiJsonCandidates(jsonText)
             if (candidates.isNotEmpty()) {
                 localQueryCache[cacheKey] = candidates
@@ -323,14 +319,10 @@ class BeastAiNutritionService {
         }
 
         return try {
-            val jsonText = runStreamWithFallback { model ->
-                val sb = StringBuilder()
-                model.generateContentStream(multimodalPrompt).collect { chunk ->
-                    chunk.text?.let { sb.append(it) }
-                }
-                sb.toString()
+            val jsonText = runStreamWithFallback { attempt ->
+                attempt.authorizedSend(dao, AiPurpose.MEAL_PHOTO) { multimodalPrompt }
             }
-            incrementDailyQuota(dao, settings, today)
+            dao.recordAiRequest(today)
             val candidates = parseAiJsonCandidates(jsonText)
             val validated = AiNutritionEngine.validateAndBuildStructuredAiMeal(
                 originalInput = optionalNote.ifBlank { "Meal Photo ($defaultMealCategory)" },
@@ -416,16 +408,6 @@ class BeastAiNutritionService {
         return max(0, settings.aiDailyCap - used)
     }
 
-    private suspend fun incrementDailyQuota(dao: BeastDao, settings: AppSettingsEntity, todayIso: String) {
-        val newCount = if (settings.aiDailyRequestDate == todayIso) settings.aiDailyRequestCount + 1 else 1
-        dao.upsertSettings(
-            settings.copy(
-                aiDailyRequestDate = todayIso,
-                aiDailyRequestCount = newCount
-            )
-        )
-    }
-
     private fun downscaleForVision(src: Bitmap, maxDim: Int): Bitmap {
         val w = src.width
         val h = src.height
@@ -445,18 +427,19 @@ class BeastAiNutritionService {
         return false
     }
 
-    private suspend fun <T> runStreamWithFallback(block: suspend (GenerativeModel) -> T): T {
+    private suspend fun <T> runStreamWithFallback(block: suspend (AiTransport) -> T): T {
         try {
-            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
+            return withTimeout(PRIMARY_TIMEOUT_MS) { block(transport ?: FirebaseTransport { primaryModel }) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
             Log.w(TAG, "Primary AI nutrition model timed out, failing over")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (e is ConsentDenied) throw e
             if (!isTransient(e)) throw e
             Log.w(TAG, "Primary AI nutrition model hit transient failure, failing over")
         }
-        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
+        return withTimeout(FALLBACK_TIMEOUT_MS) { block(transport ?: FirebaseTransport { fallbackModel }) }
     }
 }

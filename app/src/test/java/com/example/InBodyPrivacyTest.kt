@@ -187,4 +187,23 @@ class InBodyPrivacyTest {
             assertTrue(("database" to ".") in exclusions)
         }
     }
+
+    @Test fun coachFormatterOmitsIdentityAndOfflineReportFieldsEvenWhenSharing() {
+        val context = CoachContextSnapshot(
+            userName = "Synthetic Canary", todayCalories = 0.0, calorieTarget = 2000,
+            todayProteinG = 0.0, proteinMinG = 60, proteinTargetG = 80, todayWaterMl = 0,
+            waterTargetMl = 2000, todaySteps = 0, stepsTarget = 5000, recentAvgSleepHours = null,
+            latestWeightKg = null, rolling7dWeightKg = null, prev7dWeightKg = null, latestWaistCm = null,
+            workoutsThisWeek = 0, workoutsTarget = 3, disciplineScore = 0, disciplineLabel = "Test",
+            monthSpentInr = 0.0, monthlyBudgetInr = 0.0, disposableIncomeInr = 0.0,
+            latestVisceralFat = 17, latestWhr = 0.937, prCount = 0, isFirstTwoWeeksRampUp = false
+        )
+        val coach = BeastCoachEngine()
+        assertEquals("", coach.formatAuthorizedPromptContextForVerification(context, false))
+        val summary = coach.formatAuthorizedPromptContextForVerification(context, true)
+        assertNoIdentifiers(summary)
+        assertEquals(summary, coach.formatAuthorizedPromptContextForVerification(
+            context.copy(userName = "Other", latestVisceralFat = null, latestWhr = null), true
+        ))
+    }
 }

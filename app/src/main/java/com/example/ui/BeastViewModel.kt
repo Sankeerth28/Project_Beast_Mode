@@ -461,8 +461,24 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         notify("Manual targets saved and protected from silent recalculation.")
     }
 
+    fun setCoachConsent(enabled: Boolean, summaries: Boolean = false) = viewModelScope.launch {
+        repository.dao.setCoachConsent(enabled, summaries)
+    }
+
+    fun setSummaryConsent(enabled: Boolean) = viewModelScope.launch {
+        repository.dao.setSummaryConsent(enabled)
+    }
+
+    fun setPhotoConsent(enabled: Boolean) = viewModelScope.launch {
+        repository.dao.setPhotoConsent(enabled)
+    }
+
+    fun setWellnessConsent(enabled: Boolean) = viewModelScope.launch {
+        repository.dao.setWellnessConsent(enabled)
+    }
+
     fun saveSettings(settings: AppSettingsEntity) = viewModelScope.launch {
-        repository.dao.upsertSettings(settings.copy(updatedAt = System.currentTimeMillis()))
+        repository.dao.saveLocalSettings(settings.copy(updatedAt = System.currentTimeMillis()))
         refreshWidgets()
     }
 
@@ -755,7 +771,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                 )
             )
             if (remappedTitle != currentSettings.selectedTitleOverride) {
-                repository.dao.upsertSettings(
+                repository.dao.saveLocalSettings(
                     currentSettings.copy(
                         selectedTitleOverride = remappedTitle,
                         updatedAt = System.currentTimeMillis()
@@ -774,7 +790,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             updatedAt = System.currentTimeMillis()
         )
         repository.runInTransaction {
-            repository.dao.upsertWomensWellnessPreferences(sanitized)
+            repository.dao.saveLocalWellness(sanitized)
             // Keep safety flags synchronized if pregnancy/postpartum/breastfeeding toggled
             val currentPers = repository.dao.getPersonalizationProfileOnce()
             if (currentPers != null) {
@@ -1808,7 +1824,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         return if (settings.aiDailyRequestDate == today) settings.aiDailyRequestCount else 0
     }
 
-    fun askCoach(question: String, useGeminiIfEnabled: Boolean) {
+    fun askCoach(question: String, useGeminiIfEnabled: Boolean, shareHealthForThisQuestion: Boolean = false) {
         val trimmed = question.trim()
         if (trimmed.isEmpty()) return
 
@@ -1846,6 +1862,8 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                 _coachUiState.value = CoachUiState.Loading
                 try {
                     val reply = coachEngine.askGeminiStream(
+                        dao = repository.dao,
+                        shareHealthForThisQuestion = shareHealthForThisQuestion,
                         question = trimmed,
                         snapshot = snapshot,
                         shareSummaryLogs = settings.aiShareSummaryLogs,
@@ -1857,13 +1875,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                         repository.dao.insertCoachMessage(
                             CoachMessageEntity(role = "assistant", content = reply, engine = "GEMINI_AI")
                         )
-                        repository.dao.upsertSettings(
-                            settings.copy(
-                                aiDailyRequestDate = today,
-                                aiDailyRequestCount = usedToday + 1,
-                                updatedAt = System.currentTimeMillis()
-                            )
-                        )
+                        repository.dao.recordAiRequest(today)
                         _coachUiState.value = CoachUiState.Idle
                     } else {
                         _coachUiState.value = CoachUiState.Error("Gemini returned an empty response. You can retry or switch to Offline Coach.")
@@ -1914,7 +1926,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setMasterRemindersEnabled(enabled: Boolean) = viewModelScope.launch {
         val cur = _state.value.settings
-        repository.dao.upsertSettings(cur.copy(remindersEnabled = enabled, updatedAt = System.currentTimeMillis()))
+        repository.dao.saveLocalSettings(cur.copy(remindersEnabled = enabled, updatedAt = System.currentTimeMillis()))
         val configs = repository.dao.getReminderConfigsOnce()
         BeastReminderScheduler.syncAllReminders(getApplication(), enabled, configs)
         notify(if (enabled) "Native reminders enabled." else "All scheduled reminders paused.")
@@ -1935,7 +1947,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             BeastHealthConnectManager.syncLast7Days(getApplication(), repository.dao)
         }
         val cur = _state.value.settings
-        repository.dao.upsertSettings(
+        repository.dao.saveLocalSettings(
             cur.copy(
                 lastHealthConnectSyncMs = System.currentTimeMillis(),
                 updatedAt = System.currentTimeMillis()
@@ -2127,15 +2139,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             val estimate = withContext(Dispatchers.IO) {
-                coachEngine.analyzeMealPhoto(bitmap)
+                coachEngine.analyzeMealPhoto(repository.dao, bitmap)
             }
-            repository.dao.upsertSettings(
-                settings.copy(
-                    aiDailyRequestDate = today,
-                    aiDailyRequestCount = used + 1,
-                    updatedAt = System.currentTimeMillis()
-                )
-            )
+            repository.dao.recordAiRequest(today)
             onResult(estimate)
         } catch (e: Exception) {
             onError("AI meal estimate unavailable: ${e.localizedMessage ?: "Network/App Check error"}. You can log manually anytime.")
@@ -2585,18 +2591,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         mealCategory: String = AiNutritionEngine.inferMealCategoryFromClock(),
         targetDateIso: String = DateUtils.todayIso(),
         optionalNote: String = "Meal Photo",
-        ensurePhotoConsentEnabled: Boolean = false
     ) = viewModelScope.launch {
         _aiMealLoading.value = true
         _aiMealStatusMessage.value = "Inspecting captured meal photo (ephemeral in-memory)..."
-        if (ensurePhotoConsentEnabled) {
-            withContext(Dispatchers.IO) {
-                val cur = repository.dao.getSettingsOnce() ?: _state.value.settings
-                if (!cur.aiMealPhotoEnabled || !cur.aiMealPhotoConsent) {
-                    repository.dao.upsertSettings(cur.copy(aiMealPhotoEnabled = true, aiMealPhotoConsent = true))
-                }
-            }
-        }
         val snap = _state.value
         val diet = snap.profile.dietaryPreference
         val allergies = snap.personalizationProfile?.allergiesCsv?.ifBlank { snap.profile.allergies }

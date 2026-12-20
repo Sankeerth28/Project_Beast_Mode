@@ -131,7 +131,7 @@ fun NutritionScreen(
                 aiMealInput = spoken
                 viewModel.analyzeMealTextForReview(
                     input = spoken,
-                    preferCloudAi = state.settings.aiCoachEnabled && state.settings.aiConsentGranted,
+                    preferCloudAi = false,
                     mealCategory = selectedMealCat,
                     targetDateIso = activeDate
                 )
@@ -1536,7 +1536,6 @@ fun NutritionScreen(
                         bitmap = bmp,
                         mealCategory = selectedMealCat,
                         targetDateIso = activeDate,
-                        ensurePhotoConsentEnabled = true
                     )
                 }
             },
@@ -1614,16 +1613,14 @@ fun NutritionScreen(
             title = { Text("Enable Optional AI Meal Photo?") },
             text = {
                 Text(
-                    "AI Meal Photo Analysis is OFF by default. When enabled, a captured or selected meal photo is analyzed ephemerally (temp camera files are deleted automatically) to estimate calories and macros as an approximate range. Estimates can vary with hidden oils and portion sizes — always review and edit before logging. Private progress photos and vision board images are NEVER uploaded.",
+                    "AI Meal Photo Analysis is OFF by default. If you agree, the chosen photo and accompanying note are sent to Gemini (temp camera files are deleted automatically) to estimate calories and macros as an approximate range. Estimates can vary with hidden oils and portion sizes — always review and edit before logging. Private progress photos and vision board images are NEVER uploaded.",
                     style = MaterialTheme.typography.bodySmall
                 )
             },
             confirmButton = {
                 Button(onClick = {
                     val src = pendingConsentPhotoSource
-                    viewModel.saveSettings(
-                        state.settings.copy(aiMealPhotoEnabled = true, aiMealPhotoConsent = true)
-                    )
+                    viewModel.setPhotoConsent(true)
                     showAiPhotoConsentDialog = false
                     if (src == "GALLERY") {
                         galleryPickPurpose = "MEAL"

@@ -287,7 +287,7 @@ fun QuickLogScreen(
         }
     }
 
-    fun handleBitmap(bmp: Bitmap, purpose: String, ensurePhotoConsent: Boolean = false) {
+    fun handleBitmap(bmp: Bitmap, purpose: String) {
         scope.launch {
             isBusy = true
             try {
@@ -296,18 +296,10 @@ fun QuickLogScreen(
                     detailedOcrPreview = FuelScannerIntelligence.parseDetailedNutritionLabel(text)
                     activeMode = QuickLogActivity.MODE_SCAN_LABEL
                 } else {
-                    if (ensurePhotoConsent) {
-                        withContext(Dispatchers.IO) {
-                            val cur = repository.dao.getSettingsOnce() ?: AppSettingsEntity()
-                            if (!cur.aiMealPhotoEnabled || !cur.aiMealPhotoConsent) {
-                                repository.dao.upsertSettings(cur.copy(aiMealPhotoEnabled = true, aiMealPhotoConsent = true))
-                            }
-                        }
-                    }
                     val res = withContext(Dispatchers.IO) {
                         aiNutritionService.analyzeMealPhoto(
                             bitmap = bmp,
-                            optionalNote = commandText,
+                            optionalNote = "", // The command box can contain unrelated private or shared text.
                             dao = repository.dao,
                             catalog = foods,
                             dietaryPreference = diet,
@@ -420,7 +412,8 @@ fun QuickLogScreen(
     // Handle shared image, widget camera deep-links, or initial prefill text cleanly once unlocked
     LaunchedEffect(sharedImageUri, isUnlocked) {
         if (isUnlocked && sharedImageUri != null) {
-            handlePhotoUri(sharedImageUri, "MEAL")
+            pendingConsentPhotoSource = "SHARED"
+            showPhotoConsentDialog = true
         }
     }
     LaunchedEffect(initialMode, isUnlocked, sharedImageUri) {
@@ -948,7 +941,7 @@ fun QuickLogScreen(
                 if (mode == FuelCaptureMode.NUTRITION_LABEL) {
                     handleBitmap(bmp, "OCR")
                 } else {
-                    handleBitmap(bmp, "MEAL", ensurePhotoConsent = true)
+                    handleBitmap(bmp, "MEAL")
                 }
             },
             onBarcodeDetected = { digits ->
@@ -970,12 +963,16 @@ fun QuickLogScreen(
     }
 
     if (showPhotoConsentDialog) {
+        val shared = pendingConsentPhotoSource == "SHARED"
+        val alreadyAllowed = settings?.aiMealPhotoEnabled == true && settings?.aiMealPhotoConsent == true
         AlertDialog(
             onDismissRequest = { showPhotoConsentDialog = false },
-            title = { Text("Enable Optional AI Meal Photo?") },
+            title = { Text(if (shared) "Send this shared image to Gemini?" else "Enable AI meal photos?") },
             text = {
                 Text(
-                    "Meal photo analysis is OFF by default. When enabled, captured meal photos are analyzed transiently (temp files are deleted automatically) to estimate calories and macros for your review. You can keep barcode scanning and nutrition label OCR 100% on-device without enabling this.",
+                    "Gemini receives the selected meal image to estimate nutrition. Only send food photos. " +
+                        "Check for personal details first. Barcode and label scanning stay local. " +
+                        "You can turn off meal photo analysis in Settings.",
                     style = MaterialTheme.typography.bodySmall
                 )
             },
@@ -984,11 +981,10 @@ fun QuickLogScreen(
                     val src = pendingConsentPhotoSource
                     showPhotoConsentDialog = false
                     scope.launch {
-                        withContext(Dispatchers.IO) {
-                            val cur = repository.dao.getSettingsOnce() ?: AppSettingsEntity()
-                            repository.dao.upsertSettings(cur.copy(aiMealPhotoEnabled = true, aiMealPhotoConsent = true))
-                        }
-                        if (src == "GALLERY") {
+                        if (!alreadyAllowed) repository.dao.setPhotoConsent(true)
+                        if (src == "SHARED") {
+                            sharedImageUri?.let { handlePhotoUri(it, "MEAL") }
+                        } else if (src == "GALLERY") {
                             pickPhotoPurpose = "MEAL"
                             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         } else {
@@ -996,7 +992,12 @@ fun QuickLogScreen(
                         }
                     }
                 }) {
-                    Text(if (pendingConsentPhotoSource == "GALLERY") "Enable & Open Gallery" else "Enable & Open Camera")
+                    Text(when {
+                        shared && alreadyAllowed -> "Send image"
+                        shared -> "Enable meal photos & send"
+                        pendingConsentPhotoSource == "GALLERY" -> "Enable & Open Gallery"
+                        else -> "Enable & Open Camera"
+                    })
                 }
             },
             dismissButton = {

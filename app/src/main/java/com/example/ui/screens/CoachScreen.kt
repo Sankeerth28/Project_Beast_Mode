@@ -44,6 +44,11 @@ fun CoachScreen(
     var useGeminiMode by remember(state.settings.aiCoachEnabled) {
         mutableStateOf(state.settings.aiCoachEnabled && state.settings.aiConsentGranted)
     }
+    var shareHealth by remember(useGeminiMode, state.settings.aiShareSummaryLogs) { mutableStateOf(false) }
+    fun submitQuestion(text: String) {
+        viewModel.askCoach(text, useGeminiMode, shareHealth)
+        shareHealth = false
+    }
     var showConsentDialog by remember { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
@@ -101,10 +106,11 @@ fun CoachScreen(
                                 showConsentDialog = true
                             }
                         } else {
+                            viewModel.setCoachConsent(false)
                             useGeminiMode = false
                         }
                     },
-                    label = { Text(if (useGeminiMode) "Gemini ON" else "Enable AI") },
+                    label = { Text(if (useGeminiMode) "Turn off AI Coach" else "Enable AI") },
                     leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     modifier = Modifier.testTag("coach_ai_toggle_chip")
                 )
@@ -115,6 +121,12 @@ fun CoachScreen(
         }
 
         if (useGeminiMode) {
+            if (state.settings.aiShareSummaryLogs) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = shareHealth, onCheckedChange = { shareHealth = it })
+                    Text("For this question, include weight, waist, sleep, diet, allergies, Guardian alerts and any permitted wellness summary.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
             val usedToday = viewModel.aiRequestsUsedToday(state.settings)
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +141,7 @@ fun CoachScreen(
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(quickPrompts) { prompt ->
                 AssistChip(
-                    onClick = { viewModel.askCoach(prompt, useGeminiMode) },
+                    onClick = { submitQuestion(prompt) },
                     label = { Text(prompt, maxLines = 1) }
                 )
             }
@@ -209,7 +221,10 @@ fun CoachScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(ui.message, style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
                         Spacer(Modifier.height(6.dp))
-                        TextButton(onClick = { useGeminiMode = false }) {
+                        TextButton(onClick = {
+                            viewModel.setCoachConsent(false)
+                            useGeminiMode = false
+                        }) {
                             Text("Switch to Offline Coach", color = beast.lime)
                         }
                     }
@@ -236,7 +251,7 @@ fun CoachScreen(
             FilledIconButton(
                 onClick = {
                     if (inputText.isNotBlank()) {
-                        viewModel.askCoach(inputText, useGeminiMode)
+                        submitQuestion(inputText)
                         inputText = ""
                     }
                 },
@@ -248,7 +263,7 @@ fun CoachScreen(
     }
 
     if (showConsentDialog) {
-        var shareLogs by remember { mutableStateOf(true) }
+        var shareLogs by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showConsentDialog = false },
             title = { Text("Enable Optional Gemini AI Coach?") },
@@ -256,7 +271,7 @@ fun CoachScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         "• Core tracking & Offline Coach always work without AI.\n" +
-                            "• Gemini runs securely via Firebase AI Logic (App Check) with zero API key needed.\n" +
+                            "• Gemini receives your Coach questions and meal text you choose to analyze with AI.\n" +
                             "• Cost protection: client-side cap of ${state.settings.aiDailyCap} requests/day and 5s cooldown.\n" +
                             "• Progress photos, raw InBody images, and menstrual/reproductive wellness data are NEVER sent automatically (wellness sharing requires a separate opt-in inside Goddess Health Privacy).\n" +
                             "• No automatic background AI calls or automatic target changes.",
@@ -265,19 +280,13 @@ fun CoachScreen(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = shareLogs, onCheckedChange = { shareLogs = it })
-                        Text("Attach my numeric summary logs (weight, macros, workouts, budget) when asking Gemini", style = MaterialTheme.typography.bodySmall)
+                        Text("Share nutrition, hydration, steps and training totals when asking Gemini", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             },
             confirmButton = {
                 Button(onClick = {
-                    viewModel.saveSettings(
-                        state.settings.copy(
-                            aiCoachEnabled = true,
-                            aiConsentGranted = true,
-                            aiShareSummaryLogs = shareLogs
-                        )
-                    )
+                    viewModel.setCoachConsent(true, shareLogs)
                     useGeminiMode = true
                     showConsentDialog = false
                 }) { Text("Enable Gemini") }

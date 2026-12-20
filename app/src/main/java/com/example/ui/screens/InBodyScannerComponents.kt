@@ -938,7 +938,7 @@ fun InBodyReviewDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Also log Weight / Waist to Body Measurements",
+                            "Also log body measurements locally. Sharing weight and waist with AI requires separate approval for each question.",
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f)
                         )

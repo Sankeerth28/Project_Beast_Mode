@@ -326,14 +326,12 @@ fun SettingsScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Optional Gemini AI Coach", style = MaterialTheme.typography.bodyMedium)
-                            Text("Uses Firebase AI Logic (no API key). Turn off for 100% offline.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            Text("Send Coach questions and requested AI meal text to Gemini. Meal photos have a separate switch.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
                         }
                         Switch(
-                            checked = state.settings.aiCoachEnabled,
+                            checked = state.settings.aiCoachEnabled && state.settings.aiConsentGranted,
                             onCheckedChange = { enabled ->
-                                viewModel.saveSettings(
-                                    state.settings.copy(aiCoachEnabled = enabled, aiConsentGranted = enabled)
-                                )
+                                viewModel.setCoachConsent(enabled)
                             }
                         )
                     }
@@ -345,24 +343,22 @@ fun SettingsScreen(
                             color = beast.hydration
                         )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Share numeric log summary with Gemini", style = MaterialTheme.typography.bodySmall)
+                            Text("Share nutrition, hydration, steps and training totals with Gemini", style = MaterialTheme.typography.bodySmall)
                             Switch(
                                 checked = state.settings.aiShareSummaryLogs,
-                                onCheckedChange = { viewModel.saveSettings(state.settings.copy(aiShareSummaryLogs = it)) }
+                                onCheckedChange = { viewModel.setSummaryConsent(it) }
                             )
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Optional AI Meal Photo Analysis", style = MaterialTheme.typography.bodyMedium)
-                            Text("OFF by default. Separate opt-in consent. Meal photos are resized in memory (not saved locally unless requested); private progress photos are never uploaded.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
+                            Text("Send selected meal photos and notes to Gemini. Independent of Coach and on-device label scanning.", style = MaterialTheme.typography.bodySmall, color = beast.textMuted)
                         }
                         Switch(
                             checked = state.settings.aiMealPhotoEnabled && state.settings.aiMealPhotoConsent,
                             onCheckedChange = {
-                                viewModel.saveSettings(
-                                    state.settings.copy(aiMealPhotoEnabled = it, aiMealPhotoConsent = it)
-                                )
+                                viewModel.setPhotoConsent(it)
                             },
                             modifier = Modifier.testTag("settings_ai_meal_photo_switch")
                         )
