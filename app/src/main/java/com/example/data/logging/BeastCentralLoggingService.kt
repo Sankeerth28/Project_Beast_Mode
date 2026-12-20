@@ -1230,7 +1230,8 @@ class BeastCentralLoggingService(
                 undoAvailable = replaceExistingId == null
             )
         }
-        syncSurfaces(result.message)
+        // The home-screen widget must not repeat the report date or editable device label.
+        syncSurfaces("InBody entry saved")
         return result
     }
 

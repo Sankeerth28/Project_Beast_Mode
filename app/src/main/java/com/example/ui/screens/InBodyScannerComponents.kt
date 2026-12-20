@@ -595,9 +595,9 @@ fun InBodyReviewDialog(
     var muscleControl by remember(draft.suggestedMuscleAdjustmentKg, isEditing) { mutableStateOf(draft.suggestedMuscleAdjustmentKg?.toString().orEmpty()) }
     var notes by remember(draft.notes, isEditing) { mutableStateOf(draft.notes) }
 
-    var saveThumbnailPrivately by remember(previewBitmap) { mutableStateOf(previewBitmap != null) }
-    var syncToMeasurements by remember(isEditing) { mutableStateOf(!isEditing) }
-    var verifiedConfirmed by remember { mutableStateOf(true) }
+    var saveThumbnailPrivately by remember(previewBitmap) { mutableStateOf(false) }
+    var syncToMeasurements by remember(draft) { mutableStateOf(false) }
+    var verifiedConfirmed by remember(draft) { mutableStateOf(false) }
     var showRawOcrSnippet by remember { mutableStateOf(false) }
 
     fun buildCurrentDraft(): ParsedInBodyDraft {
@@ -728,7 +728,7 @@ fun InBodyReviewDialog(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Save printout thumbnail privately", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                    Text("Save a copy on this device. It may show identifiers and is included in ZIP exports.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                                     Switch(
                                         checked = saveThumbnailPrivately,
                                         onCheckedChange = { saveThumbnailPrivately = it },
@@ -911,7 +911,7 @@ fun InBodyReviewDialog(
                             onClick = { showRawOcrSnippet = !showRawOcrSnippet },
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
-                            Text(if (showRawOcrSnippet) "Hide Redacted OCR Text" else "Inspect Redacted OCR Text")
+                            Text(if (showRawOcrSnippet) "Hide local scan summary" else "Inspect local scan summary")
                         }
                         if (showRawOcrSnippet) {
                             Surface(

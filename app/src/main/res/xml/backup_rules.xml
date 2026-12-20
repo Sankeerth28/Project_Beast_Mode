@@ -7,4 +7,5 @@
     <exclude domain="file" path="progress_photos" />
     <exclude domain="file" path="vision_board" />
     <exclude domain="file" path="inbody_photos" />
+    <exclude domain="file" path="inbody_scans" />
 </full-backup-content>

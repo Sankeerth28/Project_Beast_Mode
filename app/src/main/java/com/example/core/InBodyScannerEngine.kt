@@ -149,12 +149,15 @@ object InBodyScannerEngine {
         RegexOption.IGNORE_CASE
     )
 
-    private val PII_LINE_REGEX = Regex(
-        """^(?:name|patient|member|client|id|mobile|phone|tel|e-?mail|address|dob|birth)\s*[:#\-]?\s*.*$""",
+    private val identifierLabel = Regex(
+        """\b(?:name|patient|member|client|id|mrn|mobile|phone|tel|e-?mail|address|d\.?\s*o\.?\s*b|birth(?:day|date)?)\b""",
         RegexOption.IGNORE_CASE
     )
-    private val EMAIL_REGEX = Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
-    private val PHONE_REGEX = Regex("""(?<!\d)(?:\+?\d[\d\s\-]{7,13}\d)(?!\d)""")
+    private val testDateLabel = Regex("""\b(?:test|measurement|exam|scan)\s*date\b""", RegexOption.IGNORE_CASE)
+    private val reportField = Regex(
+        """\b(?:(?:test|measurement|exam|scan)\s*date|height|age|weight|body fat mass|skeletal muscle mass|inbody)\b""",
+        RegexOption.IGNORE_CASE
+    )
 
     fun parseOcrText(
         rawText: String,
@@ -163,7 +166,24 @@ object InBodyScannerEngine {
         fallbackDateIso: String = DateUtils.todayIso()
     ): ParsedInBodyDraft {
         val cleanedRaw = rawText.replace("\r\n", "\n").replace("\r", "\n")
-        val allLines = cleanedRaw.lines().map { normalizeWhitespace(it) }.filter { it.isNotBlank() }
+        val lines = cleanedRaw.lines().map { normalizeWhitespace(it) }.filter { it.isNotBlank() }
+        // Keep boundaries so a patient number cannot fill an empty metric via next-line lookup.
+        val allLines = lines.mapIndexed { index, line ->
+            val previous = lines.getOrNull(index - 1)
+            val identifier = identifierLabel.find(line)
+            when {
+                identifier != null -> {
+                    // OCR can flatten a patient header and report fields onto the same line.
+                    val nextField = reportField.find(line, identifier.range.last + 1)
+                    val suffix = nextField?.let { line.substring(it.range.first) }.orEmpty()
+                    val prefix = line.substring(0, identifier.range.first)
+                    if (identifierLabel.containsMatchIn(suffix)) prefix else prefix + " " + suffix
+                }
+                previous != null && identifierLabel.containsMatchIn(previous) &&
+                    previous.none { it.isDigit() } && line.first().isDigit() -> ""
+                else -> line
+            }
+        }
 
         // 1. Isolate bottom "Body Composition History" table so trend columns NEVER overwrite main report fields
         val historySplitIdx = allLines.indexOfFirst { line ->
@@ -194,7 +214,9 @@ object InBodyScannerEngine {
 
         // 3. Metadata: Device, Date, Time, Age, Height
         val deviceName = detectDeviceName(joinedPrimaryLower)
-        val (parsedDate, parsedTime) = extractDateTime(primaryLines, fallbackDateIso)
+        // Prefer an explicit test date over an unlabelled date in the patient header.
+        val dateLines = primaryLines.take(18).sortedByDescending { testDateLabel.containsMatchIn(it) }
+        val (parsedDate, parsedTime) = extractDateTime(dateLines, fallbackDateIso)
         if (parsedDate != fallbackDateIso || primaryLines.any { DATE_YMD_REGEX.containsMatchIn(it) || DATE_DMY_REGEX.containsMatchIn(it) }) {
             markLocal("testDate", 0.90)
         }
@@ -285,7 +307,6 @@ object InBodyScannerEngine {
             provenance["weightKg"] = Provenance.DERIVED_CHECK
         }
 
-        val redacted = redactRecognizedIdentifiersForLocalPreview(cleanedRaw)
         val baseDraft = ParsedInBodyDraft(
             testDate = parsedDate,
             testTime = parsedTime,
@@ -331,7 +352,13 @@ object InBodyScannerEngine {
             historicalSeries = historySeries,
             fieldConfidence = confidence,
             fieldProvenance = provenance,
-            sanitizedOcrText = redacted
+            // Reconstruct locally from typed fields. Never retain arbitrary OCR lines.
+            sanitizedOcrText = if (cleanedRaw.isBlank()) "" else buildString {
+                appendLine("[REDACTED_IDENTIFIER]")
+                appendLine(deviceName)
+                weightKg?.let { appendLine("Weight: " + round1(it) + " kg") }
+                heightCm?.let { appendLine("Height: " + round1(it) + " cm") }
+            }.trimEnd()
         )
         val validated = validateAndDerive(baseDraft)
         return validated.copy(
@@ -456,25 +483,6 @@ object InBodyScannerEngine {
             fieldConfidence = confidence,
             fieldProvenance = provenance
         )
-    }
-
-    /**
-     * Strips names, patient/member IDs, phone numbers, emails, and DOB lines before optional cloud AI fallback.
-     */
-    private fun redactRecognizedIdentifiersForLocalPreview(rawText: String): String {
-        return rawText.lines()
-            .mapNotNull { line ->
-                val trimmed = line.trim()
-                if (trimmed.isEmpty()) return@mapNotNull null
-                if (PII_LINE_REGEX.matches(trimmed)) {
-                    "[REDACTED_IDENTIFIER]"
-                } else {
-                    trimmed
-                        .replace(EMAIL_REGEX, "[REDACTED_EMAIL]")
-                        .replace(PHONE_REGEX, "[REDACTED_PHONE]")
-                }
-            }
-            .joinToString("\n")
     }
 
     fun computeDocumentFingerprint(

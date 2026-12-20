@@ -1167,7 +1167,7 @@ fun BackupScreen(
     }
 
     fun requestExport(action: String) {
-        if (hasSensitiveWomensHealth && includeSensitiveWomensHealth) {
+        if (state.inBodyReports.isNotEmpty() || (hasSensitiveWomensHealth && includeSensitiveWomensHealth)) {
             pendingExportAction = action
         } else {
             executeExport(action)
@@ -1457,7 +1457,17 @@ fun BackupScreen(
             onDismissRequest = { pendingExportAction = null },
             title = { Text("Unencrypted Sensitive Health Data Warning") },
             text = {
-                Text("This standard backup file is unencrypted JSON/ZIP and will include your private menstrual cycle and symptom records. Prefer using the AES-256-GCM Encrypted Backup option above, or toggle 'Opt-in: include sensitive menstrual & wellness records' OFF before exporting.")
+                Text(buildString {
+                    append("This backup is unencrypted. ")
+                    if (state.inBodyReports.isNotEmpty()) {
+                        append("It includes InBody measurements and notes. ")
+                        if (action == "SAF_ZIP") append("Saved report images may contain names and identifiers. ")
+                    }
+                    if (hasSensitiveWomensHealth && includeSensitiveWomensHealth) {
+                        append("It includes private menstrual cycle and symptom records. ")
+                    }
+                    append("Choose a trusted destination or cancel and use an encrypted backup.")
+                })
             },
             confirmButton = {
                 Button(onClick = {

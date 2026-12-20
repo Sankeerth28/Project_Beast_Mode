@@ -158,14 +158,24 @@ object InBodyDocumentPipeline {
     }
 
     fun decodeOrientedBitmap(context: Context, uri: Uri, maxDimensionPx: Int = 2048): Pair<Bitmap?, String> {
-        val bytesHash = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                val buffer = stream.readBytes()
-                if (buffer.isEmpty()) "" else InBodyScannerEngine.sha256Hex(buffer)
-            }.orEmpty()
-        }.getOrDefault("")
-        val bmp = FuelImagePipeline.decodeOrientedBitmap(context, uri, maxDimensionPx = maxDimensionPx)
-        return bmp to bytesHash
+        // Read the provider once. Hash, EXIF and pixels must describe the same local document.
+        return runCatching {
+            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: return null to ""
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null to ""
+            val options = BitmapFactory.Options().apply {
+                inSampleSize = FuelImagePipeline.computeInSampleSize(bounds.outWidth, bounds.outHeight, maxDimensionPx)
+            }
+            val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null to ""
+            val orientation = runCatching {
+                ExifInterface(bytes.inputStream()).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL
+                )
+            }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+            transformAndScale(raw, orientation, maxDimensionPx) to InBodyScannerEngine.sha256Hex(bytes)
+        }.getOrElse { null to "" }
     }
 
     fun rotateBitmap90(bitmap: Bitmap): Bitmap {
@@ -659,8 +669,8 @@ fun InBodyScannerCameraOverlay(
                                         provider.unbindAll()
                                         imageCaptureUseCase = capture
                                         boundCamera = provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
-                                    }.onFailure { err ->
-                                        cameraUnavailableReason = "Camera error: ${err.localizedMessage ?: "unavailable"}"
+                                    }.onFailure {
+                                        cameraUnavailableReason = "Camera unavailable. Try again or import a photo."
                                     }
                                 }, ContextCompat.getMainExecutor(ctx))
 
@@ -777,7 +787,7 @@ fun InBodyScannerCameraOverlay(
                                                     override fun onError(exc: ImageCaptureException) {
                                                         isCapturing = false
                                                         InBodyDocumentPipeline.deleteTempFile(file)
-                                                        cameraUnavailableReason = "Capture failed: ${exc.localizedMessage ?: "retry"}"
+                                                        cameraUnavailableReason = "Capture failed. Please retry."
                                                     }
                                                 }
                                             )

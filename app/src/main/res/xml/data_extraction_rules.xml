@@ -7,6 +7,7 @@
         <exclude domain="file" path="progress_photos" />
         <exclude domain="file" path="vision_board" />
         <exclude domain="file" path="inbody_photos" />
+        <exclude domain="file" path="inbody_scans" />
     </cloud-backup>
     <device-transfer>
         <!-- Allow direct encrypted cable/device-to-device transfer when user migrates phones -->
