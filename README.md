@@ -29,7 +29,7 @@
 ---
 
 ## Workstation build · v2.4.4-beta (21)
-> **Review branch only.** See the [GPU handoff](gpu_handoff/README.md) for eight experimental exercise pairs, two registration trials and 123 job records. No Android runtime assets changed. Release remains blocked pending independent verification of InBody privacy, consent restoration and actual workout durations.
+> **Review branch only.** See the [GPU handoff](gpu_handoff/README.md) for eight experimental exercise pairs, two registration trials and 123 job records. No Android runtime assets changed. Phase 8.0.2 implements local InBody extraction, fresh consent after restore and actual exercise tracking. See the [final regression evidence](docs/PHASE_8_0_2_FINAL_REGRESSION_REPORT.md) and [pending device checks](docs/PHASE_8_0_2_DEVICE_ACCEPTANCE_CHECKLIST.md). Release remains blocked. The development signer cannot update the personal installation.
 
 [Warrior Mastercraft](docs/STAGE_C4_WARRIOR_MASTERCRAFT_INTEGRATION_REPORT.md) is experimental and limited to the Level 3 Warrior in God Ascension. The other 29 configurations retain their fallback artwork. Physical device approval is pending.
 
@@ -244,6 +244,8 @@ Project Beast Mode is engineered to protect real users—not optimize engagement
 ---
 
 ## Quick Start & Local Build
+
+On Windows use `.\gradlew.bat` for the tasks below. The verified workstation uses a short existing local temporary directory `D:\b802` for process-scoped TEMP, TMP and Java's java.io.tmpdir, with two workers and Gradle parallel execution disabled. A new debug key cannot update an app signed by a different key. Follow the [isolated test checklist](docs/PHASE_8_0_2_DEVICE_ACCEPTANCE_CHECKLIST.md).
 
 Use JDK 21 and Android SDK 36.1 with Build Tools 36.0.0. The first build downloads dependencies. Core features run offline. For a fresh checkout, generate the same local debug key type as the [build workflow](.github/workflows/build-apk.yml). Keep this file private and use a separate key for releases.
 

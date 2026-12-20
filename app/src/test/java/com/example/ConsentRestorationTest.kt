@@ -205,6 +205,89 @@ class ConsentRestorationTest {
         assertTrue(requests.isEmpty())
     }
 
+    @Test fun populatedBackupVersionsPreserveReportedRepsAndMissingTime() = runBlocking {
+        for (version in 1..9) {
+            grantAll()
+            val session = JSONObject().put("originalId", 1).put("templateId", "v$version")
+                .put("localDate", "2025-01-01").put("startedAtMs", version).put("isCompleted", true)
+            val set = JSONObject().put("sessionId", 1).put("exerciseId", "fixture")
+                .put("reps", version).put("isCompleted", true).put("timestamp", version)
+            val input = backup(version).put("workoutSessions", org.json.JSONArray().put(session))
+                .put("workoutSets", org.json.JSONArray().put(set))
+            assertTrue(Backup.restoreBackupJson(dao, input.toString(), db).success)
+            val id = dao.getSessionsOnce().single { it.templateId == "v$version" }.id
+            val row = dao.getSetsForSessionOnce(id).single()
+            assertTrue(row.isCompleted)
+            assertEquals(version, row.reps)
+            assertNull(row.durationSec)
+            assertOff()
+        }
+        assertEquals(9, dao.getAllSetsOnce().size)
+    }
+
+    @Test fun encryptedRestorePreservesLocalSyncAndTimerWithoutConsentOrPrematureCredit() = runBlocking {
+        val source = Room.inMemoryDatabaseBuilder(context, BeastDatabase::class.java)
+            .allowMainThreadQueries().build()
+        val password = "SyntheticFixture#802"
+        val envelope = try {
+            val store = source.dao()
+            val logger = BeastCentralLoggingService(context, BeastRepository(store, source))
+            assertTrue(logger.saveInBodyScanAtomic(InBodyReportEntity(testDate = "2025-02-02",
+                weightKg = 72.8), syncToMeasurements = true).success)
+            store.setCoachConsent(true, summaries = true)
+            val session = store.insertSession(WorkoutSessionEntity(localDate = "2025-02-02",
+                templateId = "fixture", templateTitle = "Synthetic", mode = "CUSTOM", startedAtMs = 200L))
+            val hold = WorkoutSetEntity(sessionId = session, exerciseId = "fixture_hold",
+                exerciseName = "Test hold", primaryMuscle = "Core", loadType = "BODYWEIGHT",
+                exerciseOrder = 0, setNumber = 1, trackingType = "ISOMETRIC_HOLD", targetDurationSec = 60)
+            store.insertSet(hold.copy(isCompleted = true, durationSec = 42))
+            val pending = store.insertSet(hold.copy(setNumber = 2))
+            store.upsertExerciseTimerState(ExerciseTimerStateEntity("set_${session}_$pending",
+                session, pending, hold.exerciseId, targetSec = 60, elapsedBeforePauseMs = 19000))
+            (Backup.exportEncryptedBackup(store, password.toCharArray(), true)
+                as EncryptedBackupCrypto.EncryptResult.Success).envelopeJson
+        } finally { source.close() }
+        val prior = dao.insertSession(WorkoutSessionEntity(localDate = "2025-01-01",
+            templateId = "prior", templateTitle = "Prior", mode = "CUSTOM", startedAtMs = 100L,
+            isDraft = false, isCompleted = true))
+        dao.insertSet(WorkoutSetEntity(sessionId = prior, exerciseId = "prior", exerciseName = "Prior",
+            primaryMuscle = "Core", loadType = "BODYWEIGHT", exerciseOrder = 0, setNumber = 1,
+            reps = 7, isCompleted = true))
+        grantAll()
+        assertTrue(Backup.restoreEncryptedBackupAtomic(dao, envelope, password.toCharArray(), db).success)
+        assertOff()
+        denied { ask(true) }
+        assertTrue(requests.isEmpty())
+        assertEquals(72.8, dao.getMeasurementsOnce().single().weightKg!!, 0.01)
+        assertEquals(7, dao.getSetsForSessionOnce(prior).single().reps)
+        val draft = dao.getActiveDraftSessionOnce()!!
+        val rows = dao.getSetsForSessionOnce(draft.id)
+        val pending = rows.single { !it.isCompleted }
+        assertNull(pending.durationSec)
+        val timer = dao.getExerciseTimerStateByKey("set_${draft.id}_${pending.id}")!!
+        assertFalse(timer.isRunning)
+        assertEquals(19000L, timer.elapsedBeforePauseMs)
+        assertEquals(42, rows.single { it.isCompleted }.durationSec)
+        assertTrue(dao.getXpTransactionsOnce().none { it.eventKey.startsWith("xp_workout_") })
+        val finished = BeastRepository(dao, db).finishWorkoutSession(draft.id)!!
+        assertEquals(1, finished.totalWorkingSets)
+        assertEquals(42.0, dao.getPersonalRecordsOnce().single().value, 0.0)
+        assertTrue(dao.getExerciseTimerStatesOnce().isEmpty())
+        assertOff()
+    }
+
+    @Test fun lateImportFailureRollsBackWorkoutAndPermissionChanges() = runBlocking {
+        grantAll()
+        val session = JSONObject().put("originalId", 1).put("localDate", "2025-01-01")
+        val input = backup().put("workoutSessions", org.json.JSONArray().put(session))
+            .put("workoutSets", org.json.JSONArray().put(JSONObject().put("sessionId", 1)))
+            .put("exerciseTimerStates", org.json.JSONArray().put("invalid"))
+        assertFalse(Backup.restoreBackupJson(dao, input.toString(), db).success)
+        assertTrue(dao.getSessionsOnce().isEmpty())
+        assertTrue(dao.getAllSetsOnce().isEmpty())
+        assertEquals(ExternalGrants(true, true, true, true), dao.observeExternalGrants().first())
+    }
+
     @Test fun enabledJsonAndEncryptedBackupsRequireFreshPermission() = runBlocking {
         grantAll()
         val json = Backup.exportFullBackupJson(dao, true)

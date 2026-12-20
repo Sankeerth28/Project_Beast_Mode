@@ -2,6 +2,10 @@
 
 All notable changes across phases are documented below with verified build/test metrics.
 
+## Unreleased · Phase 8.0.2 stabilization
+
+Version remains 2.4.4-beta (21), Room v9. Restored Windows wrapper, normalized handoff line endings, restricted InBody processing to local paths, enforced fresh sharing consent after restore and separated planned from confirmed exercise performance. Step 3 adds integration coverage for consent, workout history, timers and rollback. See the [current report](docs/PHASE_8_0_2_FINAL_REGRESSION_REPORT.md). Device acceptance and checkpoint approval remain open.
+
 ## v2.4.4-beta (21) — Phase 6.3.1
 
 - Keep InBody OCR and manual review on device and discard external processing grants during backup import.

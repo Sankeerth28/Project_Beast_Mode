@@ -1,4 +1,16 @@
-# PROJECT BEAST MODE — Application Documentation (v2.1)
+# PROJECT BEAST MODE — Application documentation
+
+## Current review branch · 2.4.4-beta (21)
+
+Room v9 and JSON backup v1–9 remain in use. InBody OCR and report review are local. Retaining a report image or synchronizing measurements grants no permission for external AI. Successful imports clear external grants. Coach and meal requests require live permission. Treat explicit exports as sensitive.
+
+Workout targets are plans. Confirm actual measurements, exclude rest and check each side before saving. Warm-ups stay outside working volume and PRs. After reboot, reset interrupted running timers or enter the actual duration. Unknown load cannot support load progression.
+
+See the [verification report](docs/PHASE_8_0_2_FINAL_REGRESSION_REPORT.md) and [device checklist](docs/PHASE_8_0_2_DEVICE_ACCEPTANCE_CHECKLIST.md). Physical acceptance is pending. GPU candidates are experimental. The separate BEAST PRIME calculator is planned only.
+
+## Historical v2.1 guide
+
+The following guide describes the earlier milestone. Current verification and privacy behavior are documented above.
 
 > **Visual Previews Note:** Because the cloud build environment does not have live Android Emulator / ADB screenshot access, the four UI previews generated in this session are **illustrative UI mockups** representing the actual screens and dark obsidian / electric lime / metallic gold theme of the app. You can capture live screenshots directly from the Streaming Emulator preview or from your Android phone after installing the APK.
 
@@ -99,9 +111,6 @@ Long-press your Android home screen → **Widgets → Project Beast Mode** to ad
 
 ---
 
-## 6. Installing on Your Android Phone
+## 6. Current development build
 
-1. Open the **Settings / Export** menu in Google AI Studio Build and select **Generate APK** (or Download APK).
-2. Transfer or open the `.apk` file on your Android phone and enable **Install unknown apps** if prompted.
-3. Tap **Install** (or **Update** to preserve all existing Room database records).
-4. Before major updates or switching devices, export a JSON/ZIP backup via **More → Backup & Restore**.
+Use the [local wrapper workflow](README.md#quick-start--local-build) and [isolated acceptance checklist](docs/PHASE_8_0_2_DEVICE_ACCEPTANCE_CHECKLIST.md). The current development certificate cannot update the original installation. Leave the personal installation intact. Treat exported backups as private.
