@@ -482,7 +482,7 @@ fun RecoveryScreen(
     var isPlannedRest by remember { mutableStateOf(false) }
 
     var cardioType by remember { mutableStateOf("Incline Walk") }
-    var cardioMins by remember { mutableStateOf("20") }
+    var cardioMins by remember { mutableStateOf("") }
     var stepsInput by remember(todaySteps) { mutableStateOf(if (todaySteps > 0) todaySteps.toString() else "") }
 
     val avgSleep7d = remember(state.sleepLogs) {

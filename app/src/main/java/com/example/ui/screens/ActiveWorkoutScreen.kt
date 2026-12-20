@@ -128,7 +128,7 @@ fun ActiveWorkoutScreen(
     }
 
     val workingSets = remember(sessionSets) { sessionSets.filter { !it.isWarmup } }
-    val completedWorkingSets = remember(workingSets) { workingSets.count { it.isCompleted } }
+    val completedWorkingSets = remember(workingSets) { workingSets.count { it.isCompleted && ExerciseTrackingTypes.hasLoggedEffort(it) } }
 
     var sessionNotes by remember(session.id) { mutableStateOf(session.notes) }
     var showFinishDialog by remember { mutableStateOf(false) }
@@ -370,7 +370,8 @@ fun ActiveWorkoutScreen(
                         val priorSessionSets = sessionIdsOrdered.getOrNull(1)?.let { sid ->
                             pastCompleted.filter { it.sessionId == sid }
                         }
-                        if (desc.supportsTonnage && desc.usesReps) {
+                        if (desc.primaryPrKind == com.example.core.PrMetricKind.ESTIMATED_1RM &&
+                            lastSessionSets.all { it.weightKg > 0 } && priorSessionSets?.any { it.weightKg <= 0 } != true) {
                             val avgSleep = state.sleepLogs.take(5).map { it.durationHours }.takeIf { it.isNotEmpty() }?.average()
                             BeastCalculations.evaluateOverload(
                                 recentWorkingSets = lastSessionSets.map {

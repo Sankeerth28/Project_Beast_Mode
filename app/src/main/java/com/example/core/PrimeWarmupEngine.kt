@@ -356,12 +356,10 @@ object PrimeWarmupEngine {
             isWarmup = true,
             targetRepMin = spec.reps,
             targetRepMax = spec.reps,
-            weightKg = spec.loadKg ?: 0.0,
-            reps = spec.reps,
-            rir = 5,
+            rir = null,
             isCompleted = false,
             isPr = false,
-            notes = "Ramp-Up: ${spec.intensityCue}"
+            notes = "Ramp-Up: ${spec.intensityCue}${spec.loadKg?.let { " (planned $it kg)" }.orEmpty()}"
         )
     }
 
@@ -369,13 +367,10 @@ object PrimeWarmupEngine {
      * Pure invariant helper ensuring working-set statistics strictly exclude `isWarmup = true` sets.
      */
     fun computeWorkingOnlyStats(sets: List<WorkoutSetEntity>): Triple<Int, Int, Double> {
-        val working = sets.filter { it.isCompleted && !it.isWarmup }
+        val working = sets.filter { it.isCompleted && !it.isWarmup && ExerciseTrackingTypes.hasLoggedEffort(it) }
         val workingSetCount = working.size
-        val workingReps = working.sumOf { it.reps }
-        val workingVolume = working.sumOf { set ->
-            val multiplier = if (set.loadType.equals("DUMBBELL_PER_HAND", ignoreCase = true)) 2.0 else 1.0
-            set.weightKg * multiplier * set.reps
-        }
+        val workingReps = working.sumOf { ExerciseTrackingTypes.effectiveRepsCount(it, ExerciseTrackingTypes.resolveForSet(it, null)) }
+        val workingVolume = working.sumOf { ExerciseTrackingTypes.computeSetTonnageKg(it) }
         return Triple(workingSetCount, workingReps, workingVolume)
     }
 }

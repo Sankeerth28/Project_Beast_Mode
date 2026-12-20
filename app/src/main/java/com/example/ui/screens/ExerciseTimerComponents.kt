@@ -275,8 +275,8 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                weightKg = weightText.toDoubleOrNull() ?: setItem.weightKg,
-                                reps = repsText.toIntOrNull() ?: setItem.reps,
+                                weightKg = weightText.toDoubleOrNull() ?: 0.0,
+                                reps = repsText.toIntOrNull() ?: 0,
                                 rir = rirText.toIntOrNull()
                             )
                             onToggleComplete(synced, defaultRestSec)
@@ -335,7 +335,7 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                reps = repsText.toIntOrNull() ?: setItem.reps,
+                                reps = repsText.toIntOrNull() ?: 0,
                                 weightKg = weightText.toDoubleOrNull() ?: 0.0,
                                 assistanceKg = assistText.toDoubleOrNull()?.takeIf { it > 0.0 },
                                 rir = rirText.toIntOrNull()
@@ -454,10 +454,10 @@ fun AdaptiveExerciseSetRow(
                             val l = leftRepsText.toIntOrNull()
                             val r = rightRepsText.toIntOrNull()
                             val synced = setItem.copy(
-                                weightKg = weightText.toDoubleOrNull() ?: setItem.weightKg,
+                                weightKg = weightText.toDoubleOrNull() ?: 0.0,
                                 leftReps = l,
                                 rightReps = r,
-                                reps = max(l ?: 0, r ?: setItem.reps)
+                                reps = 0
                             )
                             onToggleComplete(synced, defaultRestSec)
                         }
@@ -644,7 +644,7 @@ fun AdaptiveExerciseSetRow(
                         onClick = {
                             val synced = setItem.copy(
                                 durationSec = durationSecState.takeIf { it > 0 },
-                                reps = repsText.toIntOrNull() ?: setItem.reps
+                                reps = repsText.toIntOrNull() ?: 0
                             )
                             onToggleComplete(synced, 0)
                         }
@@ -843,8 +843,8 @@ fun AdaptiveExerciseSetRow(
                         testTag = "complete_set_${setItem.id}",
                         onClick = {
                             val synced = setItem.copy(
-                                bandColorOrTension = setItem.bandColorOrTension ?: BandTensionLevel.MEDIUM.label,
-                                reps = repsText.toIntOrNull() ?: setItem.reps,
+                                bandColorOrTension = setItem.bandColorOrTension,
+                                reps = repsText.toIntOrNull() ?: 0,
                                 rir = rirText.toIntOrNull()
                             )
                             onToggleComplete(synced, defaultRestSec)
@@ -897,6 +897,18 @@ fun AdaptiveExerciseSetRow(
             }
 
             ExerciseTrackingType.CONDITIONING -> {
+                DurationStepperControl(
+                    label = "Actual work (exclude rest)",
+                    seconds = durationSecState,
+                    stepSec = 5,
+                    onChangeSeconds = { next ->
+                        durationSecState = next
+                        onUpdateSet(setItem.copy(durationSec = next))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    testTagPrefix = "actual_work_" + setItem.id
+                )
+                Text("Completed rounds and planned work/rest intervals")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -920,7 +932,7 @@ fun AdaptiveExerciseSetRow(
                             val cleaned = raw.filter { it.isDigit() }
                             workSecText = cleaned
                             val w = cleaned.toIntOrNull()
-                            onUpdateSet(setItem.copy(workSec = w, durationSec = w?.takeIf { it > 0 } ?: setItem.durationSec))
+                            onUpdateSet(setItem.copy(workSec = w))
                         },
                         label = { Text("Work s", style = MaterialTheme.typography.labelSmall) },
                         singleLine = true,
@@ -945,10 +957,10 @@ fun AdaptiveExerciseSetRow(
                         onClick = {
                             val w = workSecText.toIntOrNull()
                             val synced = setItem.copy(
-                                rounds = roundsText.toIntOrNull() ?: 1,
+                                rounds = roundsText.toIntOrNull(),
                                 workSec = w,
                                 restSecInterval = restIntervalText.toIntOrNull(),
-                                durationSec = w?.takeIf { it > 0 } ?: setItem.durationSec
+                                durationSec = durationSecState.takeIf { it > 0 }
                             )
                             onToggleComplete(synced, defaultRestSec)
                         }
@@ -1061,14 +1073,14 @@ fun ExerciseTimerPanel(
             exerciseId = setItem.exerciseId,
             mode = if (!desc.supportsTimer) ExerciseTimerMode.COUNTDOWN.key else desc.defaultTimerMode.key,
             targetSec = setItem.targetDurationSec ?: ExerciseTrackingTypes.defaultDurationFor(exercise, trackingType) ?: 45,
-            currentSide = if (isUnilateral) BodySide.LEFT.key else BodySide.NONE.key,
+            currentSide = if (setItem.side == BodySide.RIGHT.key) BodySide.RIGHT.key else if (isUnilateral) BodySide.LEFT.key else BodySide.NONE.key,
             autoSwitchSide = isUnilateral,
             soundEnabled = false,
             hapticEnabled = true
         )
     }
 
-    var nowMs by remember(timerKey) { mutableLongStateOf(System.currentTimeMillis()) }
+    var nowMs by remember(timerKey) { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     var triggeredAlertForCycle by remember(timerKey, effectiveState.currentSide, effectiveState.startedAtMs) {
         mutableStateOf(false)
     }
@@ -1078,7 +1090,7 @@ fun ExerciseTimerPanel(
 
     LaunchedEffect(timerKey, effectiveState.isRunning, effectiveState.startedAtMs, effectiveState.currentSide) {
         while (effectiveState.isRunning) {
-            nowMs = System.currentTimeMillis()
+            nowMs = android.os.SystemClock.elapsedRealtime()
             val snap = ExerciseTimerEngine.computeSnapshot(effectiveState, nowMs)
             if (snap.shouldSwitchToRight && !triggeredAlertForCycle) {
                 triggeredAlertForCycle = true
@@ -1094,7 +1106,7 @@ fun ExerciseTimerPanel(
             }
             delay(250L)
         }
-        nowMs = System.currentTimeMillis()
+        nowMs = android.os.SystemClock.elapsedRealtime()
     }
 
     val snapshot = ExerciseTimerEngine.computeSnapshot(effectiveState, nowMs)
@@ -1363,24 +1375,41 @@ private fun DurationStepperControl(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             IconButton(
-                onClick = { onChangeSeconds((seconds - stepSec).coerceAtLeast(5)) },
+                onClick = { onChangeSeconds((seconds - stepSec).coerceAtLeast(0)) },
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("${testTagPrefix}_dec")
             ) {
                 Icon(Icons.Default.Remove, contentDescription = "Decrease $label duration")
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                var editing by remember(testTagPrefix, seconds) {
+                    mutableStateOf(seconds.takeIf { it > 0 }?.toString().orEmpty())
+                }
+                androidx.compose.foundation.text.BasicTextField(
+                    value = editing,
+                    onValueChange = { raw ->
+                        if (raw.all(Char::isDigit) && raw.length <= 5 && (raw.toIntOrNull() ?: 0) <= 86400) {
+                            editing = raw
+                            onChangeSeconds(raw.toIntOrNull() ?: 0)
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    textStyle = MaterialTheme.typography.labelLarge.copy(color = cs.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag(testTagPrefix + "_seconds")
+                )
                 Text(
-                    text = ExerciseTrackingTypes.formatDuration(seconds),
+                    text = if (seconds > 0) ExerciseTrackingTypes.formatDuration(seconds) else "Seconds",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("${testTagPrefix}_val")
                 )
             }
             IconButton(
-                onClick = { onChangeSeconds((seconds + stepSec).coerceAtMost(7200)) },
+                onClick = { onChangeSeconds((seconds + stepSec).coerceAtMost(86400)) },
                 modifier = Modifier
                     .size(48.dp)
                     .testTag("${testTagPrefix}_inc")

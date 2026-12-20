@@ -423,7 +423,7 @@ class BeastCentralLoggingService(
         val preferredSet = if (preferredOrder >= 0) {
             sets.firstOrNull { it.exerciseOrder == preferredOrder && !it.isCompleted }
         } else null
-        val targetSet = preferredSet ?: sets.firstOrNull { !it.isCompleted } ?: sets.last()
+        val targetSet = preferredSet ?: sets.firstOrNull { !it.isCompleted } ?: return null
         return draft to targetSet
     }
 
@@ -447,7 +447,7 @@ class BeastCentralLoggingService(
                 resistanceLevel = nextBand.label,
                 timestamp = System.currentTimeMillis()
             )
-            dao.updateSet(updated)
+            if (!repository.saveDraftSet(updated)) return LogActionResult(false, "Set changed")
             val msg = "${set.exerciseName}: ${BeastWidgetSnapshotLoader.formatSetSummary(updated, cfg.weightUnit, ex)}"
             syncSurfaces(msg)
             return LogActionResult(true, msg)
@@ -460,7 +460,7 @@ class BeastCentralLoggingService(
         val stepKg = if (cfg.weightUnit == "LB") BeastCalculations.round1(cfg.weightIncrementKg * 0.453592) else cfg.weightIncrementKg
         val newWeight = BeastCalculations.round1(max(0.0, set.weightKg + (deltaSign * stepKg))).coerceAtMost(500.0)
         val updated = set.copy(weightKg = newWeight, timestamp = System.currentTimeMillis())
-        dao.updateSet(updated)
+        if (!repository.saveDraftSet(updated)) return LogActionResult(false, "Set changed")
         val msg = "${set.exerciseName}: ${BeastWidgetSnapshotLoader.formatSetSummary(updated, cfg.weightUnit, ex)}"
         syncSurfaces(msg)
         return LogActionResult(true, msg)
@@ -478,7 +478,7 @@ class BeastCentralLoggingService(
             desc.durationIsPrimary ||
                 (type == ExerciseTrackingType.DYNAMIC_MOBILITY && set.reps <= 0) -> {
                 val baseDur = set.durationSec ?: 0
-                val nextDur = (baseDur + deltaReps * 5).coerceIn(5, 1800)
+                val nextDur = (baseDur + deltaReps * 5).coerceIn(0, 1800)
                 set.copy(
                     durationSec = nextDur,
                     timestamp = System.currentTimeMillis()
@@ -488,21 +488,21 @@ class BeastCentralLoggingService(
                 type == ExerciseTrackingType.LOADED_CARRY -> {
                 val hasDistance = (set.distanceMeters ?: 0.0) > 0.0 || (type == ExerciseTrackingType.LOADED_CARRY && (set.durationSec ?: 0) <= 0)
                 if (hasDistance) {
-                    val baseDist = set.distanceMeters ?: 50.0
-                    val nextDist = (baseDist + deltaReps * 50.0).coerceIn(25.0, 50000.0)
+                    val baseDist = set.distanceMeters ?: 0.0
+                    val nextDist = (baseDist + deltaReps * 50.0).coerceIn(0.0, 50000.0)
                     set.copy(distanceMeters = BeastCalculations.round1(nextDist), timestamp = System.currentTimeMillis())
                 } else {
                     val baseDur = set.durationSec ?: 0
-                    val nextDur = (baseDur + deltaReps * 30).coerceIn(15, 7200)
+                    val nextDur = (baseDur + deltaReps * 30).coerceIn(0, 7200)
                     set.copy(durationSec = nextDur, timestamp = System.currentTimeMillis())
                 }
             }
             else -> {
-                val newReps = (set.reps.coerceAtLeast(1) + deltaReps).coerceIn(1, 200)
+                val newReps = (set.reps + deltaReps).coerceIn(0, 200)
                 set.copy(reps = newReps, timestamp = System.currentTimeMillis())
             }
         }
-        dao.updateSet(updated)
+        if (!repository.saveDraftSet(updated)) return LogActionResult(false, "Set changed")
         val msg = "${set.exerciseName}: ${BeastWidgetSnapshotLoader.formatSetSummary(updated, cfg.weightUnit, ex)}"
         syncSurfaces(msg)
         return LogActionResult(true, msg)
@@ -519,7 +519,10 @@ class BeastCentralLoggingService(
         rightRepsOverride: Int? = null,
         leftDurationOverrideSec: Int? = null,
         rightDurationOverrideSec: Int? = null,
-        clientActionId: String = newActionId("wset")
+        clientActionId: String = newActionId("wset"),
+        expectedSetId: Long? = null,
+        replaceMeasurements: Boolean = false,
+        strengthCommand: Boolean = false
     ): LogActionResult {
         val result = repository.runInTransaction {
             if (dao.getQuickLogEventByClientActionId(clientActionId) != null) {
@@ -528,6 +531,9 @@ class BeastCentralLoggingService(
             val pair = getCurrentActiveSet()
                 ?: return@runInTransaction LogActionResult(false, "Start a workout first to log sets.")
             val (draft, set) = pair
+            if (expectedSetId != null && set.id != expectedSetId) {
+                return@runInTransaction LogActionResult(false, "Active set changed. Review it before logging.")
+            }
             val guardianBlock = activeGuardianBlockForWorkout(
                 dateIso = DateUtils.todayIso(),
                 exerciseId = set.exerciseId,
@@ -541,31 +547,28 @@ class BeastCentralLoggingService(
             val type = ExerciseTrackingTypes.resolveForSet(set, ex)
             val desc = ExerciseTrackingTypes.descriptorFor(type)
 
-            val finalWeight = if (desc.usesWeight) {
-                BeastCalculations.round1((weightOverrideKg ?: set.weightKg).coerceIn(0.0, 500.0))
-            } else {
-                0.0
+            if (strengthCommand && type != ExerciseTrackingType.WEIGHTED_STRENGTH &&
+                type != ExerciseTrackingType.INDEPENDENT_WEIGHTS) {
+                return@runInTransaction LogActionResult(false, "Use the exercise-specific set editor.")
             }
-            val finalReps = when {
-                !desc.usesReps -> 0
-                desc.repsOptional -> (repsOverride ?: set.reps).coerceIn(0, 500)
-                else -> (repsOverride ?: set.reps).coerceIn(1, 500)
+            val finalWeight = if (desc.usesWeight) weightOverrideKg ?: set.weightKg else 0.0
+            val finalReps = if (desc.usesReps) repsOverride ?: set.reps else 0
+            val finalLeftReps = leftRepsOverride ?: set.leftReps.takeUnless { replaceMeasurements }
+            val finalRightReps = rightRepsOverride ?: set.rightReps.takeUnless { replaceMeasurements }
+            val finalLeftDur = leftDurationOverrideSec ?: set.leftDurationSec.takeUnless { replaceMeasurements }
+            val finalRightDur = rightDurationOverrideSec ?: set.rightDurationSec.takeUnless { replaceMeasurements }
+            val finalDurationSec = when {
+                type == ExerciseTrackingType.UNILATERAL_TIMED -> (finalLeftDur ?: 0) + (finalRightDur ?: 0)
+                desc.usesDuration -> durationOverrideSec ?: set.durationSec.takeUnless { replaceMeasurements }
+                else -> null
             }
-            val finalDurationSec = if (desc.usesDuration) {
-                (durationOverrideSec ?: set.durationSec)?.takeIf { it in 1..14400 }
-            } else {
-                set.durationSec
-            }
-            val finalDistanceMeters = if (desc.usesDistance) {
-                (distanceOverrideMeters ?: set.distanceMeters)?.coerceIn(0.0, 100000.0)
-            } else {
-                set.distanceMeters
+            val finalDistanceMeters = if (desc.usesDistance)
+                distanceOverrideMeters ?: set.distanceMeters.takeUnless { replaceMeasurements } else null
+            if (finalWeight > 500 || finalReps > 500 || (finalDurationSec ?: 0) > 14400 ||
+                (finalDistanceMeters ?: 0.0) > 100000.0) {
+                return@runInTransaction LogActionResult(false, "Check actual set measurements.")
             }
             val finalBand = bandTensionOverride ?: set.bandColorOrTension
-            val finalLeftReps = leftRepsOverride ?: set.leftReps
-            val finalRightReps = rightRepsOverride ?: set.rightReps
-            val finalLeftDur = leftDurationOverrideSec ?: set.leftDurationSec
-            val finalRightDur = rightDurationOverrideSec ?: set.rightDurationSec
             val finalRir = rirOverride ?: set.rir
 
             val restSec = (ex?.defaultRestSec ?: 90).coerceIn(30, 300)
@@ -585,10 +588,11 @@ class BeastCentralLoggingService(
                 isCompleted = true,
                 timestamp = System.currentTimeMillis()
             )
-            if (ExerciseTrackingTypes.requiresActualDuration(updatedSet, ex)) {
-                return@runInTransaction LogActionResult(false, "Enter or record the actual exercise duration before completing this set.")
+            if (!ExerciseTrackingTypes.hasLoggedEffort(updatedSet, ex)) {
+                return@runInTransaction LogActionResult(false, "Enter actual performance for this exercise before completing it.")
             }
             dao.updateSet(updatedSet)
+            dao.deleteExerciseTimerState(com.example.core.ExerciseTimerEngine.createKey(draft.id, set.id))
 
             val updatedDraft = draft.copy(
                 restTimerEndAtMs = System.currentTimeMillis() + restSec * 1000L,
@@ -630,13 +634,15 @@ class BeastCentralLoggingService(
         return result
     }
 
-    suspend fun undoLastActiveSet(): LogActionResult {
+    suspend fun undoLastActiveSet(expectedId: Long? = null): LogActionResult {
         val result = repository.runInTransaction {
             val draft = dao.getActiveDraftSessionOnce()
                 ?: return@runInTransaction LogActionResult(false, "No active workout")
             val sets = dao.getSetsForSessionOnce(draft.id)
             val lastCompleted = sets.filter { it.isCompleted }.maxByOrNull { it.timestamp }
                 ?: return@runInTransaction LogActionResult(false, "No completed set to undo")
+            if (expectedId != null && lastCompleted.id != expectedId)
+                return@runInTransaction LogActionResult(false, "Workout set changed")
             dao.updateSet(lastCompleted.copy(isCompleted = false, isPr = false))
             val clearedDraft = draft.copy(restTimerEndAtMs = null)
             dao.updateSession(clearedDraft)
@@ -654,28 +660,6 @@ class BeastCentralLoggingService(
         }
         syncSurfaces(result.message)
         return result
-    }
-
-    suspend fun repeatPreviousSetInActiveWorkout(): LogActionResult {
-        val pair = getCurrentActiveSet() ?: return LogActionResult(false, "No active workout")
-        val (draft, currentSet) = pair
-        val sets = dao.getSetsForSessionOnce(draft.id)
-        val prevSet = sets
-            .filter { it.exerciseId == currentSet.exerciseId && it.isCompleted }
-            .maxByOrNull { it.setNumber }
-            ?: return LogActionResult(false, "No previous set for ${currentSet.exerciseName}")
-        return logCurrentActiveSet(
-            weightOverrideKg = prevSet.weightKg,
-            repsOverride = prevSet.reps,
-            rirOverride = prevSet.rir,
-            durationOverrideSec = prevSet.durationSec,
-            distanceOverrideMeters = prevSet.distanceMeters,
-            bandTensionOverride = prevSet.bandColorOrTension,
-            leftRepsOverride = prevSet.leftReps,
-            rightRepsOverride = prevSet.rightReps,
-            leftDurationOverrideSec = prevSet.leftDurationSec,
-            rightDurationOverrideSec = prevSet.rightDurationSec
-        )
     }
 
     suspend fun moveToNextExercise(): LogActionResult {
@@ -764,15 +748,11 @@ class BeastCentralLoggingService(
         if (completedCount == 0) {
             return LogActionResult(false, "Log at least 1 working set before finishing (or discard session in app).")
         }
-        val finished = repository.finishWorkoutSession(draft.id, notes)
+        val finished = repository.finishWorkoutSession(draft.id, notes) ?: return LogActionResult(false, "Review your working sets.")
         WidgetPreferencesStore.setActiveExerciseOrder(context, -1)
         BeastNotificationHelper.cancelOngoingWorkoutNotification(context)
-        val msg = if (finished != null) {
-            val volSuffix = if (finished.totalVolumeKg > 0.0) " • ${finished.totalVolumeKg.roundToInt()} kg" else ""
-            "Finished ${finished.templateTitle} • ${finished.totalWorkingSets} sets$volSuffix"
-        } else {
-            "Workout completed"
-        }
+        val volSuffix = if (finished.totalVolumeKg > 0.0) " • ${finished.totalVolumeKg.roundToInt()} kg" else ""
+        val msg = "Finished ${finished.templateTitle} • ${finished.totalWorkingSets} sets$volSuffix"
         syncSurfaces(msg)
         return LogActionResult(true, msg)
     }
@@ -1107,7 +1087,8 @@ class BeastCentralLoggingService(
         dateIso: String = DateUtils.todayIso(),
         clientActionId: String = newActionId("cardio")
     ): LogActionResult {
-        val safeMins = durationMin.coerceIn(1, 360)
+        if (durationMin !in 1..360) return LogActionResult(false, "Enter actual cardio minutes (1–360).")
+        val safeMins = durationMin
         val result = repository.runInTransaction {
             if (dao.getQuickLogEventByClientActionId(clientActionId) != null) {
                 return@runInTransaction LogActionResult(true, "Already logged.", deduplicated = true)
@@ -1446,7 +1427,7 @@ class BeastCentralLoggingService(
         return when (latest.actionType) {
             TYPE_HYDRATION -> undoLastHydration()
             TYPE_FOOD -> undoLastFoodBatch()
-            TYPE_WORKOUT_SET -> undoLastActiveSet()
+            TYPE_WORKOUT_SET -> undoLastActiveSet(latest.targetIdsCsv.toLongOrNull() ?: -1L)
             TYPE_SUPPLEMENT -> undoLastSupplement()
             TYPE_HABIT -> undoLastHabit()
             TYPE_SLEEP, TYPE_RECOVERY -> undoLastSleepOrRecovery(latest)

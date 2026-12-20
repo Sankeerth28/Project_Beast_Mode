@@ -126,7 +126,7 @@ object BeastSmartSuggestionsEngine {
 
         // 4. Recent Exercise Working Weight Reference
         val latestCompletedSet = workoutSets
-            .filter { it.isCompleted && !it.isWarmup && it.weightKg > 0.0 }
+            .filter { it.isCompleted && !it.isWarmup && ExerciseTrackingTypes.computePrCandidate(it)?.first == PrMetricKind.ESTIMATED_1RM }
             .maxByOrNull { it.timestamp }
         if (latestCompletedSet != null) {
             list.add(
@@ -135,8 +135,8 @@ object BeastSmartSuggestionsEngine {
                     category = "WORKOUT",
                     title = "Last Lift: ${latestCompletedSet.exerciseName}",
                     subtitle = "${latestCompletedSet.weightKg} kg × ${latestCompletedSet.reps} reps",
-                    actionLabel = "Quick Set",
-                    commandPayload = "${latestCompletedSet.reps} reps at ${latestCompletedSet.weightKg} kg",
+                    actionLabel = "Review set",
+                    commandPayload = "",
                     quickLogMode = "WORKOUT_SET"
                 )
             )

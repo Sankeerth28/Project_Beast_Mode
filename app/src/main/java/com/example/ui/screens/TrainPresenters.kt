@@ -205,7 +205,9 @@ object TrainPresenters {
         }
 
         val prExerciseNames = mutableListOf<String>()
-        completedWorking.groupBy { it.exerciseId }.forEach { (exId, exSets) ->
+        completedWorking.groupBy { it.exerciseId to ExerciseTrackingTypes.resolveForSet(it, exercisesById[it.exerciseId]) }
+            .forEach { (group, exSets) ->
+            val exId = group.first
             val exercise = exercisesById[exId]
             val best = exSets.mapNotNull { set ->
                 ExerciseTrackingTypes.computePrCandidate(set, exercise)?.let { (kind, value) ->
@@ -222,7 +224,7 @@ object TrainPresenters {
             }
         }
 
-        val expectedBaseXp = when (session.mode.uppercase()) {
+        val expectedBaseXp = if (completedWorking.isEmpty()) 0 else when (session.mode.uppercase()) {
             "BUSY" -> 35
             "SURVIVAL" -> 25
             else -> 50

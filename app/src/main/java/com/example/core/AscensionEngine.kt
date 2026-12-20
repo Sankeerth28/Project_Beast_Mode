@@ -1040,7 +1040,7 @@ object AscensionEngine {
         }
 
         // Actual completed working sets
-        allSets.filter { it.isCompleted && !it.isWarmup }.forEach { ws ->
+        allSets.filter { it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) }.forEach { ws ->
             val sessionDate = sessionDateById[ws.sessionId] ?: return@forEach
             val ex = exerciseById[ws.exerciseId]
             val primary = normalizeMuscleName(ex?.primaryMuscle ?: ws.primaryMuscle)
@@ -1056,7 +1056,7 @@ object AscensionEngine {
                 val existingBest = bestSetByMuscle[primary]
                 val cur1Rm = FitnessCalculators.estimated1RmEpley(ws.weightKg, ws.reps)
                 val prev1Rm = existingBest?.let { FitnessCalculators.estimated1RmEpley(it.weightKg, it.reps) } ?: -1.0
-                if (cur1Rm > prev1Rm) bestSetByMuscle[primary] = ws
+                if (ExerciseTrackingTypes.computePrCandidate(ws, ex)?.first == PrMetricKind.ESTIMATED_1RM && cur1Rm > prev1Rm) bestSetByMuscle[primary] = ws
                 if (sessionDate in last7Days) {
                     direct7d[primary] = (direct7d[primary] ?: 0) + 1
                 }

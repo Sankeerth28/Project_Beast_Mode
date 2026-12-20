@@ -2,7 +2,6 @@ package com.example.core
 
 import com.example.data.db.ExerciseTimerStateEntity
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Phase 6.3B — Pure Timestamp-Based Exercise Timer Engine.
@@ -33,9 +32,19 @@ object ExerciseTimerEngine {
     fun createMovementKey(sessionId: Long, phase: String, movementId: String): String =
         "phase_${sessionId}_${phase.uppercase()}_$movementId"
 
+    /** Only checked movements contribute, and a missing timer supplies no seconds. */
+    fun measuredPhaseSeconds(
+        sessionId: Long, phase: String, checked: Set<String>,
+        timers: Map<String, ExerciseTimerStateEntity>
+    ): Int = checked.sumOf { id ->
+        val state = timers[createMovementKey(sessionId, phase, id)] ?: return@sumOf 0
+        val snap = computeSnapshot(state)
+        if (snap.activeSide == BodySide.RIGHT) snap.leftElapsedSec + snap.elapsedSec else snap.elapsedSec
+    }
+
     fun computeSnapshot(
         state: ExerciseTimerStateEntity,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = android.os.SystemClock.elapsedRealtime()
     ): TimerSnapshot {
         val activeDeltaMs = if (state.isRunning && state.startedAtMs != null) {
             max(0L, nowMs - state.startedAtMs)
@@ -57,9 +66,9 @@ object ExerciseTimerEngine {
         val perSideTarget = if (target > 0) target else 30
 
         return if (mode == ExerciseTimerMode.COUNTDOWN) {
-            val clampedElapsed = if (target > 0) min(totalElapsedSec, target) else totalElapsedSec
+            // A target is a cue. A delayed pause still records elapsed time.
             val remaining = if (target > 0) max(0, target - totalElapsedSec) else 0
-            val progress = if (target > 0) (clampedElapsed.toFloat() / target.toFloat()).coerceIn(0f, 1f) else 0f
+            val progress = if (target > 0) (totalElapsedSec.toFloat() / target.toFloat()).coerceIn(0f, 1f) else 0f
             val finishedCurrentPhase = target > 0 && totalElapsedSec >= target
             val autoSwitchRight = isSideSplit &&
                 currentSide == BodySide.LEFT &&
@@ -67,13 +76,13 @@ object ExerciseTimerEngine {
                 totalElapsedSec >= perSideTarget
 
             TimerSnapshot(
-                elapsedSec = clampedElapsed,
+                elapsedSec = totalElapsedSec,
                 remainingSec = remaining,
                 progressFraction = progress,
                 isCompleted = finishedCurrentPhase && !autoSwitchRight,
                 activeSide = currentSide,
-                leftElapsedSec = if (currentSide == BodySide.LEFT) clampedElapsed else state.leftElapsedSec,
-                rightElapsedSec = if (currentSide == BodySide.RIGHT) clampedElapsed else state.rightElapsedSec,
+                leftElapsedSec = if (currentSide == BodySide.LEFT) totalElapsedSec else state.leftElapsedSec,
+                rightElapsedSec = if (currentSide == BodySide.RIGHT) totalElapsedSec else state.rightElapsedSec,
                 shouldSwitchToRight = autoSwitchRight
             )
         } else {
@@ -97,7 +106,7 @@ object ExerciseTimerEngine {
 
     fun startOrResume(
         state: ExerciseTimerStateEntity,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = android.os.SystemClock.elapsedRealtime()
     ): ExerciseTimerStateEntity {
         if (state.isRunning && state.startedAtMs != null) return state
         return state.copy(
@@ -109,7 +118,7 @@ object ExerciseTimerEngine {
 
     fun pause(
         state: ExerciseTimerStateEntity,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = android.os.SystemClock.elapsedRealtime()
     ): ExerciseTimerStateEntity {
         if (!state.isRunning) return state
         val addedMs = state.startedAtMs?.let { max(0L, nowMs - it) } ?: 0L
@@ -123,7 +132,7 @@ object ExerciseTimerEngine {
 
     fun reset(
         state: ExerciseTimerStateEntity,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = android.os.SystemClock.elapsedRealtime()
     ): ExerciseTimerStateEntity {
         val resetSide = if (BodySide.fromKey(state.currentSide) == BodySide.RIGHT) {
             BodySide.LEFT.key
@@ -148,8 +157,9 @@ object ExerciseTimerEngine {
     fun switchLeftToRight(
         state: ExerciseTimerStateEntity,
         continueRunning: Boolean = true,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = android.os.SystemClock.elapsedRealtime()
     ): ExerciseTimerStateEntity {
+        if (state.currentSide != BodySide.LEFT.key) return state
         val snap = computeSnapshot(state, nowMs)
         val recordedLeft = max(state.leftElapsedSec, snap.elapsedSec)
         return state.copy(

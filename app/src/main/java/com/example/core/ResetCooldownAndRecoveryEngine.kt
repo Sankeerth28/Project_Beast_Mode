@@ -101,7 +101,7 @@ object ResetCooldownAndRecoveryEngine {
         val safeHold = holdSeconds.coerceIn(10, 30)
 
         // Strictly count ONLY completed non-warmup working sets
-        val actualWorkingSets = completedSets.filter { it.isCompleted && !it.isWarmup }
+        val actualWorkingSets = completedSets.filter { it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) }
         val trainedMuscles = LinkedHashSet<String>()
         actualWorkingSets.forEach { set ->
             trainedMuscles.add(set.primaryMuscle)
@@ -282,7 +282,7 @@ object ResetCooldownAndRecoveryEngine {
         activeDiscomfortReports: List<BodyDiscomfortReportEntity>,
         profile: UserPersonalizationProfileEntity? = null
     ): RecoveryCentreSummary {
-        val workingOnly = recent72hSets.filter { it.isCompleted && !it.isWarmup }
+        val workingOnly = recent72hSets.filter { it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) }
         val activeRegions = activeDiscomfortReports
             .filter { it.isActive }
             .mapNotNull { BodyMapRegion.fromKey(it.bodyRegion) }

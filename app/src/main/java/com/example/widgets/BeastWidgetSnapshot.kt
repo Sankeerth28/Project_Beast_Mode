@@ -413,7 +413,7 @@ object BeastWidgetSnapshotLoader {
         val focusedSet = if (draftSets.isNotEmpty()) {
             (if (preferredActiveExerciseOrder >= 0) {
                 draftSets.firstOrNull { it.exerciseOrder == preferredActiveExerciseOrder && !it.isCompleted }
-            } else null) ?: draftSets.firstOrNull { !it.isCompleted } ?: draftSets.last()
+            } else null) ?: draftSets.firstOrNull { !it.isCompleted }
         } else null
         val focusedExercise = focusedSet?.let { exercisesById[it.exerciseId] }
         val focusedType = focusedSet?.let { ExerciseTrackingTypes.resolveForSet(it, focusedExercise) }
@@ -422,7 +422,7 @@ object BeastWidgetSnapshotLoader {
         val activeRestRemSec = activeDraft?.restTimerEndAtMs?.let { ((it - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L) } ?: 0L
         val lastPerfSet = if (focusedSet != null) {
             dao.getAllSetsOnce()
-                .filter { it.exerciseId == focusedSet.exerciseId && it.isCompleted && !it.isWarmup && it.id != focusedSet.id }
+                .filter { it.exerciseId == focusedSet.exerciseId && it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) && it.id != focusedSet.id }
                 .maxByOrNull { it.timestamp }
         } else null
         val lastPerfText = lastPerfSet?.let { prev ->

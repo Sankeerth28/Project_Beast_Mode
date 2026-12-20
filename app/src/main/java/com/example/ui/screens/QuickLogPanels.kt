@@ -129,7 +129,7 @@ fun QuickWorkoutSetPanel(
         )
     }
     var repsText by remember(focusedSet?.id) {
-        mutableStateOf(focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: if (descriptor.usesReps && !descriptor.repsOptional) "10" else "")
+        mutableStateOf(focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: "")
     }
     var durationText by remember(focusedSet?.id) {
         mutableStateOf(focusedSet?.durationSec?.takeIf { it > 0 }?.toString().orEmpty())
@@ -141,16 +141,16 @@ fun QuickWorkoutSetPanel(
         mutableStateOf(focusedSet?.rightDurationSec?.takeIf { it > 0 }?.toString().orEmpty())
     }
     var leftRepsText by remember(focusedSet?.id) {
-        mutableStateOf(focusedSet?.leftReps?.toString() ?: focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: "10")
+        mutableStateOf(focusedSet?.leftReps?.toString() ?: "")
     }
     var rightRepsText by remember(focusedSet?.id) {
-        mutableStateOf(focusedSet?.rightReps?.toString() ?: focusedSet?.reps?.takeIf { it > 0 }?.toString() ?: "10")
+        mutableStateOf(focusedSet?.rightReps?.toString() ?: "")
     }
     var distanceText by remember(focusedSet?.id) {
-        mutableStateOf(focusedSet?.distanceMeters?.takeIf { it > 0.0 }?.toInt()?.toString().orEmpty())
+        mutableStateOf(focusedSet?.distanceMeters?.takeIf { it > 0.0 }?.toString().orEmpty())
     }
     var selectedBand by remember(focusedSet?.id) {
-        mutableStateOf(focusedSet?.bandColorOrTension?.ifBlank { null } ?: BandTensionLevel.MEDIUM.key)
+        mutableStateOf(focusedSet?.bandColorOrTension?.ifBlank { null } ?: "")
     }
     var finishNotes by remember { mutableStateOf("") }
 
@@ -273,7 +273,7 @@ fun QuickWorkoutSetPanel(
                             OutlinedButton(
                                 onClick = {
                                     val cur = durationText.toIntOrNull() ?: 0
-                                    durationText = (cur + delta).coerceIn(5, 1800).toString()
+                                    durationText = (cur + delta).coerceIn(0, 14400).toString()
                                 },
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(lbl) }
@@ -448,8 +448,8 @@ fun QuickWorkoutSetPanel(
             ) {
                 Button(
                     onClick = {
-                        val w = weightText.toDoubleOrNull() ?: focusedSet.weightKg
-                        val r = repsText.toIntOrNull() ?: focusedSet.reps
+                        val w = weightText.toDoubleOrNull() ?: 0.0
+                        val r = repsText.toIntOrNull() ?: 0
                         val dur = durationText.toIntOrNull()
                         val lDur = leftDurText.toIntOrNull()
                         val rDur = rightDurText.toIntOrNull()
@@ -473,12 +473,12 @@ fun QuickWorkoutSetPanel(
                             }
                             ExerciseTrackingType.UNILATERAL_REPS -> QuickSetLogSubmission(
                                 weightKg = w,
-                                reps = maxOf(lReps ?: 0, rReps ?: 0, r),
+                                reps = 0,
                                 leftReps = lReps,
                                 rightReps = rReps
                             )
                             ExerciseTrackingType.RESISTANCE_BAND -> QuickSetLogSubmission(
-                                reps = r.coerceAtLeast(1),
+                                reps = r,
                                 bandColorOrTension = selectedBand
                             )
                             ExerciseTrackingType.CARDIO_DURATION_DISTANCE,
@@ -492,7 +492,7 @@ fun QuickWorkoutSetPanel(
                                 reps = r,
                                 durationSec = dur
                             )
-                            else -> QuickSetLogSubmission(weightKg = w, reps = r.coerceAtLeast(1))
+                            else -> QuickSetLogSubmission(weightKg = w, reps = r)
                         }
                         onLogSet(submission)
                     },
@@ -664,7 +664,7 @@ fun QuickSupplementsAndRecoveryPanel(
     var waistText by remember { mutableStateOf("") }
     var amountText by remember { mutableStateOf("") }
     var expNote by remember { mutableStateOf("") }
-    var cardioMinText by remember { mutableStateOf("20") }
+    var cardioMinText by remember { mutableStateOf("") }
     var journalText by remember { mutableStateOf("") }
 
     when (mode) {
@@ -756,10 +756,10 @@ fun QuickSupplementsAndRecoveryPanel(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onLogCardio("Brisk Walk", cardioMinText.toIntOrNull() ?: 20) }, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { onLogCardio("Brisk Walk", cardioMinText.toIntOrNull() ?: 0) }, modifier = Modifier.weight(1f)) {
                         Text("Log Walk")
                     }
-                    OutlinedButton(onClick = { onLogCardio("Cycling / Run", cardioMinText.toIntOrNull() ?: 20) }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { onLogCardio("Cycling / Run", cardioMinText.toIntOrNull() ?: 0) }, modifier = Modifier.weight(1f)) {
                         Text("Log Cardio")
                     }
                 }

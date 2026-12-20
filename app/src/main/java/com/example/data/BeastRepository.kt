@@ -6,6 +6,7 @@ import com.example.core.BodySide
 import com.example.core.CultCommandEngine
 import com.example.core.DateUtils
 import com.example.core.ExerciseTrackingTypes
+import com.example.core.ExerciseTimerEngine
 import com.example.core.PrMetricKind
 import com.example.data.db.*
 import kotlinx.coroutines.flow.Flow
@@ -155,11 +156,6 @@ class BeastRepository(
         if (existingDraft != null) return existingDraft.id
 
         val allExercises = dao.getExercisesOnce().associateBy { it.id }
-        val priorSets = dao.getAllSetsOnce().filter { it.isCompleted && !it.isWarmup }
-        val lastWeightByEx = priorSets.groupBy { it.exerciseId }.mapValues { (_, sets) ->
-            sets.maxByOrNull { it.timestamp }?.weightKg ?: 0.0
-        }
-
         val rawSpecs = parseTemplateExercises(template.exercisesJson)
         val filteredSpecs = when (mode) {
             "SURVIVAL" -> rawSpecs.filter { it.priority == 1 }.take(3).ifEmpty { rawSpecs.take(3) }
@@ -201,10 +197,6 @@ class BeastRepository(
                 firstTwoWeeksRampUp -> min(2, spec.sets)
                 else -> spec.sets
             }
-            val prevWeight = if (desc.usesWeight && !desc.weightIsAddedOrAssistanceOptional) {
-                lastWeightByEx[ex.id] ?: 0.0
-            } else 0.0
-            val initialReps = if (desc.usesReps && !desc.repsOptional) spec.repMin else 0
             for (sNum in 1..targetSets) {
                 generatedSets.add(
                     WorkoutSetEntity(
@@ -218,9 +210,7 @@ class BeastRepository(
                         isWarmup = false,
                         targetRepMin = if (desc.usesReps) spec.repMin else 0,
                         targetRepMax = if (desc.usesReps) spec.repMax else 0,
-                        weightKg = prevWeight,
-                        reps = initialReps,
-                        rir = if (desc.usesRir) 2 else null,
+                        rir = null,
                         isCompleted = false,
                         trackingType = resolvedType.key,
                         durationSec = null,
@@ -248,6 +238,8 @@ class BeastRepository(
             it.isCompleted && !it.isWarmup && ExerciseTrackingTypes.hasLoggedEffort(it, exercisesById[it.exerciseId])
         }
 
+        if (!session.isDraft || completedWorking.isEmpty()) return@runInTransaction null
+        dao.clearExerciseTimerStatesForSession(sessionId)
         val totalVolume = completedWorking.sumOf {
             ExerciseTrackingTypes.computeSetTonnageKg(it, exercisesById[it.exerciseId])
         }
@@ -259,7 +251,9 @@ class BeastRepository(
         // Detect legitimate modality-specific PRs per exercise (never computes 1RM on planks/stretches/cardio)
         val existingPrs = dao.getPersonalRecordsOnce()
         var newPrsCount = 0
-        completedWorking.groupBy { it.exerciseId }.forEach { (exId, exSets) ->
+        completedWorking.groupBy { it.exerciseId to ExerciseTrackingTypes.resolveForSet(it, exercisesById[it.exerciseId]) }
+            .forEach { (group, exSets) ->
+            val exId = group.first
             val exercise = exercisesById[exId]
             val candidates = exSets.mapNotNull { set ->
                 ExerciseTrackingTypes.computePrCandidate(set, exercise)?.let { (kind, value) ->
@@ -371,46 +365,18 @@ class BeastRepository(
         val desc = ExerciseTrackingTypes.descriptorFor(newType)
         val defaultDuration = ExerciseTrackingTypes.defaultDurationFor(newExercise, newType)
         val defaultSide = if (ExerciseTrackingTypes.defaultUnilateralFor(newExercise, newType)) BodySide.BOTH.key else BodySide.NONE.key
-        val priorSets = dao.getAllSetsOnce().filter { it.exerciseId == newExercise.id && it.isCompleted && !it.isWarmup }
-        val prevWeight = if (desc.usesWeight && !desc.weightIsAddedOrAssistanceOptional) {
-            priorSets.maxByOrNull { it.timestamp }?.weightKg ?: 0.0
-        } else 0.0
-        currentSets.forEach { set ->
-            if (set.isCompleted) {
-                dao.updateSet(
-                    set.copy(
-                        exerciseId = newExercise.id,
-                        exerciseName = newExercise.name,
-                        primaryMuscle = newExercise.primaryMuscle,
-                        loadType = newExercise.loadType,
-                        isPr = false,
-                        timestamp = System.currentTimeMillis()
-                    )
-                )
-            } else {
-                dao.updateSet(
-                    set.copy(
-                        exerciseId = newExercise.id,
-                        exerciseName = newExercise.name,
-                        primaryMuscle = newExercise.primaryMuscle,
-                        loadType = newExercise.loadType,
-                        trackingType = newType.key,
-                        weightKg = prevWeight,
-                        reps = if (desc.usesReps && !desc.repsOptional) set.targetRepMin.coerceAtLeast(8) else 0,
-                        rir = if (desc.usesRir) (set.rir ?: 2) else null,
-                        durationSec = null,
-                        targetDurationSec = defaultDuration,
-                        side = defaultSide,
-                        leftReps = null,
-                        rightReps = null,
-                        leftDurationSec = null,
-                        rightDurationSec = null,
-                        bandColorOrTension = null,
-                        isPr = false,
-                        timestamp = System.currentTimeMillis()
-                    )
-                )
-            }
+        if (!activeDraft(sessionId)) return@runInTransaction
+        currentSets.filterNot { it.isCompleted }.forEach { set ->
+            dao.deleteExerciseTimerState(ExerciseTimerEngine.createKey(sessionId, set.id))
+            dao.updateSet(WorkoutSetEntity(
+                id = set.id, sessionId = sessionId, exerciseId = newExercise.id,
+                exerciseName = newExercise.name, primaryMuscle = newExercise.primaryMuscle,
+                loadType = newExercise.loadType, exerciseOrder = set.exerciseOrder,
+                setNumber = set.setNumber, isWarmup = set.isWarmup, trackingType = newType.key,
+                targetRepMin = if (desc.usesReps) set.targetRepMin else 0,
+                targetRepMax = if (desc.usesReps) set.targetRepMax else 0,
+                targetDurationSec = defaultDuration, side = defaultSide, rir = null
+            ))
         }
     }
 
@@ -434,19 +400,71 @@ class BeastRepository(
         all.filter { it.exerciseId == swapExId }.forEach { dao.updateSet(it.copy(exerciseOrder = currentOrder)) }
     }
 
-    /** Duplicates a set immediately with the same weight/reps/RIR for fast logging. */
-    suspend fun duplicateWorkoutSet(set: WorkoutSetEntity) {
-        val siblingSets = dao.getSetsForSessionOnce(set.sessionId).filter { it.exerciseId == set.exerciseId }
-        val nextNum = (siblingSets.maxOfOrNull { it.setNumber } ?: 0) + 1
-        dao.insertSet(
-            set.copy(
-                id = 0,
-                setNumber = nextNum,
-                isCompleted = false,
-                isPr = false,
-                timestamp = System.currentTimeMillis()
-            )
-        )
+    /** Ignore callbacks for removed, replaced, finished or already toggled sets. */
+    suspend fun saveDraftSet(
+        input: WorkoutSetEntity, toggle: Boolean = false, restSec: Int = 0,
+        timerKey: String? = null, actualSec: Int = 0, leftSec: Int? = null, rightSec: Int? = null
+    ): Boolean = runInTransaction {
+        val draft = dao.getActiveDraftSessionOnce()?.takeIf { it.id == input.sessionId }
+            ?: return@runInTransaction false
+        val row = dao.getSetsForSessionOnce(draft.id).find {
+            it.id == input.id && it.exerciseId == input.exerciseId && it.isCompleted == input.isCompleted
+        } ?: return@runInTransaction false
+        val key = ExerciseTimerEngine.createKey(draft.id, row.id)
+        var edited = input
+        if (timerKey != null) {
+            if (!toggle || row.isCompleted || timerKey != key || actualSec <= 0) return@runInTransaction false
+            val state = dao.getExerciseTimerStateByKey(key)?.takeIf {
+                it.sessionId == draft.id && it.setId == row.id && it.exerciseId == row.exerciseId
+            } ?: return@runInTransaction false
+            val snap = ExerciseTimerEngine.computeSnapshot(state)
+            if (snap.activeSide == BodySide.LEFT || snap.activeSide == BodySide.RIGHT) {
+                val left = leftSec ?: 0
+                val right = rightSec ?: 0
+                if (left !in 0..snap.leftElapsedSec || right !in 0..snap.rightElapsedSec ||
+                    actualSec != left + right) return@runInTransaction false
+                edited = row.copy(durationSec = actualSec, leftDurationSec = left.takeIf { it > 0 },
+                    rightDurationSec = right.takeIf { it > 0 })
+            } else {
+                if (actualSec > snap.elapsedSec) return@runInTransaction false
+                edited = row.copy(durationSec = actualSec)
+            }
+        }
+        val complete = if (toggle) !row.isCompleted else row.isCompleted
+        val exercise = dao.getExercisesOnce().find { it.id == row.exerciseId }
+        if (complete && !ExerciseTrackingTypes.hasLoggedEffort(edited, exercise)) return@runInTransaction false
+        val now = System.currentTimeMillis()
+        dao.updateSet(edited.copy(isCompleted = complete, isPr = false, timestamp = now))
+        if (toggle) {
+            dao.deleteExerciseTimerState(key)
+            dao.updateSession(draft.copy(
+                restTimerEndAtMs = if (complete && restSec > 0) now + restSec * 1000L else null,
+                restTimerDurationSec = if (complete && restSec > 0) restSec else draft.restTimerDurationSec
+            ))
+        }
+        true
+    }
+
+    private suspend fun activeDraft(id: Long) =
+        dao.getSessionsOnce().any { it.id == id && it.isDraft && !it.isCompleted }
+
+    // Allow-list planning fields so future performance columns cannot leak into duplicates.
+    suspend fun duplicateWorkoutSet(set: WorkoutSetEntity, warmup: Boolean = set.isWarmup) = runInTransaction {
+        if (!activeDraft(set.sessionId)) return@runInTransaction
+        val siblings = dao.getSetsForSessionOnce(set.sessionId).filter { it.exerciseId == set.exerciseId }
+        val source = siblings.find { it.id == set.id } ?: return@runInTransaction
+        with(source) {
+            dao.insertSet(WorkoutSetEntity(
+                sessionId = sessionId, exerciseId = exerciseId, exerciseName = exerciseName,
+                primaryMuscle = primaryMuscle, loadType = loadType, exerciseOrder = exerciseOrder,
+                setNumber = siblings.maxOf { it.setNumber } + 1, isWarmup = warmup,
+                targetRepMin = targetRepMin, targetRepMax = targetRepMax, rir = null,
+                trackingType = trackingType, targetDurationSec = targetDurationSec,
+                targetDistanceMeters = targetDistanceMeters, side = side,
+                workSec = workSec, restSecInterval = restSecInterval
+            ))
+        }
+        Unit
     }
 
     /** Timestamp-based pause/resume for active workout session. */

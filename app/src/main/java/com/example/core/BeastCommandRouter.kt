@@ -124,10 +124,11 @@ object BeastCommandRouter {
         }
 
         // 2. Active workout set logging ("I completed 10 reps at 22.5 kg", "log 12 reps 20kg", "8 reps at 60 kg")
-        val setRegex1 = Regex("""(\d{1,3})\s*reps?\s*(?:at|@|with|x)?\s*(\d+(?:\.\d+)?)\s*(kg|kgs|lb|lbs)?""", RegexOption.IGNORE_CASE)
+        val setCommand = lower.removePrefix("i completed ").removePrefix("completed ").removePrefix("log ").trim()
+        val setRegex1 = Regex("""(\d{1,3})\s*reps?\s*(?:at|@|with|x)?\s*(\d+(?:\.\d+)?)\s*(kg|kgs|lb|lbs)""", RegexOption.IGNORE_CASE)
         val setRegex2 = Regex("""(\d+(?:\.\d+)?)\s*(kg|kgs|lb|lbs)\s*(?:for|x|×)?\s*(\d{1,3})\s*reps?""", RegexOption.IGNORE_CASE)
-        setRegex1.find(lower)?.let { m ->
-            val reps = m.groupValues[1].toIntOrNull()?.coerceIn(1, 200) ?: 10
+        setRegex1.matchEntire(setCommand)?.let { m ->
+            val reps = m.groupValues[1].toIntOrNull()?.takeIf { it in 1..200 } ?: return@let
             val rawW = m.groupValues[2].toDoubleOrNull() ?: 0.0
             val unit = m.groupValues[3]
             val weightKg = if (unit.startsWith("lb")) BeastCalculations.round1(rawW * 0.453592) else BeastCalculations.round1(rawW)
@@ -137,10 +138,10 @@ object BeastCommandRouter {
                 summary = "Log $reps reps at $weightKg kg on active exercise"
             )
         }
-        setRegex2.find(lower)?.let { m ->
+        setRegex2.matchEntire(setCommand)?.let { m ->
             val rawW = m.groupValues[1].toDoubleOrNull() ?: 0.0
             val unit = m.groupValues[2]
-            val reps = m.groupValues[3].toIntOrNull()?.coerceIn(1, 200) ?: 10
+            val reps = m.groupValues[3].toIntOrNull()?.takeIf { it in 1..200 } ?: return@let
             val weightKg = if (unit.startsWith("lb")) BeastCalculations.round1(rawW * 0.453592) else BeastCalculations.round1(rawW)
             return CommandPlan.LogWorkoutSet(
                 weightKg = weightKg,
@@ -186,7 +187,7 @@ object BeastCommandRouter {
         // 5. Cardio / Walking ("walked 25 min", "30 min cycling", "ran 20 minutes")
         if (Regex("""\b(walk|walked|walking|run|ran|running|jog|cycle|cycling|cardio|treadmill)\b""").containsMatchIn(lower)) {
             val minMatch = Regex("""(\d{1,3})\s*(?:m|min|mins|minute|minutes)""").find(lower)
-            val mins = minMatch?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(1, 360)
+            val mins = minMatch?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1..360 }
             if (mins != null) {
                 val activity = when {
                     "run" in lower || "ran" in lower || "jog" in lower -> "Running"

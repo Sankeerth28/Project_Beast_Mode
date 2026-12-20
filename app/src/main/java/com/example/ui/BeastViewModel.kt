@@ -878,26 +878,13 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateWorkoutSet(set: WorkoutSetEntity) = viewModelScope.launch {
-        repository.dao.updateSet(set.copy(timestamp = System.currentTimeMillis()))
+        repository.saveDraftSet(set)
     }
 
     fun completeSetAndStartRest(set: WorkoutSetEntity, session: WorkoutSessionEntity, restSeconds: Int) {
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val newCompleted = !set.isCompleted
-            val exercise = repository.dao.getExercisesOnce().firstOrNull { it.id == set.exerciseId }
-            if (newCompleted && ExerciseTrackingTypes.requiresActualDuration(set, exercise)) {
-                notify("Enter or record the actual exercise duration before completing this set.")
-                return@launch
-            }
-            repository.dao.updateSet(set.copy(isCompleted = newCompleted, timestamp = now))
-            if (newCompleted) {
-                repository.dao.updateSession(
-                    session.copy(
-                        restTimerEndAtMs = now + restSeconds * 1000L,
-                        restTimerDurationSec = restSeconds
-                    )
-                )
+            if (session.id != set.sessionId || !repository.saveDraftSet(set, toggle = true, restSec = restSeconds)) {
+                notify("Check the active set and enter actual performance before completion.")
             }
         }
     }
@@ -916,19 +903,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addSetToExercise(sessionId: Long, templateSet: WorkoutSetEntity, isWarmup: Boolean = false) {
         viewModelScope.launch {
-            val current = repository.dao.getSetsForSessionOnce(sessionId)
-                .filter { it.exerciseId == templateSet.exerciseId }
-            val nextNum = (current.maxOfOrNull { it.setNumber } ?: 0) + 1
-            repository.dao.insertSet(
-                templateSet.copy(
-                    id = 0,
-                    setNumber = nextNum,
-                    isWarmup = isWarmup,
-                    isCompleted = false,
-                    isPr = false,
-                    timestamp = System.currentTimeMillis()
-                )
-            )
+            if (sessionId == templateSet.sessionId) repository.duplicateWorkoutSet(templateSet, isWarmup)
         }
     }
 
@@ -956,8 +931,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
                     targetRepMin = if (desc.usesReps) 8 else 0,
                     targetRepMax = if (desc.usesReps) 12 else 0,
                     weightKg = 0.0,
-                    reps = if (desc.usesReps && !desc.repsOptional) 10 else 0,
-                    rir = if (desc.usesRir) 2 else null,
+                    rir = null,
                     trackingType = type.key,
                     targetDurationSec = defaultDur,
                     side = defaultSide
@@ -1013,10 +987,12 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
 
     fun finishActiveWorkout(sessionId: Long, notes: String, onFinished: (WorkoutSessionEntity?) -> Unit) {
         viewModelScope.launch {
-            val finished = repository.finishWorkoutSession(sessionId, notes)
+            val finished = repository.finishWorkoutSession(sessionId, notes) ?: run {
+                notify("Complete a working set with actual performance first.")
+                return@launch
+            }
             BeastNotificationHelper.cancelOngoingWorkoutNotification(getApplication())
-            if (finished != null) {
-                repository.dao.clearExerciseTimerStatesForSession(sessionId)
+            run {
                 repository.evaluateAndUnlockGymAchievements(finished.localDate)
                 val existingAttendance = repository.dao.getGymAttendanceOnce()
                 val alreadyLoggedForSession = existingAttendance.any {
@@ -1060,13 +1036,13 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             desc.defaultTimerMode
         }
-        val target = (targetSecOverride ?: set.targetDurationSec ?: set.durationSec
+        val target = (targetSecOverride ?: set.targetDurationSec
             ?: ExerciseTrackingTypes.defaultDurationFor(exercise, type)
             ?: 45).coerceAtLeast(5)
         val isUnilateral = type == ExerciseTrackingType.UNILATERAL_TIMED ||
             set.side == BodySide.LEFT.key || set.side == BodySide.RIGHT.key || set.side == BodySide.BOTH.key ||
             (exercise?.isUnilateral == true && desc.supportsTimer)
-        val initialSide = if (isUnilateral) BodySide.LEFT.key else BodySide.NONE.key
+        val initialSide = if (isUnilateral && set.side == BodySide.RIGHT.key) BodySide.RIGHT.key else if (isUnilateral) BodySide.LEFT.key else BodySide.NONE.key
         val settings = _state.value.settings
         return ExerciseTimerStateEntity(
             timerKey = key,
@@ -1079,9 +1055,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
             startedAtMs = null,
             isRunning = false,
             currentSide = initialSide,
-            leftElapsedSec = set.leftDurationSec ?: 0,
-            rightElapsedSec = set.rightDurationSec ?: 0,
-            autoSwitchSide = autoSwitchSide ?: isUnilateral,
+            leftElapsedSec = 0,
+            rightElapsedSec = 0,
+            autoSwitchSide = autoSwitchSide ?: (isUnilateral && set.side != BodySide.LEFT.key),
             soundEnabled = soundEnabled ?: settings.notificationSoundEnabled,
             hapticEnabled = hapticEnabled ?: settings.notificationVibrateEnabled
         )
@@ -1137,7 +1113,7 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         repository.dao.upsertExerciseTimerState(
             existing.copy(targetSec = nextTarget, updatedAt = System.currentTimeMillis())
         )
-        repository.dao.updateSet(set.copy(targetDurationSec = nextTarget, timestamp = System.currentTimeMillis()))
+        repository.saveDraftSet(set.copy(targetDurationSec = nextTarget))
     }
 
     fun switchExerciseTimerSide(timerKey: String, continueRunning: Boolean = true) = viewModelScope.launch {
@@ -1179,43 +1155,9 @@ class BeastViewModel(application: Application) : AndroidViewModel(application) {
         rightSec: Int? = null,
         restSec: Int = 0
     ) = viewModelScope.launch {
-        val now = System.currentTimeMillis()
-        val existing = repository.dao.getExerciseTimerStateByKey(timerKey)
-        if (existing != null) {
-            repository.dao.upsertExerciseTimerState(ExerciseTimerEngine.pause(existing, now))
-        }
-        val cleanActual = actualSec.coerceAtLeast(0)
-        val updatedSet = if (leftSec != null || rightSec != null) {
-            val l = leftSec ?: set.leftDurationSec ?: 0
-            val r = rightSec ?: set.rightDurationSec ?: 0
-            set.copy(
-                leftDurationSec = l.takeIf { it > 0 } ?: set.leftDurationSec,
-                rightDurationSec = r.takeIf { it > 0 } ?: set.rightDurationSec,
-                durationSec = (l + r).takeIf { it > 0 } ?: cleanActual,
-                isCompleted = true,
-                timestamp = now
-            )
-        } else {
-            set.copy(
-                durationSec = cleanActual.takeIf { it > 0 },
-                isCompleted = true,
-                timestamp = now
-            )
-        }
-        val exercise = repository.dao.getExercisesOnce().firstOrNull { it.id == set.exerciseId }
-        if ((updatedSet.durationSec ?: 0) <= 0 || ExerciseTrackingTypes.requiresActualDuration(updatedSet, exercise)) {
-            repository.dao.updateSet(updatedSet.copy(isCompleted = false))
-            notify("Record the remaining actual exercise duration before completing this set.")
-            return@launch
-        }
-        repository.dao.updateSet(updatedSet)
-        if (restSec > 0) {
-            repository.dao.updateSession(
-                session.copy(
-                    restTimerEndAtMs = now + restSec * 1000L,
-                    restTimerDurationSec = restSec
-                )
-            )
+        if (session.id != set.sessionId ||
+            !repository.saveDraftSet(set, true, restSec, timerKey, actualSec, leftSec, rightSec)) {
+            notify("Check the active timer and record all required sides before confirming.")
         }
     }
 

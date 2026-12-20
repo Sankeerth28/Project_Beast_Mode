@@ -560,5 +560,5 @@ object BeastGuardianSafetyEngine {
      * so ramp-up sets NEVER inflate volume-spike warnings or recovery fatigue calculations.
      */
     fun countWorkingSetsOnly(sets: List<WorkoutSetEntity>): Int =
-        sets.count { it.isCompleted && !it.isWarmup }
+        sets.count { it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) }
 }

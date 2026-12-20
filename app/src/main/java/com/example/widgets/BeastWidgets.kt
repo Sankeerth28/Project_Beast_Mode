@@ -53,6 +53,7 @@ object BeastWidgetUpdater {
     const val ACTION_WORKOUT_WEIGHT_PLUS = "com.example.widgets.ACTION_WORKOUT_WEIGHT_PLUS"
     const val ACTION_WORKOUT_REPS_MINUS = "com.example.widgets.ACTION_WORKOUT_REPS_MINUS"
     const val ACTION_WORKOUT_REPS_PLUS = "com.example.widgets.ACTION_WORKOUT_REPS_PLUS"
+    const val EXTRA_SET_ACTION_ID = "setActionId"
     const val ACTION_WORKOUT_LOG_SET = "com.example.widgets.ACTION_WORKOUT_LOG_SET"
     const val ACTION_WORKOUT_UNDO_SET = "com.example.widgets.ACTION_WORKOUT_UNDO_SET"
     const val ACTION_WORKOUT_NEXT_EXERCISE = "com.example.widgets.ACTION_WORKOUT_NEXT_EXERCISE"
@@ -214,6 +215,7 @@ object BeastWidgetUpdater {
     ): PendingIntent {
         val intent = Intent(context, BeastWidgetActionReceiver::class.java).apply {
             this.action = action
+            if (action == ACTION_WORKOUT_LOG_SET) putExtra(EXTRA_SET_ACTION_ID, BeastCentralLoggingService.newActionId("widgetSet"))
             if (extraHabitKey != null) putExtra(EXTRA_HABIT_KEY, extraHabitKey)
         }
         return PendingIntent.getBroadcast(
@@ -561,7 +563,8 @@ class BeastWidgetActionReceiver : BroadcastReceiver() {
         val appCtx = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                handleWidgetAction(appCtx, action, intent.getStringExtra(BeastWidgetUpdater.EXTRA_HABIT_KEY))
+                handleWidgetAction(appCtx, action, intent.getStringExtra(BeastWidgetUpdater.EXTRA_HABIT_KEY),
+                    intent.getStringExtra(BeastWidgetUpdater.EXTRA_SET_ACTION_ID))
             } finally {
                 pending.finish()
             }
@@ -573,7 +576,8 @@ class BeastWidgetActionReceiver : BroadcastReceiver() {
         suspend fun handleWidgetAction(
             appCtx: Context,
             action: String,
-            habitKeyExtra: String? = null
+            habitKeyExtra: String? = null,
+            setActionId: String? = null
         ): BeastCentralLoggingService.LogActionResult {
             if (action !in BeastWidgetUpdater.ALLOWED_ACTIONS) {
                 return BeastCentralLoggingService.LogActionResult(false, "Rejected unknown widget action.")
@@ -600,7 +604,8 @@ class BeastWidgetActionReceiver : BroadcastReceiver() {
                 BeastWidgetUpdater.ACTION_WORKOUT_WEIGHT_PLUS -> logger.adjustActiveSetWeight(+1)
                 BeastWidgetUpdater.ACTION_WORKOUT_REPS_MINUS -> logger.adjustActiveSetReps(-1)
                 BeastWidgetUpdater.ACTION_WORKOUT_REPS_PLUS -> logger.adjustActiveSetReps(+1)
-                BeastWidgetUpdater.ACTION_WORKOUT_LOG_SET -> logger.logCurrentActiveSet()
+                BeastWidgetUpdater.ACTION_WORKOUT_LOG_SET -> logger.logCurrentActiveSet(
+                    clientActionId = setActionId ?: BeastCentralLoggingService.newActionId("widgetSet"))
                 BeastWidgetUpdater.ACTION_WORKOUT_UNDO_SET -> logger.undoLastActiveSet()
                 BeastWidgetUpdater.ACTION_WORKOUT_NEXT_EXERCISE -> logger.moveToNextExercise()
                 BeastWidgetUpdater.ACTION_WORKOUT_TOGGLE_PAUSE -> logger.togglePauseActiveWorkout()

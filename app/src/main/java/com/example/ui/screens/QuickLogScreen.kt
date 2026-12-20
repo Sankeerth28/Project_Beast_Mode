@@ -156,7 +156,7 @@ fun QuickLogScreen(
     val focusedSet = remember(draftSession, allSets) {
         val id = draftSession?.id ?: return@remember null
         val s = allSets.filter { it.sessionId == id }.sortedWith(compareBy({ it.exerciseOrder }, { it.setNumber }))
-        s.firstOrNull { !it.isCompleted } ?: s.lastOrNull()
+        s.firstOrNull { !it.isCompleted }
     }
     val focusedExercise = remember(focusedSet, exercises) {
         focusedSet?.let { fs -> exercises.firstOrNull { it.id == fs.exerciseId } }
@@ -164,7 +164,7 @@ fun QuickLogScreen(
     val previousPerfLabel = remember(focusedSet, focusedExercise, allSets, widgetCfg.weightUnit) {
         val fs = focusedSet ?: return@remember null
         val prev = allSets
-            .filter { it.exerciseId == fs.exerciseId && it.isCompleted && !it.isWarmup && it.id != fs.id }
+            .filter { it.exerciseId == fs.exerciseId && it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) && it.id != fs.id }
             .maxByOrNull { it.timestamp }
             ?: return@remember null
         com.example.widgets.BeastWidgetSnapshotLoader.formatSetSummary(prev, widgetCfg.weightUnit, focusedExercise)
@@ -233,7 +233,7 @@ fun QuickLogScreen(
                         }
                         is BeastCommandRouter.CommandPlan.LogWorkoutSet -> {
                             val r = withContext(Dispatchers.IO) {
-                                loggingService.logCurrentActiveSet(plan.weightKg, plan.reps, plan.rir)
+                                loggingService.logCurrentActiveSet(plan.weightKg, plan.reps, plan.rir, expectedSetId = focusedSet?.id ?: -1L, strengthCommand = true)
                             }
                             feedbackBanner = r.message
                             canUndo = r.undoAvailable
@@ -709,7 +709,9 @@ fun QuickLogScreen(
                                     leftRepsOverride = submission.leftReps,
                                     rightRepsOverride = submission.rightReps,
                                     leftDurationOverrideSec = submission.leftDurationSec,
-                                    rightDurationOverrideSec = submission.rightDurationSec
+                                    rightDurationOverrideSec = submission.rightDurationSec,
+                                    expectedSetId = focusedSet?.id ?: -1L,
+                                    replaceMeasurements = true
                                 )
                             }
                             feedbackBanner = r.message

@@ -295,6 +295,7 @@ object BackupExportManager {
         root.put("workoutSets", JSONArray().apply {
             dao.getAllSetsOnce().forEach { ws ->
                 put(JSONObject().apply {
+                    put("originalId", ws.id)
                     put("sessionId", ws.sessionId); put("exerciseId", ws.exerciseId)
                     put("exerciseName", ws.exerciseName); put("primaryMuscle", ws.primaryMuscle)
                     put("loadType", ws.loadType); put("exerciseOrder", ws.exerciseOrder)
@@ -1369,7 +1370,7 @@ object BackupExportManager {
                                 templateTitle = s.optString("templateTitle", "Workout"),
                                 mode = s.optString("mode", "BEAST"), startedAtMs = startedAt,
                                 finishedAtMs = s.optLongOrNull("finishedAtMs"),
-                                isCompleted = s.optBoolean("isCompleted", true),
+                                isCompleted = s.optBoolean("isCompleted", false),
                                 isDraft = s.optBoolean("isDraft", false),
                                 totalWorkingSets = s.optInt("totalWorkingSets", 0),
                                 totalReps = s.optInt("totalReps", 0),
@@ -1384,6 +1385,7 @@ object BackupExportManager {
                 }
             }
 
+            val restoredDraftSets = mutableMapOf<Long, Long>()
             root.optJSONArray("workoutSets")?.let { arr ->
                 val existingSets = dao.getAllSetsOnce().map {
                     "${it.sessionId}_${it.exerciseId}_${it.setNumber}_${it.weightKg}_${it.reps}_${it.timestamp}"
@@ -1398,7 +1400,7 @@ object BackupExportManager {
                     val ts = ws.optLong("timestamp", 0L)
                     val sig = "${mappedSessionId}_${exId}_${setNum}_${wt}_${reps}_${ts}"
                     if (sig !in existingSets) {
-                        dao.insertSet(
+                        val insertedId = dao.insertSet(
                             WorkoutSetEntity(
                                 sessionId = mappedSessionId, exerciseId = exId,
                                 exerciseName = ws.optString("exerciseName"),
@@ -1409,8 +1411,8 @@ object BackupExportManager {
                                 targetRepMin = ws.optInt("targetRepMin", 8),
                                 targetRepMax = ws.optInt("targetRepMax", 12),
                                 weightKg = wt, reps = reps, rir = ws.optIntOrNull("rir"),
-                                isCompleted = ws.optBoolean("isCompleted", true),
-                                isPr = ws.optBoolean("isPr", false), notes = ws.optString("notes", ""),
+                                isCompleted = ws.optBoolean("isCompleted", false),
+                                isPr = ws.optBoolean("isCompleted", false) && ws.optBoolean("isPr", false), notes = ws.optString("notes", ""),
                                 timestamp = if (ts > 0) ts else System.currentTimeMillis(),
                                 trackingType = ws.optString("trackingType", ""),
                                 durationSec = ws.optIntOrNull("durationSec"),
@@ -1435,6 +1437,9 @@ object BackupExportManager {
                                 metricsJson = ws.optString("metricsJson", "")
                             )
                         )
+                        val originalId = ws.optLong("originalId", 0)
+                        if (originalId > 0 && !ws.optBoolean("isCompleted", false))
+                            restoredDraftSets[originalId] = insertedId
                         existingSets.add(sig)
                         imported++
                     } else skipped++
@@ -1481,7 +1486,7 @@ object BackupExportManager {
                             CardioSessionEntity(
                                 localDate = c.optString("localDate"),
                                 activityType = c.optString("activityType"),
-                                durationMin = c.optInt("durationMin", 20),
+                                durationMin = c.optInt("durationMin", 0),
                                 distanceKm = c.optDoubleOrNull("distanceKm"),
                                 intensity = c.optString("intensity", "Moderate"),
                                 avgHr = c.optIntOrNull("avgHr"),
@@ -2555,19 +2560,29 @@ object BackupExportManager {
             root.optJSONArray("exerciseTimerStates")?.let { arr ->
                 for (i in 0 until arr.length()) {
                     val ts = arr.getJSONObject(i)
-                    val key = ts.optString("timerKey")
-                    if (key.isNotBlank()) {
-                        val mappedSessionId = sessionIdMap[ts.optLong("sessionId", -1L)] ?: 0L
+                    val oldSession = ts.optLong("sessionId", -1L)
+                    val mappedSessionId = sessionIdMap[oldSession] ?: continue
+                    val oldSet = ts.optLong("setId", 0L)
+                    val mappedSet = if (oldSet == 0L) 0L else restoredDraftSets[oldSet] ?: continue
+                    val key = if (mappedSet > 0) {
+                        com.example.core.ExerciseTimerEngine.createKey(mappedSessionId, mappedSet)
+                    } else {
+                        val prefix = "phase_" + oldSession + "_"
+                        val original = ts.optString("timerKey")
+                        if (!original.startsWith(prefix)) continue
+                        "phase_" + mappedSessionId + "_" + original.removePrefix(prefix)
+                    }
+                    if (dao.getExerciseTimerStateByKey(key) == null) {
                         dao.upsertExerciseTimerState(
                             ExerciseTimerStateEntity(
                                 timerKey = key,
                                 sessionId = mappedSessionId,
-                                setId = ts.optLong("setId", 0L),
+                                setId = mappedSet,
                                 exerciseId = ts.optString("exerciseId", ""),
                                 mode = ts.optString("mode", "COUNTDOWN"),
                                 targetSec = ts.optInt("targetSec", 45),
                                 elapsedBeforePauseMs = ts.optLong("elapsedBeforePauseMs", 0L),
-                                startedAtMs = ts.optLongOrNull("startedAtMs"),
+                                startedAtMs = null,
                                 isRunning = false, // Restored timers never auto-resume blindly in background
                                 currentSide = ts.optString("currentSide", "NONE"),
                                 leftElapsedSec = ts.optInt("leftElapsedSec", 0),

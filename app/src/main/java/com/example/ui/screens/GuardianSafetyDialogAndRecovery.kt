@@ -288,7 +288,7 @@ fun ActiveRecoveryAndMuscleHeuristicSection(
     val nowMs = remember { System.currentTimeMillis() }
     val recent72hSets = remember(state.allSets, nowMs) {
         val cutoff = nowMs - 72L * 3600_000L
-        state.allSets.filter { it.isCompleted && !it.isWarmup && it.timestamp >= cutoff }
+        state.allSets.filter { it.isCompleted && !it.isWarmup && com.example.core.ExerciseTrackingTypes.hasLoggedEffort(it) && it.timestamp >= cutoff }
     }
     val heuristicSummary = remember(recent72hSets, state.sleepLogs, state.recoveryLogs, activeReports, state.personalizationProfile) {
         ResetCooldownAndRecoveryEngine.evaluateMuscleRecovery(
@@ -368,10 +368,19 @@ fun ActiveRecoveryAndMuscleHeuristicSection(
             }
 
             Spacer(Modifier.height(8.dp))
+            var actualSeconds by remember(completeRestMode, includeFoamRolling) { mutableStateOf("") }
+            if (!completeRestMode) {
+                OutlinedTextField(
+                    value = actualSeconds,
+                    onValueChange = { actualSeconds = it.filter(Char::isDigit).take(5) },
+                    label = { Text("Actual active recovery seconds") }
+                )
+            }
             Button(
+                enabled = completeRestMode || (actualSeconds.toIntOrNull() ?: 0) > 0,
                 onClick = {
-                    val dur = if (completeRestMode) 0 else recoveryPlan.movements.sumOf { it.defaultDurationSec }
-                    onLogRecovery(completeRestMode, dur, recoveryPlan.modeTitle, recoveryPlan.movements.map { it.id })
+                    val dur = if (completeRestMode) 0 else actualSeconds.toIntOrNull() ?: return@Button
+                    onLogRecovery(completeRestMode, dur, recoveryPlan.modeTitle, emptyList())
                 },
                 modifier = Modifier
                     .fillMaxWidth()

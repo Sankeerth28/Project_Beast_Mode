@@ -480,7 +480,7 @@ fun PrimeWarmupPanel(
 
     var completedIds by remember(session.id) { mutableStateOf<Set<String>>(emptySet()) }
     var soundEnabled by remember { mutableStateOf(true) }
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var nowMs by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     val timerMap = remember(state.exerciseTimerStates) {
         state.exerciseTimerStates.associateBy { it.timerKey }
     }
@@ -491,22 +491,21 @@ fun PrimeWarmupPanel(
         }
     }
 
-    LaunchedEffect(hasAnyRunning) {
+    LaunchedEffect(hasAnyRunning, timerMap, plan.steps) {
         while (hasAnyRunning) {
-            nowMs = System.currentTimeMillis()
+            nowMs = android.os.SystemClock.elapsedRealtime()
             plan.steps.forEach { step ->
                 val mov = step.movement
                 val key = ExerciseTimerEngine.createMovementKey(session.id, "PRIME", mov.id)
                 val ts = timerMap[key]
                 if (ts != null && ts.isRunning) {
                     val snap = ExerciseTimerEngine.computeSnapshot(ts, nowMs)
-                    if (snap.isCompleted) {
+                    if (snap.isCompleted || snap.shouldSwitchToRight) {
                         if (soundEnabled) triggerPhaseTimerFeedback(context)
                         if (mov.isBilateralPerSide && ts.autoSwitchSide && ts.currentSide == BodySide.LEFT.key) {
                             onUpsertPhaseTimer(ExerciseTimerEngine.switchLeftToRight(ts, continueRunning = true, nowMs = nowMs))
                         } else {
                             onUpsertPhaseTimer(ExerciseTimerEngine.pause(ts, nowMs))
-                            completedIds = completedIds + mov.id
                         }
                     }
                 }
@@ -693,9 +692,12 @@ fun PrimeWarmupPanel(
                 Text("Skip to Train")
             }
             Button(
+                enabled = completedIds.isNotEmpty() && !hasAnyRunning,
                 onClick = {
-                    val sec = plan.steps.sumOf { it.prescribedDurationSec }
-                    onCompleteWarmup(sec, plan.rationaleSummary, completedIds.toList())
+                    val checked = completedIds.intersect(plan.steps.map { it.movement.id }.toSet())
+                    if (checked.isEmpty()) return@Button
+                    val sec = ExerciseTimerEngine.measuredPhaseSeconds(session.id, "PRIME", checked, timerMap)
+                    onCompleteWarmup(sec, plan.rationaleSummary, checked.toList())
                 },
                 modifier = Modifier
                     .weight(1.4f)
@@ -746,7 +748,7 @@ fun ResetCooldownPanel(
 
     var completedIds by remember(session.id) { mutableStateOf<Set<String>>(emptySet()) }
     var soundEnabled by remember { mutableStateOf(true) }
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var nowMs by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     val timerMap = remember(state.exerciseTimerStates) {
         state.exerciseTimerStates.associateBy { it.timerKey }
     }
@@ -757,22 +759,21 @@ fun ResetCooldownPanel(
         }
     }
 
-    LaunchedEffect(hasAnyRunning) {
+    LaunchedEffect(hasAnyRunning, timerMap, plan.steps) {
         while (hasAnyRunning) {
-            nowMs = System.currentTimeMillis()
+            nowMs = android.os.SystemClock.elapsedRealtime()
             plan.steps.forEach { step ->
                 val mov = step.movement
                 val key = ExerciseTimerEngine.createMovementKey(session.id, "RESET", mov.id)
                 val ts = timerMap[key]
                 if (ts != null && ts.isRunning) {
                     val snap = ExerciseTimerEngine.computeSnapshot(ts, nowMs)
-                    if (snap.isCompleted) {
+                    if (snap.isCompleted || snap.shouldSwitchToRight) {
                         if (soundEnabled) triggerPhaseTimerFeedback(context)
                         if (mov.isBilateralPerSide && ts.autoSwitchSide && ts.currentSide == BodySide.LEFT.key) {
                             onUpsertPhaseTimer(ExerciseTimerEngine.switchLeftToRight(ts, continueRunning = true, nowMs = nowMs))
                         } else {
                             onUpsertPhaseTimer(ExerciseTimerEngine.pause(ts, nowMs))
-                            completedIds = completedIds + mov.id
                         }
                     }
                 }
@@ -975,9 +976,12 @@ fun ResetCooldownPanel(
                 Text("Skip")
             }
             Button(
+                enabled = completedIds.isNotEmpty() && !hasAnyRunning,
                 onClick = {
-                    val sec = plan.steps.sumOf { if (it.movement.isBilateralPerSide) it.holdSecondsPerSide * 2 else it.holdSecondsPerSide }
-                    onCompleteCooldown(sec, "RESET cooldown (${plan.trainedMuscles.joinToString(", ")})", completedIds.toList())
+                    val checked = completedIds.intersect(plan.steps.map { it.movement.id }.toSet())
+                    if (checked.isEmpty()) return@Button
+                    val sec = ExerciseTimerEngine.measuredPhaseSeconds(session.id, "RESET", checked, timerMap)
+                    onCompleteCooldown(sec, "RESET cooldown (${plan.trainedMuscles.joinToString(", ")})", checked.toList())
                 },
                 modifier = Modifier
                     .weight(1.4f)

@@ -164,6 +164,10 @@ object BeastNotificationHelper {
         fun actionPendingIntent(action: String, code: Int): PendingIntent {
             val actIntent = Intent(context, com.example.widgets.BeastWidgetActionReceiver::class.java).apply {
                 this.action = action
+                if (action == com.example.widgets.BeastWidgetUpdater.ACTION_WORKOUT_LOG_SET) {
+                    putExtra(com.example.widgets.BeastWidgetUpdater.EXTRA_SET_ACTION_ID,
+                        com.example.data.logging.BeastCentralLoggingService.newActionId("notificationSet"))
+                }
             }
             return PendingIntent.getBroadcast(
                 context,

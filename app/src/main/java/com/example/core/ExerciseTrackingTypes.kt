@@ -639,7 +639,7 @@ object ExerciseTrackingTypes {
                 buildList {
                     add("Per hand kg")
                     spec.targetDurationSec?.let { add(formatDuration(it)) }
-                    spec.targetDistanceMeters?.let { add("${it.roundToInt()}m") }
+                    spec.targetDistanceMeters?.let { add("${it.toString().removeSuffix(".0")}m") }
                 }.joinToString(" · ")
             ExerciseTrackingType.RESISTANCE_BAND ->
                 "Band · ${spec.targetRepMin}–${spec.targetRepMax}$sideSuffix reps"
@@ -694,7 +694,7 @@ object ExerciseTrackingTypes {
 
         return when (type) {
             ExerciseTrackingType.ISOMETRIC_HOLD -> {
-                val dur = set.durationSec ?: set.targetDurationSec
+                val dur = set.durationSec
                 val hold = if (dur != null) "${formatDuration(dur)} hold" else "Not timed"
                 val added = if (set.weightKg > 0.0) " · +${fmtWeight(set.weightKg)} $unitSuffix" else ""
                 hold + added
@@ -705,12 +705,12 @@ object ExerciseTrackingTypes {
                 if (l != null || r != null) {
                     "L ${formatDuration(l)} / R ${formatDuration(r)}"
                 } else {
-                    val dur = set.durationSec ?: set.targetDurationSec
+                    val dur = set.durationSec
                     val side = BodySide.fromKey(set.side)
                     if (side == BodySide.LEFT || side == BodySide.RIGHT) {
                         "${side.shortLabel} ${formatDuration(dur)}"
                     } else {
-                        "${formatDuration(dur)} / side"
+                        formatDuration(dur)
                     }
                 }
             }
@@ -720,7 +720,7 @@ object ExerciseTrackingTypes {
                 if (l != null || r != null) {
                     "L ${formatDuration(l)} / R ${formatDuration(r)} stretch"
                 } else {
-                    "${formatDuration(set.durationSec ?: set.targetDurationSec)} stretch"
+                    "${formatDuration(set.durationSec)} stretch"
                 }
             }
             ExerciseTrackingType.DYNAMIC_MOBILITY -> {
@@ -734,22 +734,22 @@ object ExerciseTrackingTypes {
                 } else if (set.reps > 0 && parts.isEmpty()) {
                     parts.add("${set.reps} reps")
                 }
-                if (parts.isEmpty()) formatDuration(set.targetDurationSec ?: 45) else parts.joinToString(" · ")
+                if (parts.isEmpty()) "—" else parts.joinToString(" · ")
             }
             ExerciseTrackingType.CARDIO_DURATION_DISTANCE -> {
                 val parts = mutableListOf<String>()
-                (set.durationSec ?: set.targetDurationSec)?.let { parts.add(formatDuration(it)) }
+                (set.durationSec)?.let { parts.add(formatDuration(it)) }
                 set.distanceMeters?.takeIf { it > 0.0 }?.let {
-                    parts.add(if (it >= 1000.0) "${metersToKm(it)} km" else "${it.roundToInt()} m")
+                    parts.add(if (it >= 1000.0) "${metersToKm(it)} km" else "${it.toString().removeSuffix(".0")} m")
                 }
                 set.inclinePct?.let { parts.add("${BeastCalculations.round1(it)}% incl") }
                 set.speedKmh?.let { parts.add("${BeastCalculations.round1(it)} km/h") }
                 parts.joinToString(" · ").ifBlank { "Cardio set" }
             }
             ExerciseTrackingType.LOADED_CARRY -> {
-                val wt = if (set.weightKg > 0.0) "${fmtWeight(set.weightKg)} $unitSuffix/hand" else "BW carry"
+                val wt = if (set.weightKg > 0.0) "${fmtWeight(set.weightKg)} $unitSuffix/hand" else "Carry"
                 val parts = mutableListOf(wt)
-                set.distanceMeters?.takeIf { it > 0.0 }?.let { parts.add("${it.roundToInt()}m") }
+                set.distanceMeters?.takeIf { it > 0.0 }?.let { parts.add("${it.toString().removeSuffix(".0")}m") }
                 set.durationSec?.takeIf { it > 0 }?.let { parts.add(formatDuration(it)) }
                 parts.joinToString(" · ")
             }
@@ -763,25 +763,21 @@ object ExerciseTrackingTypes {
                     "${set.reps} reps"
                 } else if (set.durationSec != null && set.durationSec > 0) {
                     formatDuration(set.durationSec)
-                } else "0 reps"
+                } else "—"
                 "$band × $repsText"
             }
             ExerciseTrackingType.BREATHING_RECOVERY -> {
-                val dur = formatDuration(set.durationSec ?: set.targetDurationSec)
+                val dur = formatDuration(set.durationSec)
                 val cyc = set.breathingCycles?.let { " · $it cycles" } ?: ""
                 "$dur$cyc"
             }
             ExerciseTrackingType.CONDITIONING -> {
                 val parts = mutableListOf<String>()
                 if (set.rounds != null && set.rounds > 0) parts.add("${set.rounds} rds")
-                if (set.workSec != null && set.restSecInterval != null) {
-                    parts.add("${set.workSec}s/${set.restSecInterval}s")
-                } else {
-                    set.durationSec?.takeIf { it > 0 }?.let { parts.add(formatDuration(it)) }
-                }
+                set.durationSec?.let { parts.add(formatDuration(it)) }
                 if (set.weightKg > 0.0) parts.add("${fmtWeight(set.weightKg)} $unitSuffix")
                 if (set.reps > 0) parts.add("${set.reps} reps")
-                parts.joinToString(" · ").ifBlank { formatDuration(set.targetDurationSec ?: 40) }
+                parts.joinToString(" · ").ifBlank { "—" }
             }
             ExerciseTrackingType.UNILATERAL_REPS -> {
                 val wt = if (set.weightKg > 0.0) "${fmtWeight(set.weightKg)} $unitSuffix × " else ""
@@ -790,7 +786,7 @@ object ExerciseTrackingTypes {
                 } else {
                     val side = BodySide.fromKey(set.side)
                     if (side == BodySide.LEFT || side == BodySide.RIGHT) "${side.shortLabel} ${set.reps} reps"
-                    else "${set.reps} reps/side"
+                    else "${set.reps} reps (side unknown)"
                 }
                 wt + repStr
             }
@@ -803,61 +799,47 @@ object ExerciseTrackingTypes {
                 "${set.reps} reps$added"
             }
             ExerciseTrackingType.INDEPENDENT_WEIGHTS ->
-                "${fmtWeight(set.weightKg)} $unitSuffix/hand × ${set.reps} reps"
+                if (set.weightKg > 0) "${fmtWeight(set.weightKg)} $unitSuffix/hand × ${set.reps} reps"
+                else "${set.reps} reps · load unknown"
             ExerciseTrackingType.WEIGHTED_STRENGTH ->
-                "${fmtWeight(set.weightKg)} $unitSuffix × ${set.reps} reps"
+                if (set.weightKg > 0) "${fmtWeight(set.weightKg)} $unitSuffix × ${set.reps} reps"
+                else "${set.reps} reps · load unknown"
         }
     }
 
-    /**
-     * Returns true ONLY if the set carries real logged effort according to its tracking type.
-     * Prevents dummy `weight=0, reps=0` rows from counting, while honoring timed holds,
-     * distance, unilateral L/R reps, or breathing cycles cleanly!
-     */
-    fun requiresActualDuration(set: WorkoutSetEntity, exercise: ExerciseEntity? = null): Boolean {
-        val type = resolveForSet(set, exercise)
-        if (type == ExerciseTrackingType.UNILATERAL_TIMED) {
-            return when (BodySide.fromKey(set.side)) {
-                BodySide.LEFT -> (set.leftDurationSec ?: 0) <= 0
-                BodySide.RIGHT -> (set.rightDurationSec ?: 0) <= 0
-                else -> (set.leftDurationSec ?: 0) <= 0 || (set.rightDurationSec ?: 0) <= 0
-            }
+    private fun sidesRecorded(set: WorkoutSetEntity, left: Int?, right: Int?): Boolean =
+        when (BodySide.fromKey(set.side)) {
+            BodySide.LEFT -> (left ?: 0) > 0
+            BodySide.RIGHT -> (right ?: 0) > 0
+            else -> (left ?: 0) > 0 && (right ?: 0) > 0
         }
-        val required = descriptorFor(type).durationIsPrimary || when (type) {
-            ExerciseTrackingType.CARDIO_DURATION_DISTANCE, ExerciseTrackingType.LOADED_CARRY ->
-                (set.distanceMeters ?: 0.0) <= 0.0
-            ExerciseTrackingType.DYNAMIC_MOBILITY -> set.reps <= 0
-            else -> false
-        }
-        return required && (set.durationSec ?: 0) <= 0
-    }
 
+    fun requiresActualDuration(set: WorkoutSetEntity, exercise: ExerciseEntity? = null): Boolean =
+        descriptorFor(resolveForSet(set, exercise)).usesDuration && !hasLoggedEffort(set, exercise)
+
+    // Validates measurements independently of confirmation, including pending user edits.
     fun hasLoggedEffort(set: WorkoutSetEntity, exercise: ExerciseEntity? = null): Boolean {
-        val type = resolveForSet(set, exercise)
-        return when (type) {
+        if (!set.weightKg.isFinite() || set.weightKg < 0 || set.reps < 0 ||
+            set.distanceMeters?.let { !it.isFinite() || it < 0 } == true ||
+            set.assistanceKg?.let { !it.isFinite() || it < 0 } == true ||
+            listOfNotNull(set.durationSec, set.leftDurationSec, set.rightDurationSec,
+                set.leftReps, set.rightReps, set.rounds).any { it < 0 }) return false
+        val timed = (set.durationSec ?: 0) > 0
+        val split = sidesRecorded(set, set.leftDurationSec, set.rightDurationSec)
+        return when (resolveForSet(set, exercise)) {
             ExerciseTrackingType.WEIGHTED_STRENGTH,
             ExerciseTrackingType.INDEPENDENT_WEIGHTS,
             ExerciseTrackingType.BODYWEIGHT_REPS -> set.reps > 0
-            ExerciseTrackingType.UNILATERAL_REPS ->
-                set.reps > 0 || (set.leftReps ?: 0) > 0 || (set.rightReps ?: 0) > 0
-            ExerciseTrackingType.ISOMETRIC_HOLD ->
-                (set.durationSec ?: 0) > 0
-            ExerciseTrackingType.UNILATERAL_TIMED,
+            ExerciseTrackingType.UNILATERAL_REPS -> sidesRecorded(set, set.leftReps, set.rightReps)
+            ExerciseTrackingType.ISOMETRIC_HOLD, ExerciseTrackingType.CONDITIONING -> timed
+            ExerciseTrackingType.UNILATERAL_TIMED -> split
             ExerciseTrackingType.STATIC_STRETCH ->
-                (set.durationSec ?: 0) > 0 || (set.leftDurationSec ?: 0) > 0 || (set.rightDurationSec ?: 0) > 0
-            ExerciseTrackingType.DYNAMIC_MOBILITY ->
-                (set.durationSec ?: 0) > 0 || (set.leftDurationSec ?: 0) > 0 || (set.rightDurationSec ?: 0) > 0 ||
-                    set.reps > 0 || (set.leftReps ?: 0) > 0 || (set.rightReps ?: 0) > 0
-            ExerciseTrackingType.CARDIO_DURATION_DISTANCE ->
-                (set.durationSec ?: 0) > 0 || (set.distanceMeters ?: 0.0) > 0.0
-            ExerciseTrackingType.LOADED_CARRY ->
-                (set.durationSec ?: 0) > 0 || (set.distanceMeters ?: 0.0) > 0.0
-            ExerciseTrackingType.RESISTANCE_BAND ->
-                set.reps > 0 || (set.leftReps ?: 0) > 0 || (set.rightReps ?: 0) > 0 || (set.durationSec ?: 0) > 0
-            ExerciseTrackingType.BREATHING_RECOVERY ->
-                (set.durationSec ?: 0) > 0 || (set.breathingCycles ?: 0) > 0
-            ExerciseTrackingType.CONDITIONING ->
-                (set.durationSec ?: 0) > 0 || set.reps > 0 || (set.rounds ?: 0) > 0
+                if (set.side != BodySide.NONE.key || set.leftDurationSec != null || set.rightDurationSec != null) split else timed
+            ExerciseTrackingType.DYNAMIC_MOBILITY, ExerciseTrackingType.RESISTANCE_BAND ->
+                timed || split || set.reps > 0 || sidesRecorded(set, set.leftReps, set.rightReps)
+            ExerciseTrackingType.CARDIO_DURATION_DISTANCE, ExerciseTrackingType.LOADED_CARRY ->
+                timed || (set.distanceMeters ?: 0.0) > 0.0
+            ExerciseTrackingType.BREATHING_RECOVERY -> timed || (set.breathingCycles ?: 0) > 0
         }
     }
 
@@ -868,16 +850,11 @@ object ExerciseTrackingTypes {
     fun computeSetTonnageKg(set: WorkoutSetEntity, exercise: ExerciseEntity? = null): Double {
         val type = resolveForSet(set, exercise)
         val desc = descriptorFor(type)
-        if (!desc.supportsTonnage || set.weightKg <= 0.0) return 0.0
-        val effectiveReps = when (type) {
-            ExerciseTrackingType.UNILATERAL_REPS -> {
-                val lr = (set.leftReps ?: 0) + (set.rightReps ?: 0)
-                if (lr > 0) lr else if (set.side == BodySide.BOTH.key) set.reps * 2 else set.reps
-            }
-            else -> set.reps
-        }
+        if (set.isWarmup || !hasLoggedEffort(set, exercise) || !desc.supportsTonnage || set.weightKg <= 0.0) return 0.0
+        val effectiveReps = effectiveRepsCount(set, type)
         if (effectiveReps <= 0) return 0.0
-        val multiplier = if (type == ExerciseTrackingType.INDEPENDENT_WEIGHTS || set.loadType == "DUMBBELL_PER_HAND") 2.0 else 1.0
+        val multiplier = if (type == ExerciseTrackingType.INDEPENDENT_WEIGHTS ||
+            (type != ExerciseTrackingType.UNILATERAL_REPS && set.loadType == "DUMBBELL_PER_HAND")) 2.0 else 1.0
         return BeastCalculations.round2(set.weightKg * multiplier * effectiveReps)
     }
 
@@ -891,6 +868,9 @@ object ExerciseTrackingTypes {
     ): Pair<PrMetricKind, Double>? {
         val type = resolveForSet(set, exercise)
         val desc = descriptorFor(type)
+        if (set.isWarmup || !set.isCompleted || !hasLoggedEffort(set, exercise) ||
+            (set.assistanceKg ?: 0.0) > 0 || type == ExerciseTrackingType.RESISTANCE_BAND ||
+            type == ExerciseTrackingType.CONDITIONING) return null
         return when (desc.primaryPrKind) {
             PrMetricKind.ESTIMATED_1RM -> {
                 if (set.weightKg <= 0.0 || set.reps <= 0) null
@@ -900,8 +880,6 @@ object ExerciseTrackingTypes {
                 val reps = maxOf(set.reps, set.leftReps ?: 0, set.rightReps ?: 0)
                 if (set.weightKg > 0.0 && reps > 0) {
                     PrMetricKind.WEIGHT to set.weightKg
-                } else if (reps > 0) {
-                    PrMetricKind.MAX_REPS to reps.toDouble()
                 } else null
             }
             PrMetricKind.MAX_REPS -> {
@@ -910,7 +888,7 @@ object ExerciseTrackingTypes {
             }
             PrMetricKind.MAX_HOLD_SEC -> {
                 val holdSec = maxOf(
-                    set.durationSec ?: 0,
+                    if (type == ExerciseTrackingType.UNILATERAL_TIMED) 0 else set.durationSec ?: 0,
                     set.leftDurationSec ?: 0,
                     set.rightDurationSec ?: 0
                 )
@@ -918,39 +896,30 @@ object ExerciseTrackingTypes {
             }
             PrMetricKind.BEST_DISTANCE_M -> {
                 val dist = set.distanceMeters ?: 0.0
-                if (dist > 0.0) PrMetricKind.BEST_DISTANCE_M to BeastCalculations.round1(dist)
-                else {
-                    val dur = set.durationSec ?: 0
-                    if (dur > 0) PrMetricKind.MAX_HOLD_SEC to dur.toDouble() else null
-                }
+                if (dist > 0.0) PrMetricKind.BEST_DISTANCE_M to dist
+                else null
             }
             PrMetricKind.BEST_CARRY_SCORE -> {
-                val dist = set.distanceMeters ?: 0.0
-                val dur = (set.durationSec ?: 0).toDouble()
-                val wt = if (set.weightKg > 0.0) set.weightKg else 1.0
-                val work = when {
-                    dist > 0.0 -> BeastCalculations.round1(wt * dist)
-                    dur > 0.0 -> BeastCalculations.round1(wt * dur)
-                    else -> 0.0
-                }
-                if (work > 0.0) PrMetricKind.BEST_CARRY_SCORE to work else null
+                val work = set.weightKg * (set.distanceMeters ?: 0.0)
+                if (work > 0.0 && work.isFinite()) PrMetricKind.BEST_CARRY_SCORE to work else null
             }
             PrMetricKind.NONE -> null
         }
     }
 
     fun effectiveDurationSec(set: WorkoutSetEntity): Int {
-        val main = set.durationSec ?: 0
-        if (main > 0) return main
-        val l = set.leftDurationSec ?: 0
-        val r = set.rightDurationSec ?: 0
-        return l + r
+        val type = resolveForSet(set)
+        if (!descriptorFor(type).usesDuration) return 0
+        val sides = (set.leftDurationSec ?: 0) + (set.rightDurationSec ?: 0)
+        if (sides > 0 && type in setOf(ExerciseTrackingType.UNILATERAL_TIMED,
+                ExerciseTrackingType.STATIC_STRETCH, ExerciseTrackingType.DYNAMIC_MOBILITY)) return sides
+        return set.durationSec ?: 0
     }
 
     fun effectiveRepsCount(set: WorkoutSetEntity, type: ExerciseTrackingType): Int {
         if (!descriptorFor(type).usesReps) return 0
         val lr = (set.leftReps ?: 0) + (set.rightReps ?: 0)
-        if (lr > 0) return lr
+        if (lr > 0 && type in setOf(ExerciseTrackingType.UNILATERAL_REPS, ExerciseTrackingType.DYNAMIC_MOBILITY, ExerciseTrackingType.RESISTANCE_BAND)) return lr
         return max(0, set.reps)
     }
 }
