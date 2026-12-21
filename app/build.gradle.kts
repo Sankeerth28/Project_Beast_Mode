@@ -54,6 +54,12 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
     }
+    create("dev") {
+      initWith(getByName("debug"))
+      applicationIdSuffix = ".dev"
+      isDebuggable = false
+      matchingFallbacks += "debug"
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
@@ -89,6 +95,9 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+// Never process a production Firebase configuration for the isolated acceptance build.
+tasks.matching { it.name == "processDevGoogleServices" }.configureEach { enabled = false }
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.

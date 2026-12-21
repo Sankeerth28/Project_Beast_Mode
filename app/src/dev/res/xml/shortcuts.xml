@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_ai_meal"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_quick_ai_meal_short"
+        android:shortcutLongLabel="@string/shortcut_quick_ai_meal_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv.dev"
+            android:targetClass="com.example.QuickLogActivity">
+            <extra android:name="quick_log_mode" android:value="AI_MEAL" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="start_workout"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_start_workout_short"
+        android:shortcutLongLabel="@string/shortcut_start_workout_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv.dev"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="beast_route" android:value="workout" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="add_water"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_add_water_short"
+        android:shortcutLongLabel="@string/shortcut_add_water_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv.dev"
+            android:targetClass="com.example.QuickLogActivity">
+            <extra android:name="quick_log_mode" android:value="HYDRATION" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick_command"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_quick_command_short"
+        android:shortcutLongLabel="@string/shortcut_quick_command_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.beastmode.gkpxqv.dev"
+            android:targetClass="com.example.QuickLogActivity">
+            <extra android:name="quick_log_mode" android:value="COMMAND" />
+        </intent>
+    </shortcut>
+</shortcuts>

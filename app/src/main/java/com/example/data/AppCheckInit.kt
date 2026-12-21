@@ -22,6 +22,7 @@ private const val RECAPTCHA_SITE_KEY_RES = "recaptcha_site_key"
  * Uses synchronous SharedPreferences.commit() in debug builds to avoid attestation races.
  */
 fun configureAppCheck(context: Context, intent: Intent?) {
+    if (BuildConfig.BUILD_TYPE == "dev") return
     try {
         if (FirebaseApp.getApps(context).isEmpty()) {
             FirebaseApp.initializeApp(context)

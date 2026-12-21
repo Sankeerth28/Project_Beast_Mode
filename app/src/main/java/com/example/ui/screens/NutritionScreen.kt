@@ -477,6 +477,7 @@ fun NutritionScreen(
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
+                                    enabled = com.example.BuildConfig.BUILD_TYPE != "dev",
                                     onClick = {
                                         runCatching {
                                             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {

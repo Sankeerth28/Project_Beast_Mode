@@ -19,6 +19,7 @@ fun interface AiTransport {
 
 internal class FirebaseTransport(private val model: () -> GenerativeModel) : AiTransport {
     override suspend fun send(input: Content, onChunk: ((String) -> Unit)?): String {
+        check(com.example.BuildConfig.BUILD_TYPE != "dev") { "Cloud AI is disabled in Beast Mode DEV." }
         val remote = model()
         currentCoroutineContext().ensureActive()
         if (onChunk == null) return remote.generateContent(input).text.orEmpty()

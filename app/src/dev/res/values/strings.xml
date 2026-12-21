@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Beast Mode DEV</string>
+    <string name="shortcut_start_workout_short">DEV - Workout</string>
+    <string name="shortcut_start_workout_long">DEV - Start or Resume Workout</string>
+    <string name="shortcut_add_water_short">DEV - +500ml Water</string>
+    <string name="shortcut_add_water_long">DEV - Add 500ml Water Intake</string>
+    <string name="widget_transformation_label">DEV - Beast Transformation</string>
+    <string name="widget_workout_label">DEV - Today\'s Workout</string>
+    <string name="widget_nutrition_label">DEV - Beast Nutrition</string>
+    <string name="widget_discipline_label">DEV - Discipline &amp; Missions</string>
+    <string name="widget_body_label">DEV - Body Progress</string>
+    <string name="widget_rank_label">DEV - Rank &amp; XP</string>
+    <string name="widget_hydration_label">DEV - Hydration Tracker</string>
+    <string name="widget_motivation_label">DEV - Daily Motivation</string>
+    <string name="widget_cult_attendance_label">DEV - Cult Attendance</string>
+    <string name="widget_cult_membership_label">DEV - Cult Membership</string>
+    <string name="widget_cult_mission_label">DEV - Gym Mission &amp; Cult</string>
+    <string name="widget_cult_value_label">DEV - Membership Value</string>
+    <string name="widget_supplements_label">DEV - Supplements Quick Log</string>
+    <string name="widget_recovery_label">DEV - Sleep &amp; Recovery</string>
+    <string name="widget_command_centre_label">DEV - Beast Command Centre</string>
+    <string name="shortcut_quick_ai_meal_short">DEV - Meal</string>
+    <string name="shortcut_quick_ai_meal_long">DEV - Log a meal offline</string>
+    <string name="shortcut_quick_command_short">DEV - Quick Log</string>
+    <string name="shortcut_quick_command_long">DEV - Open Universal Quick Log</string>
+    <string name="recaptcha_site_key" translatable="false"></string>
+</resources>
