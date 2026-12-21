@@ -53,4 +53,23 @@ class PreviewRefinementTest {
         assertEquals(CameraPreset.SIDE, frame.preset)
         assertTrue(ExercisePilots.byId.getValue("bulgarian_split_squat").inspection.contains("Unloaded"))
     }
+
+    @Test fun plankKeepsSideResetAndHasDedicatedObliqueView() {
+        val start = OrbitCameraState()
+        val preset = CameraPreset.THREE_QUARTER
+        val plank = start.previewPreset("forearm_plank", preset)
+        assertEquals(start.withPreset(preset), start.previewPreset(null, preset))
+        assertTrue(plank.yawDeg > preset.yawDeg)
+        val side = pilotFrames.getValue("forearm_plank").preset
+        assertEquals(CameraPreset.SIDE, side)
+        assertEquals(start.withPreset(side), plank.previewPreset("forearm_plank", side))
+    }
+
+    @Test fun barbellBoundsKeepTheSleevesButExcludeExcessPlatform() {
+        for (id in listOf("conventional_deadlift", "barbell_back_squat")) {
+            val frame = pilotFrames.getValue(id)
+            assertTrue(frame.halfWidth in 1.103f..1.15f)
+            assertTrue(frame.halfDepth < 0.5f)
+        }
+    }
 }

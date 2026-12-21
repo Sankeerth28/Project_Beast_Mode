@@ -25,7 +25,7 @@ class GpuPilotTest {
             val original = requireNotNull(Exercise3DAssetManifest.specFor(id))
             val pilot = requireNotNull(ExercisePilots.select("dev", id, true, false))
             val path = pilot.model(original).assetPath
-            val folder = if (id == "conventional_deadlift") "exercise_pilot/refined" else "exercise_pilot"
+            val folder = if (id == "conventional_deadlift" || id == "barbell_back_squat") "exercise_pilot/refined" else "exercise_pilot"
             assertEquals("$folder/$id.glb", path)
             val bytes = File("src/dev/assets/$path").readBytes()
             pilot.verify(bytes)

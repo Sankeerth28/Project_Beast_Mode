@@ -553,18 +553,26 @@ internal class AscensionFilamentSession(
         // Balanced spherical harmonic ambient illumination so musculature & contours read clearly
         val ibl = IndirectLight.Builder()
             .irradiance(1, floatArrayOf(0.68f, 0.70f, 0.74f))
-            .intensity(if (inspection) 32_000f else 24_000f)
+            .intensity(if (inspection) 26_000f else 24_000f)
             .build(eng)
         scn.indirectLight = ibl
         indirectLight = ibl
 
         // Key light: crisp warm-white overhead studio softbox
+        val shadow = inspection && graphicsQuality == AscensionGraphicsQuality.ULTRA
         val key = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(1.0f, 0.98f, 0.95f)
             .intensity(if (inspection) 75_000f else 96_000f)
             .direction(-0.38f, -0.72f, -0.58f)
-            .castShadows(false)
+            .castShadows(shadow)
+            .apply {
+                if (shadow) shadowOptions(LightManager.ShadowOptions().apply {
+                    mapSize = 512
+                    shadowCascades = 1
+                    shadowFar = 16f
+                })
+            }
             .build(eng, key)
         scn.addEntity(key)
 
@@ -572,7 +580,7 @@ internal class AscensionFilamentSession(
         val rim = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(0.74f, 0.86f, 1.0f)
-            .intensity(if (inspection) 34_000f else 50_000f)
+            .intensity(if (inspection) 24_000f else 50_000f)
             .direction(0.54f, -0.26f, 0.80f)
             .castShadows(false)
             .build(eng, rim)
@@ -582,7 +590,7 @@ internal class AscensionFilamentSession(
         val fill = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(0.92f, 0.94f, 0.98f)
-            .intensity(if (inspection) 37_000f else 30_000f)
+            .intensity(if (inspection) 29_000f else 30_000f)
             .direction(0.24f, -0.20f, -0.95f)
             .castShadows(false)
             .build(eng, fill)

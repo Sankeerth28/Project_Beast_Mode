@@ -244,7 +244,7 @@ fun FullscreenExercise3DDialog(
                             )
                     ) {
                         if (canHostLiveViewport) {
-                            key(exerciseId, retryNonce, pilot) {
+                            key(exerciseId, retryNonce, pilot, if (pilot != null) graphicsConfig.quality else null) {
                                 FilamentExerciseViewport(
                                     spec = spec,
                                     graphicsQuality = graphicsConfig.quality,
@@ -486,7 +486,7 @@ fun FullscreenExercise3DDialog(
                         CameraPreset.entries.forEach { preset ->
                             FilterChip(
                                 selected = cameraState.activePreset == preset,
-                                onClick = { cameraState = cameraState.withPreset(preset) },
+                                onClick = { cameraState = cameraState.previewPreset(pilot?.id, preset) },
                                 label = { Text(preset.label) },
                                 modifier = Modifier
                                     .heightIn(min = 48.dp)
@@ -681,7 +681,7 @@ fun FullscreenExercise3DDialog(
                 }
 
                 // Honest Asset Provenance & Validation Status Notice
-                if (spec != null && (!spec.techniqueValidated || !spec.deviceRenderedVerified)) {
+                if (pilot == null && spec != null && (!spec.techniqueValidated || !spec.deviceRenderedVerified)) {
                     Text(
                         text = "Procedural 3D guide • Intended muscle involvement (not EMG-validated) • On-device visual & technique review pending.",
                         style = MaterialTheme.typography.labelSmall,

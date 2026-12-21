@@ -11,7 +11,7 @@ internal data class Pilot(
 ) {
     val inspection: String get() = when (id) {
         "forearm_plank" -> "Check elbows, hands and toes against the mat. Clip length is not hold time."
-        "barbell_back_squat" -> "No rack or setup shown. Bar intersects the shirt."
+        "barbell_back_squat" -> "Rep only. No rack or setup shown. Grip and bar support unverified."
         "conventional_deadlift" -> "Bar intersects legs and clothing. Do not copy the bar path."
         "incline_db_press" -> "Check both grips, head and backrest contact."
         "lat_pulldown" -> "Check thigh pads, feet, cable and stack travel."
@@ -31,7 +31,7 @@ internal data class Pilot(
         require(base.exerciseId == id)
         return base.copy(
             assetTier = Exercise3DAssetTier.ARTIST_SCULPTED_RIGGED,
-            assetPath = if (id == "conventional_deadlift") "exercise_pilot/refined/$id.glb"
+            assetPath = if (id == "conventional_deadlift" || id == "barbell_back_squat") "exercise_pilot/refined/$id.glb"
                 else "exercise_pilot/$id.glb", source = "GPU mobile LOD",
             license = "Project and CC0 inputs", attribution = "See exercise_pilot/CREDITS.txt",
             redistributionTerms = "Internal review only", modificationTerms = "See handoff licences",
@@ -49,7 +49,7 @@ internal data class Pilot(
 internal object ExercisePilots {
     val byId = listOf(
         Pilot("forearm_plank", "b7358da4273eb127489e6602ab70a15c4b860c74a825cbc5a2dfa94991d74914", 2015760, 4.000000f, 21783, 63, 6, 159),
-        Pilot("barbell_back_squat", "c5de8ca50c2cb880caa011e576bcaf449d56d2d3cf336be5688a40fbf94eed78", 2564304, 3.166667f, 33611, 64, 6, 160),
+        Pilot("barbell_back_squat", "bb85de3e3d64acedb672a6b17edafde416d6fc64f074bb7bca78075aa70715b7", 2564304, 3.166667f, 33611, 64, 6, 160),
         Pilot("bulgarian_split_squat", "0acafe1cf4b97d6b68c4cd7efeca19fac0fad5720d742920d31b49e69c438d66", 2087468, 3.000000f, 22887, 70, 6, 159),
         Pilot("conventional_deadlift", "2e0b6c596d695e40dbaea382ddaf4ba3f2da6bff21aa31e2ce87fbf58f435042", 2564148, 3.000000f, 33611, 64, 6, 160),
         Pilot("incline_db_press", "7b46ba416d189e4b4f9c660dfa7ca6721c22e65a565e5cb5b62c4af3f6ae39bd", 2640244, 3.000000f, 37167, 84, 6, 173),
