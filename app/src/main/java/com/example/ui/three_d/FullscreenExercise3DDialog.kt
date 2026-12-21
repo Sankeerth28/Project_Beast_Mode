@@ -65,7 +65,16 @@ fun FullscreenExercise3DDialog(
     LaunchedEffect(context) { AscensionGraphicsPreferences.ensureLoaded(context) }
     val anatomicalProfile by AscensionGraphicsPreferences.anatomicalProfile.collectAsStateWithLifecycle()
 
-    val spec = remember(exerciseId) { Exercise3DAssetManifest.specFor(exerciseId) }
+    val original = remember(exerciseId) { Exercise3DAssetManifest.specFor(exerciseId) }
+    val build = com.example.BuildConfig.BUILD_TYPE
+    val eligible = build == "dev" && exerciseId in ExercisePilots.byId
+    var requested by remember(exerciseId) { mutableStateOf(false) }
+    var failed by remember(exerciseId) { mutableStateOf(false) }
+    val pilot = if (eligible) ExercisePilots.select(build, exerciseId, requested, failed) else null
+    val spec = remember(original, pilot) {
+        if (original != null && pilot != null) pilot.model(original) else original
+    }
+    val clock = remember(pilot) { pilot?.let { PreviewClock() } }
     val thumbResId = remember(exerciseId) { Exercise3DAssetManifest.thumbnailResIdFor(exerciseId) }
 
     val capability = remember(context, graphicsConfig.quality, spec) {
@@ -77,7 +86,7 @@ fun FullscreenExercise3DDialog(
     }
 
     var retryNonce by remember(exerciseId) { mutableIntStateOf(0) }
-    var renderState by remember(exerciseId, graphicsConfig.quality, capability.isSupported, retryNonce) {
+    var renderState by remember(exerciseId, graphicsConfig.quality, capability.isSupported, retryNonce, pilot) {
         mutableStateOf(
             resolveInitialViewerState(
                 exerciseId = exerciseId,
@@ -179,6 +188,19 @@ fun FullscreenExercise3DDialog(
                     }
                 }
 
+                if (eligible && canHostLiveViewport) {
+                    val tracking = com.example.core.ExerciseTrackingTypes.manifestById[exerciseId]
+                    Text("Tracking: ${tracking?.trackingType?.displayName}")
+                    Text("DEV inspection only. Unverified technique and contact. Playback never logs a set.")
+                    if (failed) Text("Preview unavailable. Using original model.")
+                    OutlinedButton(onClick = {
+                        requested = pilot == null
+                        failed = false
+                    }) {
+                        Text(if (pilot == null) "Inspect human preview" else "Use original model")
+                    }
+                }
+
                 // Large Responsive Neutral Obsidian 3D Stage
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val stageHeight = (maxWidth * 0.86f).coerceIn(280.dp, 440.dp)
@@ -203,7 +225,7 @@ fun FullscreenExercise3DDialog(
                             )
                     ) {
                         if (canHostLiveViewport) {
-                            key(exerciseId, retryNonce) {
+                            key(exerciseId, retryNonce, pilot) {
                                 FilamentExerciseViewport(
                                     spec = spec,
                                     graphicsQuality = graphicsConfig.quality,
@@ -211,11 +233,17 @@ fun FullscreenExercise3DDialog(
                                     onCameraStateChange = { cameraState = it },
                                     isPlaying = isPlaying,
                                     playbackSpeed = playbackSpeed,
-                                    highlightMode = highlightMode,
+                                    highlightMode = if (pilot == null) highlightMode else MuscleHighlightMode.OFF,
+                                    previewClock = clock,
                                     replayNonce = replayNonce,
-                                    onRenderStateChange = { renderState = it },
+                                    onRenderStateChange = {
+                                        if (pilot != null && (it is ViewerRenderState.Error ||
+                                                it is ViewerRenderState.UnsupportedDevice)) {
+                                            failed = true
+                                        } else renderState = it
+                                    },
                                     sessionScopeTag = "fullscreen",
-                                    anatomicalProfile = anatomicalProfile,
+                                    anatomicalProfile = if (pilot == null) anatomicalProfile else AnatomicalModelProfile.NEUTRAL,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .testTag("fullscreen_filament_viewport_$exerciseId")
@@ -303,7 +331,7 @@ fun FullscreenExercise3DDialog(
                         }
 
                         // Color-Independent Anatomical Muscle Legend Overlay
-                        Column(
+                        if (pilot == null) Column(
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(10.dp)
@@ -336,6 +364,30 @@ fun FullscreenExercise3DDialog(
                     }
                 }
 
+                if (clock != null && canHostLiveViewport) {
+                    SideEffect { clock.onEnd = { isPlaying = false } }
+                    var progress by remember(clock) { mutableFloatStateOf(0f) }
+                    LaunchedEffect(clock) {
+                        while (true) {
+                            progress = clock.position
+                            kotlinx.coroutines.delay(100)
+                        }
+                    }
+                    Text("Preview ${(progress * 100).toInt()}%")
+                    Slider(value = progress, onValueChange = {
+                        isPlaying = false
+                        progress = it
+                        clock.seek(it)
+                    }, modifier = Modifier.semantics { contentDescription = "Preview timeline" })
+                    Row {
+                        FilterChip(selected = clock.loop, onClick = { clock.loop = !clock.loop },
+                            label = { Text("Loop") })
+                        TextButton(onClick = {
+                            cameraState = OrbitCameraState().withPreset(spec!!.defaultCameraPreset)
+                        }) { Text("Reset camera") }
+                    }
+                }
+
                 // Playback & Muscle Mode Controls
                 if (canHostLiveViewport) {
                     Row(
@@ -346,7 +398,10 @@ fun FullscreenExercise3DDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilledTonalButton(
-                            onClick = { isPlaying = !isPlaying },
+                            onClick = {
+                                if (!isPlaying && clock?.position == 1f) clock.seek(0f)
+                                isPlaying = !isPlaying
+                            },
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .testTag("fs_play_pause_btn")
@@ -362,6 +417,7 @@ fun FullscreenExercise3DDialog(
 
                         OutlinedButton(
                             onClick = {
+                                clock?.seek(0f)
                                 replayNonce++
                                 isPlaying = true
                             },
@@ -385,7 +441,7 @@ fun FullscreenExercise3DDialog(
                             Text(playbackSpeed.label)
                         }
 
-                        OutlinedButton(
+                        if (pilot == null) OutlinedButton(
                             onClick = { highlightMode = highlightMode.next() },
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
@@ -451,7 +507,7 @@ fun FullscreenExercise3DDialog(
                 }
 
                 // Independent Anatomical Model Frame Selector (shared 21-joint rig, zero GLB duplication)
-                if (spec != null) {
+                if (spec != null && pilot == null) {
                     AscensionSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(

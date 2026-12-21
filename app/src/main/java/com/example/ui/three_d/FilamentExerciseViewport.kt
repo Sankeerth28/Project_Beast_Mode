@@ -74,6 +74,7 @@ internal class AscensionFilamentSession(
     private var viewportHeight: Int = 0
 
     private var isFrameLoopScheduled: Boolean = false
+    var previewClock: PreviewClock? = null
     private var animTimeSec: Float = 0f
     private var lastRenderNanos: Long = 0L
 
@@ -275,6 +276,11 @@ internal class AscensionFilamentSession(
             newlyCreatedAsset = asset
 
             resLoader.loadResources(asset)
+            if (previewClock != null) {
+                val animation = asset.instance.animator
+                check(animation.animationCount == 1 && animation.getAnimationName(0) == spec.exerciseId)
+                check(kotlin.math.abs(animation.getAnimationDuration(0) - spec.defaultDurationSec) < 0.02f)
+            }
             asset.releaseSourceData()
             scn.addEntities(asset.entities)
 
@@ -292,7 +298,7 @@ internal class AscensionFilamentSession(
             val animator = asset.instance.animator
             if (animator.animationCount > 0) {
                 animator.applyAnimation(0, 0f)
-                applyAnatomicalProfileTransforms(eng, asset, anatomicalProfile)
+                if (previewClock == null) applyAnatomicalProfileTransforms(eng, asset, anatomicalProfile)
                 animator.updateBoneMatrices()
             }
 
@@ -314,6 +320,9 @@ internal class AscensionFilamentSession(
                 runCatching { resLoader.asyncCancelLoad() }
                 runCatching { resLoader.evictResourceData() }
                 runCatching { loader.destroyAsset(orphan) }
+            }
+            if (previewClock != null && activeSpec == spec && lifecycle.isTokenCurrent(loadToken)) {
+                onSessionError("Preview initialization failed")
             }
             Ascension3DDiagnostics.logError(sessionId, "Failed attaching GLB for ${spec.exerciseId}", err)
         }
@@ -343,12 +352,16 @@ internal class AscensionFilamentSession(
                 if (animator.animationCount > 0) {
                     val clipDur = animator.getAnimationDuration(0).takeIf { it > 0.05f }
                         ?: spec.defaultDurationSec
-                    if (isPlaying) {
+                    val clock = previewClock
+                    if (clock != null) {
+                        val delta = if (isPlaying) dtSec * playbackSpeed.multiplier else 0f
+                        animTimeSec = clock.advance(animTimeSec, delta, clipDur)
+                    } else if (isPlaying) {
                         animTimeSec = (animTimeSec + dtSec * playbackSpeed.multiplier) % clipDur
                     }
                     animator.applyAnimation(0, animTimeSec)
                     engine?.let { eng ->
-                        applyAnatomicalProfileTransforms(eng, asset, anatomicalProfile)
+                        if (previewClock == null) applyAnatomicalProfileTransforms(eng, asset, anatomicalProfile)
                     }
                     animator.updateBoneMatrices()
                 }
@@ -594,6 +607,7 @@ fun FilamentExerciseViewport(
     modifier: Modifier = Modifier,
     sessionScopeTag: String = "inline",
     reloadNonce: Int = 0,
+    previewClock: PreviewClock? = null,
     anatomicalProfile: AnatomicalModelProfile = AnatomicalModelProfile.NEUTRAL
 ) {
     val context = LocalContext.current
@@ -607,6 +621,7 @@ fun FilamentExerciseViewport(
     SideEffect {
         session?.let { s ->
             s.cameraState = cameraState
+            s.previewClock = previewClock
             s.isPlaying = isPlaying
             s.playbackSpeed = playbackSpeed
             s.graphicsQuality = graphicsQuality
@@ -664,7 +679,15 @@ fun FilamentExerciseViewport(
                     )
 
                     try {
-                        val bytesResult = Exercise3DAssetCache.loadAssetBytes(context, spec.assetPath)
+                        val raw = Exercise3DAssetCache.loadAssetBytes(context, spec.assetPath)
+                        val bytesResult = if (previewClock == null) raw else {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                raw.mapCatching { bytes ->
+                                    ExercisePilots.byId.getValue(spec.exerciseId).verify(bytes)
+                                    bytes
+                                }
+                            }
+                        }
                         if (!session.lifecycle.isTokenCurrent(token)) {
                             Ascension3DDiagnostics.logAsset(
                                 session.sessionId,
@@ -758,6 +781,7 @@ fun FilamentExerciseViewport(
                         }
                     )
                     session.cameraState = cameraState
+                    session.previewClock = previewClock
                     session.isPlaying = isPlaying
                     session.playbackSpeed = playbackSpeed
                     session.highlightMode = highlightMode

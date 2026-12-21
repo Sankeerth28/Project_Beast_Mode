@@ -1,0 +1,50 @@
+package com.example
+
+import com.example.core.ExerciseTrackingTypes
+import com.example.ui.three_d.*
+import java.io.File
+import org.junit.Assert.*
+import org.junit.Test
+
+class GpuPilotTest {
+    private val ids = listOf(
+        "forearm_plank",
+    ) // ids
+
+    @Test fun onlyExplicitDevSelectionCanLoadVerifiedCopies() {
+        assertEquals(ids.toSet(), ExercisePilots.byId.keys)
+        assertNull(ExercisePilots.select("dev", "unknown", true, false))
+        for (id in ids) {
+            val original = requireNotNull(Exercise3DAssetManifest.specFor(id))
+            val pilot = requireNotNull(ExercisePilots.select("dev", id, true, false))
+            val path = pilot.model(original).assetPath
+            assertEquals("exercise_pilot/$id.glb", path)
+            val bytes = File("src/dev/assets/$path").readBytes()
+            pilot.verify(bytes)
+            assertTrue(runCatching { pilot.verify(bytes.apply { this[0] = 0 }) }.isFailure)
+            assertFalse(File("src/main/assets/$path").exists())
+            assertTrue(File("src/main/assets/${original.assetPath}").exists())
+            assertNotNull(ExerciseTrackingTypes.manifestById[id])
+            for (variant in listOf("debug", "release")) {
+                assertNull(ExercisePilots.select(variant, id, true, false))
+            }
+            assertNull(ExercisePilots.select("dev", id, false, false))
+            assertNull(ExercisePilots.select("dev", id, true, true))
+        }
+    }
+
+    @Test fun playbackNeverDeterminesPlankDuration() {
+        val id = "forearm_plank"
+        val tracking = ExerciseTrackingTypes.manifestById.getValue(id)
+        assertEquals("ISOMETRIC_HOLD", tracking.trackingType.name)
+        val duration = ExercisePilots.byId.getValue(id).seconds
+        assertEquals(4f, duration, 0f)
+        val clock = PreviewClock()
+        assertEquals(0f, clock.advance(0f, 60f, duration), 0f)
+        clock.loop = false
+        assertEquals(4f, clock.advance(3f, 2f, duration), 0f)
+        clock.seek(0.25f)
+        assertEquals(1f, clock.advance(4f, 0f, duration), 0f)
+        assertEquals(tracking, ExerciseTrackingTypes.manifestById[id])
+    }
+}
