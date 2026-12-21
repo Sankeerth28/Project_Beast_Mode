@@ -302,6 +302,16 @@ internal class AscensionFilamentSession(
                 animator.updateBoneMatrices()
             }
 
+            if (previewClock != null) {
+                val fabrics = setOf("Core", "Grip", "Flex", "Binding", "short02")
+                for (material in asset.instance.materialInstances) {
+                    if (material.name.orEmpty().substringBefore(" ") in fabrics &&
+                        material.material.hasParameter("roughnessFactor")
+                    ) {
+                        material.setParameter("roughnessFactor", 0.84f)
+                    }
+                }
+            }
             normalizeAssetToStudioStage(eng, asset, spec)
             applyMuscleHighlighting(asset, spec, highlightMode)
             updateStudioOrbitCamera()
@@ -396,7 +406,12 @@ internal class AscensionFilamentSession(
     private fun updateStudioOrbitCamera() {
         val cam = camera ?: return
         val targetY = (activeSpec?.cameraTargetY ?: 0.0f).toDouble()
-        val eye = computeOrbitCameraPosition(cameraState)
+        val frame = if (previewClock != null) pilotFrames[activeSpec?.exerciseId] else null
+        val orbit = if (frame == null) cameraState else {
+            val aspect = viewportWidth.coerceAtLeast(1).toDouble() / viewportHeight.coerceAtLeast(1)
+            cameraState.copy(distance = frame.distance(cameraState, aspect))
+        }
+        val eye = computeOrbitCameraPosition(orbit)
         cam.lookAt(
             eye.x, eye.y + targetY, eye.z,
             0.0, targetY, 0.0,
@@ -414,10 +429,11 @@ internal class AscensionFilamentSession(
         spec: Exercise3DAssetSpec
     ) {
         val box = asset.boundingBox
-        val c = box.center
+        val frame = if (previewClock != null) pilotFrames.getValue(spec.exerciseId) else null
+        val c = if (frame == null) box.center else floatArrayOf(frame.x, frame.y, frame.z)
         val h = box.halfExtent
         val maxHalf = max(max(h[0], h[1]), h[2]).coerceAtLeast(0.15f)
-        val scale = (spec.stageScaleExtent / (maxHalf * 2.0f)).coerceIn(0.45f, 2.2f)
+        val scale = if (frame != null) 1f else (spec.stageScaleExtent / (maxHalf * 2.0f)).coerceIn(0.45f, 2.2f)
 
         val tm = eng.transformManager
         val rootInstance = tm.getInstance(asset.root)
@@ -524,8 +540,12 @@ internal class AscensionFilamentSession(
 
     private fun configureNeutralStudioLighting(eng: Engine, scn: Scene) {
         // Premium neutral obsidian studio backdrop (eliminates muddy green cast)
+        val inspection = previewClock != null
         val sb = Skybox.Builder()
-            .color(0.052f, 0.055f, 0.065f, 1.0f)
+            .apply {
+                if (inspection) color(.17f, .18f, .20f, 1f)
+                else color(0.052f, 0.055f, 0.065f, 1.0f)
+            }
             .build(eng)
         scn.skybox = sb
         skybox = sb
@@ -533,7 +553,7 @@ internal class AscensionFilamentSession(
         // Balanced spherical harmonic ambient illumination so musculature & contours read clearly
         val ibl = IndirectLight.Builder()
             .irradiance(1, floatArrayOf(0.68f, 0.70f, 0.74f))
-            .intensity(24_000f)
+            .intensity(if (inspection) 32_000f else 24_000f)
             .build(eng)
         scn.indirectLight = ibl
         indirectLight = ibl
@@ -542,7 +562,7 @@ internal class AscensionFilamentSession(
         val key = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(1.0f, 0.98f, 0.95f)
-            .intensity(96_000f)
+            .intensity(if (inspection) 75_000f else 96_000f)
             .direction(-0.38f, -0.72f, -0.58f)
             .castShadows(false)
             .build(eng, key)
@@ -552,7 +572,7 @@ internal class AscensionFilamentSession(
         val rim = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(0.74f, 0.86f, 1.0f)
-            .intensity(50_000f)
+            .intensity(if (inspection) 34_000f else 50_000f)
             .direction(0.54f, -0.26f, 0.80f)
             .castShadows(false)
             .build(eng, rim)
@@ -562,7 +582,7 @@ internal class AscensionFilamentSession(
         val fill = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
             .color(0.92f, 0.94f, 0.98f)
-            .intensity(30_000f)
+            .intensity(if (inspection) 37_000f else 30_000f)
             .direction(0.24f, -0.20f, -0.95f)
             .castShadows(false)
             .build(eng, fill)

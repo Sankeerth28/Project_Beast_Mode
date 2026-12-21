@@ -74,6 +74,7 @@ fun FullscreenExercise3DDialog(
     val spec = remember(original, pilot) {
         if (original != null && pilot != null) pilot.model(original) else original
     }
+    var details by remember(exerciseId, pilot) { mutableStateOf(false) }
     val clock = remember(pilot) { pilot?.let { PreviewClock() } }
     val thumbResId = remember(exerciseId) { Exercise3DAssetManifest.thumbnailResIdFor(exerciseId) }
 
@@ -135,8 +136,8 @@ fun FullscreenExercise3DDialog(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 16.dp, vertical = if (eligible) 4.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (eligible) 4.dp else 12.dp)
             ) {
                 // Top Header Bar (clean exercise metadata, zero technical joint/triangle counters)
                 Row(
@@ -165,14 +166,15 @@ fun FullscreenExercise3DDialog(
                             maxLines = 1
                         )
                         Text(
-                            text = "${spec?.majorGroup ?: primaryMuscle} • $equipment",
+                            text = if (pilot?.id == "bulgarian_split_squat") "Unloaded bodyweight variation + bench"
+                            else "${spec?.majorGroup ?: primaryMuscle} • $equipment",
                             style = MaterialTheme.typography.labelSmall,
                             color = cs.onSurfaceVariant,
                             maxLines = 1
                         )
                     }
 
-                    if (spec != null) {
+                    if (spec != null && !eligible) {
                         Surface(
                             color = Exercise3DMusclePalette.PrimaryAmber.copy(alpha = 0.16f),
                             shape = RoundedCornerShape(8.dp)
@@ -190,24 +192,37 @@ fun FullscreenExercise3DDialog(
 
                 if (eligible && canHostLiveViewport) {
                     val tracking = com.example.core.ExerciseTrackingTypes.manifestById[exerciseId]
-                    Text("Tracking: ${tracking?.trackingType?.displayName}")
-                    Text("DEV inspection only. Unverified technique and contact. Playback never logs a set.")
+                    Text("Tracking: ${tracking?.trackingType?.displayName}", style = MaterialTheme.typography.labelMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("DEV • Technique unverified", color = cs.error,
+                            style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                        TextButton(onClick = {
+                            requested = pilot == null
+                            failed = false
+                        }) {
+                            Text(if (pilot == null) "Inspect human preview" else "Use original")
+                        }
+                    }
                     if (pilot != null) {
-                        Text(pilot.inspection, style = MaterialTheme.typography.bodyMedium)
-                        Text("Project cues only. No professional review.", style = MaterialTheme.typography.labelMedium)
+                        if (pilot.id in setOf("conventional_deadlift", "barbell_back_squat")) {
+                            Text(pilot.inspection, style = MaterialTheme.typography.labelMedium)
+                        }
+                        if (details) {
+                            Text("${pilot.inspection} Project cues only. Contact and joint positions lack professional review. Playback never logs a set.",
+                                style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                     if (failed) Text("Preview unavailable. Using original model.")
-                    OutlinedButton(onClick = {
-                        requested = pilot == null
-                        failed = false
-                    }) {
-                        Text(if (pilot == null) "Inspect human preview" else "Use original model")
-                    }
                 }
 
                 // Large Responsive Neutral Obsidian 3D Stage
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val stageHeight = (maxWidth * 0.86f).coerceIn(280.dp, 440.dp)
+                    val stageHeight = if (pilot != null) {
+                        val screen = androidx.compose.ui.platform.LocalConfiguration.current
+                        val horizontal = pilotFrames.getValue(pilot.id).preset == CameraPreset.SIDE
+                        val ideal = maxWidth * if (horizontal) .68f else 1.08f
+                        ideal.coerceIn(180.dp, (screen.screenHeightDp.dp * .52f).coerceAtLeast(180.dp))
+                    } else (maxWidth * 0.86f).coerceIn(280.dp, 440.dp)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -377,16 +392,22 @@ fun FullscreenExercise3DDialog(
                             kotlinx.coroutines.delay(100)
                         }
                     }
-                    Text("Preview ${(progress * 100).toInt()}%")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val seconds = requireNotNull(pilot).seconds
+                        Text(java.lang.String.format(java.util.Locale.ROOT, "%.2f / %.2f s", progress * seconds, seconds),
+                            style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.weight(1f))
+                        FilterChip(selected = clock.loop, onClick = { clock.loop = !clock.loop },
+                            label = { Text("Loop") }, modifier = Modifier.heightIn(min = 48.dp))
+                        TextButton(onClick = { details = !details }) {
+                            Text(if (details) "Hide notes" else "Limits")
+                        }
+                    }
                     Slider(value = progress, onValueChange = {
                         isPlaying = false
                         progress = it
                         clock.seek(it)
                     }, modifier = Modifier.semantics { contentDescription = "Preview timeline" })
-                    Row {
-                        FilterChip(selected = clock.loop, onClick = { clock.loop = !clock.loop },
-                            label = { Text("Loop") })
-                    }
                 }
 
                 // Playback & Muscle Mode Controls
@@ -413,7 +434,7 @@ fun FullscreenExercise3DDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(4.dp))
-                            Text(if (isPlaying) "Pause" else "Play")
+                            if (pilot == null) Text(if (isPlaying) "Pause" else "Play")
                         }
 
                         OutlinedButton(
@@ -428,7 +449,7 @@ fun FullscreenExercise3DDialog(
                         ) {
                             Icon(Icons.Default.Replay, contentDescription = "Replay animation", modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Replay")
+                            if (pilot == null) Text("Replay")
                         }
 
                         OutlinedButton(

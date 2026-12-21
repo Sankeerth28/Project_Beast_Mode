@@ -11,12 +11,12 @@ internal data class Pilot(
 ) {
     val inspection: String get() = when (id) {
         "forearm_plank" -> "Check elbows, hands and toes against the mat. Clip length is not hold time."
-        "barbell_back_squat" -> "No rack shown. Check wrists, bar support, depth and shoe contact."
-        "conventional_deadlift" -> "Check grip, shin clearance and plates at the floor."
+        "barbell_back_squat" -> "No rack or setup shown. Bar intersects the shirt."
+        "conventional_deadlift" -> "Bar intersects legs and clothing. Do not copy the bar path."
         "incline_db_press" -> "Check both grips, head and backrest contact."
         "lat_pulldown" -> "Check thigh pads, feet, cable and stack travel."
         "push_up" -> "Check palms, toes, trunk and neck."
-        "bulgarian_split_squat" -> "Bench only, no dumbbells shown. Check rear foot support and lead sole."
+        "bulgarian_split_squat" -> "Unloaded bodyweight variation. Check rear foot support and lead sole."
         "rowing_ergometer_intervals" -> "Check footplates, seat travel and handle cable."
         else -> "Check contact and motion."
     }
@@ -31,15 +31,15 @@ internal data class Pilot(
         require(base.exerciseId == id)
         return base.copy(
             assetTier = Exercise3DAssetTier.ARTIST_SCULPTED_RIGGED,
-            assetPath = "exercise_pilot/$id.glb", source = "GPU mobile LOD",
+            assetPath = if (id == "conventional_deadlift") "exercise_pilot/refined/$id.glb"
+                else "exercise_pilot/$id.glb", source = "GPU mobile LOD",
             license = "Project and CC0 inputs", attribution = "See exercise_pilot/CREDITS.txt",
             redistributionTerms = "Internal review only", modificationTerms = "See handoff licences",
             fileSizeBytes = bytes, triangleCount = triangles, nodeCount = nodes,
             skinnedJointCount = 53, textureCount = textures, animationClips = listOf(id),
             animationChannelCount = channels, defaultDurationSec = seconds,
             primaryMuscleMaterials = emptySet(), secondaryMuscleMaterials = emptySet(),
-            // 36 degree vertical field at the nearest preset spans about 1.48 units.
-            stageScaleExtent = 1.16f, cameraTargetY = 0f,
+            defaultCameraPreset = pilotFrames.getValue(id).preset, cameraTargetY = 0f,
             sharedAnimationFrom = null, visualPreviewReviewed = false,
             deviceRenderedVerified = false, techniqueValidated = false
         )
@@ -51,7 +51,7 @@ internal object ExercisePilots {
         Pilot("forearm_plank", "b7358da4273eb127489e6602ab70a15c4b860c74a825cbc5a2dfa94991d74914", 2015760, 4.000000f, 21783, 63, 6, 159),
         Pilot("barbell_back_squat", "c5de8ca50c2cb880caa011e576bcaf449d56d2d3cf336be5688a40fbf94eed78", 2564304, 3.166667f, 33611, 64, 6, 160),
         Pilot("bulgarian_split_squat", "0acafe1cf4b97d6b68c4cd7efeca19fac0fad5720d742920d31b49e69c438d66", 2087468, 3.000000f, 22887, 70, 6, 159),
-        Pilot("conventional_deadlift", "5117308d85118e638fb5f0d75479a588156ae77d1b64acc90c7429c76054066e", 2564184, 3.000000f, 33611, 64, 6, 160),
+        Pilot("conventional_deadlift", "2e0b6c596d695e40dbaea382ddaf4ba3f2da6bff21aa31e2ce87fbf58f435042", 2564148, 3.000000f, 33611, 64, 6, 160),
         Pilot("incline_db_press", "7b46ba416d189e4b4f9c660dfa7ca6721c22e65a565e5cb5b62c4af3f6ae39bd", 2640244, 3.000000f, 37167, 84, 6, 173),
         Pilot("lat_pulldown", "da9d0f25290751f1b66f922a1a933158f19f55111926ecc95c681b3e8d70a371", 2427880, 3.000000f, 29687, 92, 6, 167),
         Pilot("push_up", "cdbe14298eb32cb4bc04d5b28153712a570f688b6c93f13c148b04f8156e5f01", 2034496, 3.000000f, 21927, 65, 6, 159),
