@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -466,21 +468,26 @@ fun AdaptiveExerciseSetRow(
             }
 
             ExerciseTrackingType.ISOMETRIC_HOLD -> {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                val devField = com.example.BuildConfig.BUILD_TYPE == "dev"
+                val field: @Composable (Modifier) -> Unit = { fieldModifier ->
                     DurationStepperControl(
-                        label = "Hold",
+                        label = if (devField) "Actual hold (seconds)" else "Hold",
                         seconds = durationSecState,
                         onChangeSeconds = { next ->
                             durationSecState = next
                             onUpdateSet(setItem.copy(durationSec = next))
                         },
-                        modifier = Modifier.weight(1.4f),
+                        modifier = fieldModifier,
                         testTagPrefix = "hold_sec_${setItem.id}"
                     )
+                }
+                if (devField) field(Modifier.fillMaxWidth())
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (!devField) field(Modifier.weight(1.4f))
                     OutlinedTextField(
                         value = weightText,
                         onValueChange = { raw ->
@@ -1080,6 +1087,8 @@ fun ExerciseTimerPanel(
         )
     }
 
+    val devHold = com.example.BuildConfig.BUILD_TYPE == "dev" &&
+        !isUnilateral && trackingType == ExerciseTrackingType.ISOMETRIC_HOLD
     var nowMs by remember(timerKey) { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     var triggeredAlertForCycle by remember(timerKey, effectiveState.currentSide, effectiveState.startedAtMs) {
         mutableStateOf(false)
@@ -1101,8 +1110,10 @@ fun ExerciseTimerPanel(
             if (snap.isCompleted && !triggeredAlertForCycle) {
                 triggeredAlertForCycle = true
                 emitTimerCue(context, effectiveState.hapticEnabled, effectiveState.soundEnabled)
-                callbacks.onPause(timerKey)
-                break
+                if (!devHold) {
+                    callbacks.onPause(timerKey)
+                    break
+                }
             }
             delay(250L)
         }
@@ -1111,7 +1122,10 @@ fun ExerciseTimerPanel(
 
     val snapshot = ExerciseTimerEngine.computeSnapshot(effectiveState, nowMs)
     val isCountdown = effectiveState.mode.equals(ExerciseTimerMode.COUNTDOWN.key, ignoreCase = true)
-    val displayedClock = if (isCountdown && snapshot.remainingSec != null) {
+    val hold = if (devHold && isCountdown) holdDisplay(effectiveState.targetSec, snapshot.elapsedSec) else null
+    val displayedClock = if (hold?.reached == true) {
+        ExerciseTrackingTypes.formatDuration(hold.actual)
+    } else if (isCountdown && snapshot.remainingSec != null) {
         ExerciseTrackingTypes.formatDuration(snapshot.remainingSec)
     } else {
         ExerciseTrackingTypes.formatDuration(snapshot.elapsedSec)
@@ -1141,7 +1155,7 @@ fun ExerciseTimerPanel(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = if (isCountdown) "COUNTDOWN" else "STOPWATCH",
+                            text = if (hold?.reached == true) "ACTUAL ELAPSED" else if (isCountdown) "COUNTDOWN" else "STOPWATCH",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = cs.primary
@@ -1210,6 +1224,10 @@ fun ExerciseTimerPanel(
                 }
             }
 
+            if (hold?.reached == true) {
+                Text("Target reached · Overtime +${hold.overtime} s", color = cs.primary,
+                    style = MaterialTheme.typography.titleSmall)
+            }
             LinearProgressIndicator(
                 progress = { snapshot.progressFraction },
                 color = if (snapshot.isCompleted) colors.spartanGold else cs.primary,
@@ -1344,7 +1362,7 @@ fun ExerciseTimerPanel(
                 ) {
                     Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Apply Time & Complete Set")
+                    Text(if (devHold) "Complete set · ${snapshot.elapsedSec} s" else "Apply Time & Complete Set")
                 }
             }
         }
@@ -1399,7 +1417,13 @@ private fun DurationStepperControl(
                     textStyle = MaterialTheme.typography.labelLarge.copy(color = cs.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag(testTagPrefix + "_seconds")
+                    modifier = Modifier.fillMaxWidth().then(
+                        if (com.example.BuildConfig.BUILD_TYPE == "dev" && testTagPrefix.startsWith("hold_sec_")) Modifier
+                            .background(cs.surfaceVariant, RoundedCornerShape(6.dp))
+                            .semantics { contentDescription = "$label duration in seconds" }
+                            .padding(vertical = 14.dp)
+                        else Modifier
+                    ).testTag(testTagPrefix + "_seconds")
                 )
                 Text(
                     text = if (seconds > 0) ExerciseTrackingTypes.formatDuration(seconds) else "Seconds",
@@ -1471,4 +1495,12 @@ private fun emitTimerCue(context: Context, hapticEnabled: Boolean, soundEnabled:
             tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 220)
         }
     }
+}
+
+
+internal data class HoldDisplay(val actual: Int, val reached: Boolean, val overtime: Int)
+
+internal fun holdDisplay(target: Int, elapsed: Int): HoldDisplay {
+    val reached = target > 0 && elapsed >= target
+    return HoldDisplay(elapsed, reached, if (reached) elapsed - target else 0)
 }
