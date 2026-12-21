@@ -11,12 +11,12 @@ internal data class Pilot(
 ) {
     val inspection: String get() = when (id) {
         "forearm_plank" -> "Check elbows, hands and toes against the mat. Clip length is not hold time."
-        "barbell_back_squat" -> "Check wrists, bar support, depth and shoe contact."
+        "barbell_back_squat" -> "No rack shown. Check wrists, bar support, depth and shoe contact."
         "conventional_deadlift" -> "Check grip, shin clearance and plates at the floor."
         "incline_db_press" -> "Check both grips, head and backrest contact."
         "lat_pulldown" -> "Check thigh pads, feet, cable and stack travel."
         "push_up" -> "Check palms, toes, trunk and neck."
-        "bulgarian_split_squat" -> "Check rear foot support and lead sole. Inspect side separately."
+        "bulgarian_split_squat" -> "Bench only, no dumbbells shown. Check rear foot support and lead sole."
         "rowing_ergometer_intervals" -> "Check footplates, seat travel and handle cable."
         else -> "Check contact and motion."
     }
@@ -38,6 +38,8 @@ internal data class Pilot(
             skinnedJointCount = 53, textureCount = textures, animationClips = listOf(id),
             animationChannelCount = channels, defaultDurationSec = seconds,
             primaryMuscleMaterials = emptySet(), secondaryMuscleMaterials = emptySet(),
+            // 36 degree vertical field at the nearest preset spans about 1.48 units.
+            stageScaleExtent = 1.16f, cameraTargetY = 0f,
             sharedAnimationFrom = null, visualPreviewReviewed = false,
             deviceRenderedVerified = false, techniqueValidated = false
         )

@@ -79,6 +79,15 @@ class GpuPilotTest {
         assertEquals(4f, clock.advance(3f, 2f, duration), 0f)
         clock.seek(0.25f)
         assertEquals(1f, clock.advance(4f, 0f, duration), 0f)
+        val planned = com.example.data.db.WorkoutSetEntity(
+            sessionId = 1L, exerciseId = id, exerciseName = "Plank", primaryMuscle = "Core",
+            loadType = "BODYWEIGHT", exerciseOrder = 1, setNumber = 1, targetDurationSec = 60
+        )
+        assertEquals(0, ExerciseTrackingTypes.effectiveDurationSec(planned))
+        val performed = planned.copy(durationSec = 60, isCompleted = true)
+        clock.seek(0f)
+        clock.advance(1f, 0f, duration)
+        assertEquals(60, ExerciseTrackingTypes.effectiveDurationSec(performed))
         assertEquals(tracking, ExerciseTrackingTypes.manifestById[id])
     }
 }

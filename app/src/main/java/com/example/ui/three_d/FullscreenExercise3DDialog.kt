@@ -102,7 +102,7 @@ fun FullscreenExercise3DDialog(
     }
     var playbackSpeed by remember(exerciseId) { mutableStateOf(PlaybackSpeed.NORMAL) }
     var highlightMode by remember(exerciseId) { mutableStateOf(MuscleHighlightMode.PRIMARY_AND_SECONDARY) }
-    var cameraState by remember(exerciseId) {
+    var cameraState by remember(exerciseId, pilot) {
         mutableStateOf(
             OrbitCameraState().withPreset(spec?.defaultCameraPreset ?: CameraPreset.THREE_QUARTER)
         )
@@ -386,9 +386,6 @@ fun FullscreenExercise3DDialog(
                     Row {
                         FilterChip(selected = clock.loop, onClick = { clock.loop = !clock.loop },
                             label = { Text("Loop") })
-                        TextButton(onClick = {
-                            cameraState = OrbitCameraState().withPreset(spec!!.defaultCameraPreset)
-                        }) { Text("Reset camera") }
                     }
                 }
 
