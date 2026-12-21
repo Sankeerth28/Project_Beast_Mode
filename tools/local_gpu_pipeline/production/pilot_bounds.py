@@ -6,7 +6,7 @@ import numpy as np
 from verify import parse_glb, _read_accessor, transform
 
 
-def measure(path):
+def measure(path, *, midpoints=False, observe=None):
     doc, buf, _ = parse_glb(path)
     nodes = doc["nodes"]
     skin, = doc["skins"]
@@ -28,6 +28,18 @@ def measure(path):
             assert np.allclose(values[0], values[1], atol=1e-5)
             values = np.repeat(values[:1], count, axis=0)
         assert len(values) == count
+        if midpoints:
+            assert len(times) == 2 or s.get("interpolation", "LINEAR") == "LINEAR"
+            dense = np.empty((2 * count - 1, values.shape[1]))
+            dense[::2] = values
+            other = values[1:].copy()
+            if channel["target"]["path"] == "rotation":
+                # Short-arc SLERP at exactly 1/2 for unit quaternions.
+                other[(values[:-1] * other).sum(axis=1) < 0] *= -1
+            dense[1::2] = (values[:-1] + other) / 2
+            if channel["target"]["path"] == "rotation":
+                dense[1::2] /= np.linalg.norm(dense[1::2], axis=1)[:, None]
+            values = dense
         tracks.append((channel["target"], values))
 
     parents = {j: i for i, node in enumerate(nodes) for j in node.get("children", [])}
@@ -54,7 +66,7 @@ def measure(path):
 
     faces = {k: np.vstack(t) for k, t in triangles.items()}
     stats = defaultdict(list)
-    for frame in range(count):
+    for frame in range(2 * count - 1 if midpoints else count):
         for target, values in tracks:
             nodes[target["node"]][target["path"]] = values[frame]
         cache = {}
@@ -75,6 +87,8 @@ def measure(path):
                         * weights[:, k, None] for k in range(4))
             groups[nodes[i]["name"]].append(v)
         points = {k: np.vstack(v) for k, v in groups.items()}
+        if observe is not None:
+            observe(frame, points, faces, {n["name"]: world(i) for i, n in enumerate(nodes)})
         all_points = np.vstack(list(points.values()))
         if frame == 0:
             start = all_points
