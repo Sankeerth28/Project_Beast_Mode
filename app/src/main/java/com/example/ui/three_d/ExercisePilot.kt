@@ -34,6 +34,7 @@ internal data class Pilot(
 internal object ExercisePilots {
     val byId = listOf(
         Pilot("forearm_plank", "b7358da4273eb127489e6602ab70a15c4b860c74a825cbc5a2dfa94991d74914", 2015760, 4.000000f, 21783, 63, 6, 159),
+        Pilot("barbell_back_squat", "c5de8ca50c2cb880caa011e576bcaf449d56d2d3cf336be5688a40fbf94eed78", 2564304, 3.166667f, 33611, 64, 6, 160),
     ).associateBy { it.id }
 
     fun select(build: String, id: String, requested: Boolean, failed: Boolean): Pilot? =

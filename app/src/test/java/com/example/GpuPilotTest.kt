@@ -9,6 +9,7 @@ import org.junit.Test
 class GpuPilotTest {
     private val ids = listOf(
         "forearm_plank",
+        "barbell_back_squat",
     ) // ids
 
     @Test fun onlyExplicitDevSelectionCanLoadVerifiedCopies() {
@@ -31,6 +32,17 @@ class GpuPilotTest {
             assertNull(ExercisePilots.select("dev", id, false, false))
             assertNull(ExercisePilots.select("dev", id, true, true))
         }
+    }
+
+    @Test fun squatFailureRestoresExactOriginalClip() {
+        val id = "barbell_back_squat"
+        val original = requireNotNull(Exercise3DAssetManifest.specFor(id))
+        val preview = ExercisePilots.byId.getValue(id).model(original)
+        assertEquals(listOf(id), preview.animationClips)
+        assertEquals(3.166667f, preview.defaultDurationSec, 0.001f)
+        val restored = ExercisePilots.select("dev", id, true, true)?.model(original) ?: original
+        assertEquals("models/barbell_back_squat.glb", restored.assetPath)
+        assertEquals(3.2f, restored.defaultDurationSec, 0.001f)
     }
 
     @Test fun playbackNeverDeterminesPlankDuration() {
