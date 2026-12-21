@@ -10,6 +10,12 @@ class GpuPilotTest {
     private val ids = listOf(
         "forearm_plank",
         "barbell_back_squat",
+        "conventional_deadlift",
+        "incline_db_press",
+        "lat_pulldown",
+        "push_up",
+        "bulgarian_split_squat",
+        "rowing_ergometer_intervals",
     ) // ids
 
     @Test fun onlyExplicitDevSelectionCanLoadVerifiedCopies() {
@@ -32,6 +38,22 @@ class GpuPilotTest {
             assertNull(ExercisePilots.select("dev", id, false, false))
             assertNull(ExercisePilots.select("dev", id, true, true))
         }
+    }
+
+    @Test fun pauseSeekAndStopStayWithinClip() {
+        val clock = PreviewClock()
+        var stopped = false
+        clock.onEnd = { stopped = true }
+        clock.seek(2f)
+        assertEquals(3f, clock.advance(0f, 0f, 3f), 0f)
+        assertEquals(3f, clock.advance(3f, 0f, 3f), 0f)
+        assertEquals(0.5f, clock.advance(3f, 0.5f, 3f), 0f)
+        assertFalse(stopped)
+        clock.loop = false
+        assertEquals(3f, clock.advance(2f, 2f, 3f), 0f)
+        assertTrue(stopped)
+        clock.seek(-1f)
+        assertEquals(0f, clock.advance(3f, 0f, 3f), 0f)
     }
 
     @Test fun squatFailureRestoresExactOriginalClip() {

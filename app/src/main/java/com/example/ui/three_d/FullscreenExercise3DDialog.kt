@@ -192,6 +192,10 @@ fun FullscreenExercise3DDialog(
                     val tracking = com.example.core.ExerciseTrackingTypes.manifestById[exerciseId]
                     Text("Tracking: ${tracking?.trackingType?.displayName}")
                     Text("DEV inspection only. Unverified technique and contact. Playback never logs a set.")
+                    if (pilot != null) {
+                        Text(pilot.inspection, style = MaterialTheme.typography.bodyMedium)
+                        Text("Project cues only. No professional review.", style = MaterialTheme.typography.labelMedium)
+                    }
                     if (failed) Text("Preview unavailable. Using original model.")
                     OutlinedButton(onClick = {
                         requested = pilot == null
